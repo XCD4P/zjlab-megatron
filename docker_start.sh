@@ -1,0 +1,12 @@
+sudo docker run \
+    --name xmegatron_test \
+    --net=host --uts=host --ipc=host \
+    --privileged --cap-add=SYS_PTRACE \
+    --ulimit core=-1 --security-opt seccomp=unconfined \
+    --shm-size=256g \
+    -v /mnt/v5000-megatron/v5000-megatron/zj-megatron:/workspace/zj-megatron \
+    -v /mnt/v5000-megatron/v5000-megatron/dataset:/workspace/dataset \
+    -v /mnt/v5000-megatron/v5000-megatron/model:/workspace/model \
+    -v /mnt/v5000-megatron/v5000-megatron/ckpt:/workspace/ckpt \
+    -w /workspace/zj-megatron \
+    -it 10.200.53.208/001473/xmegatron:v1.2.0 /bin/bash
