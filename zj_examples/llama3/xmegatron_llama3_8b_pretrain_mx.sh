@@ -1,8 +1,5 @@
 #!/bin/bash
 set -e
-dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/mx/zccl-1.4.2.deb
-# conda install mkl==2023.1.0 mkl-include==2023.1.0
-# pip install /mnt/gxnbdrw/test/AFTeam/torch-2.4.0+gitcb06e2b-cp310-cp310-linux_x86_64.whl
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
@@ -435,37 +432,6 @@ fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
 
-NODE_TYPE=mx
-
-hetero_options=" \
-    --enable-hetero \
-    --pipeline-model-parallel-size 2 \
-    --hetero-current-device-type ${NODE_TYPE} \
-    --hetero-pipeline-layer-split 16 16 \
-    --hetero-process-meshes 1 1 1 8 1 1 1 1 8 1 \
-    --hetero-device-types klx mx \
-    --enable-gloo-initialize
-    --cross-mesh-distributed-backend zccl \
-    "
-
-# hetero_options=" \
-#     --enable-hetero \
-#     --pipeline-model-parallel-size 4 \
-#     --hetero-current-device-type ${NODE_TYPE} \
-#     --hetero-pipeline-layer-split 10 7 6 9 \
-#     --hetero-process-meshes 1 1 1 256 2 1 1 1 256 2 \
-#     --hetero-device-types klx mx \
-#     --enable-gloo-initialize
-#     --cross-mesh-distributed-backend zccl \
-#     "
-
-# --enable-gloo-initialize
-# --cross-mesh-distributed-backend nccl
-# --enable-gloo-initialize
-# --cross-mesh-distributed-backend gloo
-# --enable-gloo-initialize
-# --cross-mesh-distributed-backend gloo
-
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -526,7 +492,6 @@ LOG_FILE=./log/$RANK.txt
 #  ${comm_overlap_option} \
 run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  ${megatron_options} \
- ${hetero_options} \
  ${pr_options} \
  ${te_options} \
  ${activation_checkpoint_options} \
