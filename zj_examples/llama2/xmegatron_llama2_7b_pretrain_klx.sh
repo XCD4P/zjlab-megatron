@@ -45,7 +45,7 @@ SAVE_INTERVAL=500
 PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-7B
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 # DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
-DATASET_PATH=/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document
+DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
 
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
