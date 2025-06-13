@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/klx/zccl-1.4.2.deb
 # pip install /mnt/gxnbdrw/test/AFTeam/torch-2.5.1+cu118-cp310-cp310-linux_x86_64.whl
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do

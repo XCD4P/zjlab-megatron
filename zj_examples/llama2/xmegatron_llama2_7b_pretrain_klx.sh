@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
@@ -45,7 +45,7 @@ SAVE_INTERVAL=500
 PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-7B
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 # DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
-DATASET_PATH=/mnt/v5000-megatron/v5000-megatron/cuixin/730/dataset/pile-llama/pile-llama_text_document
+DATASET_PATH=/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document
 
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -380,7 +380,7 @@ if [ $SAVE_CKPT = true ]; then
         --ckpt-format torch "
 fi
 
-find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+# find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
@@ -454,7 +454,8 @@ megatron_options="  \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
-
+mkdir -p ./log
+LOG_FILE=./log/$RANK.txt
 #  ${comm_overlap_option} \
 run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama.py
  ${megatron_options} \

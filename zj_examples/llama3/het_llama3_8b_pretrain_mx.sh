@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/mx/zccl-1.4.2.deb
 # conda install mkl==2023.1.0 mkl-include==2023.1.0
 # pip install /mnt/gxnbdrw/test/AFTeam/torch-2.4.0+gitcb06e2b-cp310-cp310-linux_x86_64.whl

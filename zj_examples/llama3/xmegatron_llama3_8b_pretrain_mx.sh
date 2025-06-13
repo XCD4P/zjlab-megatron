@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
