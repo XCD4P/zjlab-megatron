@@ -454,8 +454,7 @@ megatron_options="  \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
-mkdir -p ./log
-LOG_FILE=./log/$RANK.txt
+
 #  ${comm_overlap_option} \
 run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama.py
  ${megatron_options} \
