@@ -32,6 +32,7 @@ cat "${ROOT_DIR}/version.txt"
 cat "${ROOT_DIR}/version.txt"
 cat "${ROOT_DIR}/version.txt"
 
+
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
 MODEL_SIZE=7B

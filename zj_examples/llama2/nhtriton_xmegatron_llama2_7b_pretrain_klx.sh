@@ -22,7 +22,6 @@ export TRITON_XPU_ARCH=3
 export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;_amp_foreach_non_finite_check_and_unscale_;sum;sum.dim_IntList;div.Tensor;ge.Scalar;gt.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;min;rsub.Scalar;ones_like;reciprocal;slice_backward"  # 20ops, 128nodes pass
 
 
-
 # export CUDA_DISABLE_PRINTF=1
 # export BKCL_RDMA_VERBS=1
 # export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200} 
