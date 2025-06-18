@@ -528,6 +528,7 @@ class HeterParallelContext:
                     group = new_process_group(ranks, timeout=self._timeout,device_types=device_types)
                 if self._args.cross_mesh_distributed_backend=="zccl":
                     import torch_zccl
+                    # print("success import zccl...")
                 if token=="pp":
                    group = torch.distributed.new_group(aggregated_ranks, timeout=self._timeout, backend=self._args.cross_mesh_distributed_backend)
                 if self._rank in aggregated_ranks:
