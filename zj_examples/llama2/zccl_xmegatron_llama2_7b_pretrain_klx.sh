@@ -17,7 +17,7 @@ export TRITON_XPU_ARCH=3
 export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;sum;sum.dim_IntList;ge.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;rsub.Scalar;reciprocal;slice_backward" # 15ops
 
 
-export ZCCL_LOG_LEVEL=error
+export ZCCL_LOG_LEVEL=${ZCCL_LOG_LEVEL:-info} #error
 export ZCCL_COLL_TRACE=error
 export ZCCL_TLS=ucp
 export UCX_TLS=rc_v
@@ -25,7 +25,6 @@ export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_
 export LD_LIBRARY_PATH=/opt/xre-Linux-x86_64-5.0.21.20/so_debug:$LD_LIBRARY_PATH
 
 source /opt/zccl/setvars.sh
-
 
 # export CUDA_DISABLE_PRINTF=1
 # export BKCL_RDMA_VERBS=1
