@@ -15,11 +15,7 @@ source ../xpu_env.sh
 
 export TRITON_XPU_ARCH=3
 # unset ENABLE_ALL_OP
-# export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;_amp_foreach_non_finite_check_and_unscale_;sum;sum.dim_IntList;div.Tensor;fill_.Scalar;ge.Scalar;gt.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;mul.Tensor;max;min;rsub.Scalar;ones_like;rand;reciprocal;slice_backward" # 24ops, error
-
-# export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;_amp_foreach_non_finite_check_and_unscale_;sum;sum.dim_IntList;div.Tensor;fill_.Scalar;ge.Scalar;gt.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;mul.Tensor;max;min;rsub.Scalar;ones_like;reciprocal;slice_backward"  # 23ops, 64nodes pass
-
-export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;_amp_foreach_non_finite_check_and_unscale_;sum;sum.dim_IntList;div.Tensor;ge.Scalar;gt.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;min;rsub.Scalar;ones_like;reciprocal;slice_backward"  # 20ops, 128nodes pass
+export ENABLE_OP_LIST="bitwise_or.Tensor;log;arange;arange.start;arange.start_step;sum;sum.dim_IntList;ge.Scalar;index_put_;lt.Scalar;normal_;sub.Tensor;rsub.Scalar;reciprocal;slice_backward" # 15ops
 
 
 # export CUDA_DISABLE_PRINTF=1
@@ -31,15 +27,6 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
 echo $ROOT_DIR
 
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
-cat "${ROOT_DIR}/version.txt"
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
