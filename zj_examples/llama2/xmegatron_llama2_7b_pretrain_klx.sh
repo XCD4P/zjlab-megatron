@@ -220,6 +220,7 @@ fi
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
     pr_options=" \
+            --initial-loss-scale 16384 \
 		    --fp16 \
             --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
