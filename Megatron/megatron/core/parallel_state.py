@@ -906,14 +906,29 @@ def model_parallel_is_initialized():
     return True
 
 
-def get_model_parallel_group():
+def get_model_parallel_group(with_expert_parallel=False):
     """Get the model-parallel group the caller rank belongs to."""
     para_ctx = get_parallel_context() 
     if para_ctx is not None:
         return para_ctx.get_model_parallel_group()
-    
+
+    if with_expert_parallel:
+        assert (
+            _MODEL_AND_EXPERT_PARALLEL_GROUP is not None
+        ), 'model parallel group is not initialized'
+        return _MODEL_AND_EXPERT_PARALLEL_GROUP
     assert _MODEL_PARALLEL_GROUP is not None, 'model parallel group is not initialized'
     return _MODEL_PARALLEL_GROUP
+
+
+# def get_model_parallel_group():
+#     """Get the model-parallel group the caller rank belongs to."""
+#     para_ctx = get_parallel_context() 
+#     if para_ctx is not None:
+#         return para_ctx.get_model_parallel_group()
+    
+#     assert _MODEL_PARALLEL_GROUP is not None, 'model parallel group is not initialized'
+#     return _MODEL_PARALLEL_GROUP
 
 
 def get_tensor_model_parallel_group(check_initialized=True):

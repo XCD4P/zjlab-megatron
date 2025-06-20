@@ -40,14 +40,14 @@ SEQ_LEN=${SEQ_LEN:-512}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
-EXTRA_VOCAB_SIZE=256
+EXTRA_VOCAB_SIZE=0
 TP=${TP:-1}
 PP=${PP:-1}
-CP=1
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=500
+SAVE_INTERVAL=${SAVE_INTERVAL:-500}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/Meta-Llama-2-7B}
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
@@ -59,7 +59,7 @@ else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
 MP_SFT_PACKING=false
-CPT_CONTINUE=false
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
@@ -71,7 +71,7 @@ SP=true
 TE=true
 OPTIMIZER_OFFLOAD=false
 MOE=false
-SAVE_CKPT=false
+SAVE_CKPT=${SAVE_CKPT:-false}
 RMS_NORM_EPS=1e-5
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
@@ -377,7 +377,7 @@ TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TI
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
-# mkdir -p ${TENSORBOARD_DIR}
+mkdir -p ${TENSORBOARD_DIR}
 
 
 if [ $SAVE_CKPT = true ]; then
@@ -405,10 +405,6 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
 fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -436,6 +432,10 @@ megatron_options="  \
 		--eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
+        --tensorboard-queue-size 1 \
+        --tensorboard-dir ${TENSORBOARD_DIR} \
+        --log-timers-to-tensorboard \
+        --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
@@ -462,7 +462,7 @@ if [[ -z ${LOG_FILE} ]];then
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama_triton.py
+run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama.py
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \

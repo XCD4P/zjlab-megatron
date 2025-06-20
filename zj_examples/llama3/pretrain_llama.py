@@ -7,6 +7,13 @@ from typing import Union
 import torch
 import torch._dynamo
 
+try:
+    import Open_triton
+    Open_triton.enable()
+    print("enable Open_triton")
+except:
+    pass
+
 
 # import klx_megatron_extension
 from megatron.core import mpu
