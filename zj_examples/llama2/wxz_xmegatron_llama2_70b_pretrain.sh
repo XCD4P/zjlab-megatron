@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
@@ -10,7 +10,7 @@ conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd}
 
-source zj_examples/xpu_env.sh
+source ../xpu_env.sh
 
 # export CUDA_DISABLE_PRINTF=1
 # export BKCL_RDMA_VERBS=1
@@ -18,13 +18,12 @@ source zj_examples/xpu_env.sh
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-# ROOT_DIR=${ROOT_DIR}/../../.. #v5000_megatron
-ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
 echo $ROOT_DIR
 
+cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-# export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
 MODEL_SIZE=70B
 BATCH_SIZE=1
@@ -35,19 +34,17 @@ SEQ_LEN=${SEQ_LEN:-4096}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
-EXTRA_VOCAB_SIZE=256
-TP=${TP:-4}
-PP=${PP:-2}
-CP=1
+EXTRA_VOCAB_SIZE=0
+TP=${TP:-2}
+PP=${PP:-4}
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=500
-# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-70B
-# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-70B-mcore-TP-${TP}-PP-${PP}
-DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
-# DATASET_PATH=${ROOT_DIR}/dataset/pile-llama/pile-llama_text_document
-
+SAVE_INTERVAL=${SAVE_INTERVAL:-500}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/wangxizhi_models/Llama-2-70b-hf/}
+# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
+DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
 
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -56,7 +53,7 @@ else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
 MP_SFT_PACKING=false
-CPT_CONTINUE=false
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
@@ -68,10 +65,8 @@ SP=true
 TE=true
 OPTIMIZER_OFFLOAD=false
 MOE=false
-SAVE_CKPT=false
+SAVE_CKPT=${SAVE_CKPT:-false}
 RMS_NORM_EPS=1e-5
-
-
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
@@ -86,7 +81,7 @@ if [ $ENV = dsw ]; then
             MASTER_ADDR=${POD_NAME}
     fi
     echo "MASTER_ADDR is ${MASTER_ADDR}"
-    NNODES=${WORLD_SIZE:-32}
+    NNODES=${WORLD_SIZE:-1}
     GPUS_PER_NODE=${TQ_GPU_NUM:-8}
     MASTER_PORT=${MASTER_PORT:-9987}
 
@@ -97,8 +92,6 @@ GPUS_PER_NODE=${TQ_GPU_NUM}
 fi
 
 DISTRIBUTED_ARGS="--nproc_per_node $GPUS_PER_NODE --nnodes $NNODES --node_rank $NODE_RANK --master_addr $MASTER_ADDR --master_port $MASTER_PORT"
-
-
 
 
 if [ $USE_FP8 = true ]; then
@@ -117,7 +110,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/llama2_70b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/llama2_7b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -170,8 +163,6 @@ gqa_options=" \
 		    --num-query-groups 8"
 
 fi
-
-
 
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
@@ -229,8 +220,8 @@ fi
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
     pr_options=" \
-		    --fp16 \
             --initial-loss-scale 16384 \
+		    --fp16 \
             --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
 elif [ $PR = bf16 ]; then
@@ -364,7 +355,7 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-TRAIN_ITERS=${TRAIN_ITERS:-15}
+TRAIN_ITERS=${TRAIN_ITERS:-10}
 LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
@@ -378,12 +369,10 @@ LOG_NAME="${NODE_RANK}.txt"
 TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
 
 
-
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
-# mkdir -p ${TENSORBOARD_DIR}
+mkdir -p ${TENSORBOARD_DIR}
 
-echo "Bewxz"
 
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
@@ -391,7 +380,7 @@ if [ $SAVE_CKPT = true ]; then
         --ckpt-format torch "
 fi
 
-#wxzfind -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+# find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
@@ -403,8 +392,6 @@ elif [ ${CPT_CONTINUE} = true ];  then
         --no-load-rng "
 fi
 
-echo "Endwxz"
-
 if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
     load_options=" \
             --load $PRETRAIN_CHECKPOINT_PATH \
@@ -412,10 +399,6 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
 fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -443,12 +426,16 @@ megatron_options="  \
 		--eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
+        --tensorboard-queue-size 1 \
+        --tensorboard-dir ${TENSORBOARD_DIR} \
+        --log-timers-to-tensorboard \
+        --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
-        --tokenizer-model ./zj_examples/llama3/tokenizer.model
+        --tokenizer-model ../llama3/tokenizer.model
         --tokenizer-type Llama2Tokenizer \
         --swiglu \
         --normalization RMSNorm \
@@ -469,7 +456,7 @@ if [[ -z ${LOG_FILE} ]];then
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="torchrun $DISTRIBUTED_ARGS zj_examples/llama3/pretrain_llama.py
+run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama.py
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \
