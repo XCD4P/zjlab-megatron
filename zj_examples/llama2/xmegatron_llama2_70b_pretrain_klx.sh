@@ -42,7 +42,7 @@ AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-500}
-PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/wangxizhi_models/Llama-2-70b-hf/}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/Llama-2-70b-hf/}
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
 
