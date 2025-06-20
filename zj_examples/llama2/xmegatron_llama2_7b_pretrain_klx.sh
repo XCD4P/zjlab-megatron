@@ -12,11 +12,12 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
-DIST_BASKEND=${DIST_BASKEND:nccl}
+DIST_BASKEND=${DIST_BASKEND:-nccl}
 if pip list | grep -q zccl; then
     echo "installed zccl"
     if [ $DIST_BASKEND = zccl ]; then
         source ../zccl_env.sh
+        echo "use zccl"
     fi
 fi
 
