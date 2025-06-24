@@ -12,15 +12,6 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
-DIST_BASKEND=${DIST_BASKEND:-nccl}
-# if pip list | grep zccl; then
-#     echo "installed zccl"
-#     if [ $DIST_BASKEND = zccl ]; then
-#         source ../zccl_env.sh
-#         echo "use zccl"
-#     fi
-# fi
-
 # export CUDA_DISABLE_PRINTF=1
 # export BKCL_RDMA_VERBS=1
 # export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200} 
@@ -458,7 +449,6 @@ megatron_options="  \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
         --mfu-base-value 312 \
-        --distributed-backend ${DIST_BASKEND} \
         "
 
 if [[ -z ${LOG_FILE} ]];then
