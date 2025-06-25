@@ -2,14 +2,14 @@
 | 模型  | 训练流程 | 关联组件 | tag |
 |:-----:|:--------------------:|:---:|:---:|
 |llama2|[ReadMe](zj_examples/llama2/README.md)|zj-megatron+厂商软件栈|v0.1.5.v|
-|llama3|添加链接|zj-megatron+厂商软件栈||
-|deepseek v2|添加链接|zj-megatron+厂商软件栈||
-|qwen2.5|添加链接|zj-megatron+厂商软件栈||
+|llama3|  |zj-megatron+厂商软件栈||
+|deepseek v2|  |zj-megatron+厂商软件栈||
+|qwen2.5|  |zj-megatron+厂商软件栈||
 ## 介绍
 zj-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之间搭建高效桥梁，极大提升大模型分布式预训练与有监督指令微调（SFT）的易用性与灵活性。项目兼容多版本 Megatron，支持 NVIDIA、W64、X10000、V5000 等不同厂家的 GPU 硬件，满足多样化算力环境下的训练需求。zj-megatron 支持混合训练场景，帮助用户灵活定制和高效部署大模型。目前已支持的主流大模型包括 Llama2、Llama3、Qwen2.5 以及 DeepSeekV2，持续扩展更多模型与硬件平台的适配能力。
 更新发布：
-
-- **初始化项目，发布tag：v0.1.0** [2025-06-09]
+- **针对v5000添加Llama2-7B和70B模型训练支持，发布[tag：v0.1.7.v](https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron/-/tree/v0.1.7.V?ref_type=tags)** [2025-06-25]
+- **初始化项目，发布[tag：v0.1.0](https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron/-/tree/v0.1.0?ref_type=tags)** [2025-06-09]
 
 ## Getting started
 
