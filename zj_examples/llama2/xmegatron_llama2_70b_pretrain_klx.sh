@@ -1,6 +1,5 @@
 #!/bin/bash
 set -eo pipefail
-
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
@@ -13,18 +12,6 @@ eval ${conda_cmd}
 source ../xpu_env.sh
 
 DIST_BASKEND=${DIST_BASKEND:-nccl}
-# if pip list | grep zccl; then
-#     echo "installed zccl"
-#     if [ $DIST_BASKEND = zccl ]; then
-#         source ../zccl_env.sh
-#         echo "use zccl"
-#     fi
-# fi
-
-# export CUDA_DISABLE_PRINTF=1
-# export BKCL_RDMA_VERBS=1
-# export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200} 
-
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
@@ -172,7 +159,6 @@ gqa_options=" \
 		    --num-query-groups 8"
 
 fi
-
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
     if [ $((NUM_LAYERS % PP)) -eq 0 ] && [ $((NUM_LAYERS / PP % 4)) -eq 0 ]; then
@@ -375,7 +361,7 @@ CURRENT_TIME=$(date +"%m-%d-%H:%M")
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
 
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
