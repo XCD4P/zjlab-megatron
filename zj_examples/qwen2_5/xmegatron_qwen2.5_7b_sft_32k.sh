@@ -65,7 +65,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
 
-    export CUDA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
+    export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
     MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}

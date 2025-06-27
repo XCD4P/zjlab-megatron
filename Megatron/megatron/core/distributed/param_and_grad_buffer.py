@@ -11,6 +11,7 @@ from torch.distributed import _coalescing_manager
 
 from ..utils import is_float8tensor, is_torch_min_version, log_on_each_pipeline_stage
 from .distributed_data_parallel_config import DistributedDataParallelConfig
+import warnings
 
 logger = logging.getLogger(__name__)
 

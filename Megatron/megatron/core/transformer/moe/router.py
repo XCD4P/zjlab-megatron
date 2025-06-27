@@ -159,6 +159,7 @@ class TopKRouter(Router):
             drop_policy=self.config.moe_token_drop_policy,
             use_pre_softmax=self.config.moe_router_pre_softmax,
             deterministic_mode=self.config.deterministic_mode,
+            moe_router_topk_scaling_factor=self.config.moe_router_topk_scaling_factor,
         )
 
         if self.training:

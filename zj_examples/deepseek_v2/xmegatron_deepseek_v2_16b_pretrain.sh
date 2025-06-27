@@ -11,13 +11,18 @@ echo ${conda_cmd}
 eval ${conda_cmd}
 
 source ../xpu_env.sh
+
+export USE_FAST_BF16_FC=false # 仅bf16下用到
+
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../.. #v5000_megatron
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
 echo $ROOT_DIR
 
+cat "${ROOT_DIR}/version.txt"
+
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/Megatron
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
 MODEL_SIZE=A2.4B
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
@@ -29,17 +34,15 @@ LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-1}
-EP=${EP:-4}
-CP=1
+PP=${PP:-4}
+CP=${CP:-1}
+EP=${EP:-2}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=2000
-# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
-PRETRAIN_CHECKPOINT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2
-DATASET_PATH=${ROOT_DIR}/../dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document
+SAVE_INTERVAL=${SAVE_INTERVAL:-500}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite}
+DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
@@ -47,7 +50,7 @@ else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
 MP_SFT_PACKING=false
-CPT_CONTINUE=false
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
@@ -58,12 +61,11 @@ FL=true
 SP=true
 TE=true
 OPTIMIZER_OFFLOAD=false
-SAVE_CKPT=true
-# RMS_NORM_EPS=1e-6
+SAVE_CKPT=${SAVE_CKPT:-false}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
-    export CUDA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
+    export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
     MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
@@ -101,7 +103,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-16b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -247,7 +249,8 @@ fi
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
     pr_options=" \
-                    --fp16 \
+            --initial-loss-scale 16384 \
+            --fp16 \
             --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
 elif [ $PR = bf16 ]; then
@@ -355,20 +358,21 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-TRAIN_TOKENS=12174728086
-WARMUP_TOKENS=243494561
-TRAIN_ITERS=$(( ${TRAIN_TOKENS} / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
+# TRAIN_TOKENS=12174728086
+# WARMUP_TOKENS=243494561
+# TRAIN_ITERS=$(( ${TRAIN_TOKENS} / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
+# LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
+# LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
+TRAIN_ITERS=${TRAIN_ITERS:-10}
 
 TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
-LOG_DIR=${OUTPUT_BASEPATH}/log_${DETAIL_TASK_NAME}_${CURRENT_TIME}
+LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
 
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -382,7 +386,7 @@ if [ $SAVE_CKPT = true ]; then
         --ckpt-format torch "
 fi
 
-find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+# find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
@@ -400,6 +404,8 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
             --auto-detect-ckpt-format"
 fi
 
+        # --lr-warmup-iters ${LR_WARMUP_ITERS} \
+        # --lr-decay-iters ${LR_DECAY_ITERS} \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -411,8 +417,7 @@ megatron_options="  \
         --init-method-std 0.008 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --lr-decay-iters ${LR_DECAY_ITERS} \
-        --lr-warmup-iters ${LR_WARMUP_ITERS} \
+        --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
         --micro-batch-size ${BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
@@ -457,10 +462,10 @@ megatron_options="  \
         --sequence-parallel \
         --moe-expert-capacity-factor 1  \
         --moe-pad-expert-input-to-capacity \
-        --use-cpu-initialization
+        --use-cpu-initialization \
+        --log-mfu \
+        --mfu-base-value 312 \
         "
-        #--moe-expert-capacity-factor 1  \
-        #--moe-pad-expert-input-to-capacity \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
