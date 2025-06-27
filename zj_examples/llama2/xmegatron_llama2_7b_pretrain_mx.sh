@@ -46,10 +46,24 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
 
+
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+
+
+
 MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
-MODEL_SIZE=7B
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
+MODEL_SIZE=${MODEL_SIZE:-7B}
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=5e-5
@@ -59,8 +73,8 @@ PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
-TP=${TP:-1}
-PP=${PP:-1}
+TP=$1
+PP=$2
 CP=1
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
@@ -389,13 +403,13 @@ CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
-LOG_NAME="${NODE_RANK}.txt"
+LOG_NAME="${NODE_RANK}_${CURRENT_TIME}.txt"
 TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
 
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
-mkdir -p ${TENSORBOARD_DIR}
+# mkdir -p ${TENSORBOARD_DIR}
 
 
 if [ $SAVE_CKPT = true ]; then
@@ -423,6 +437,10 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
 fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
+        # --tensorboard-queue-size 1 \
+        # --tensorboard-dir ${TENSORBOARD_DIR} \
+        # --log-timers-to-tensorboard \
+        # --log-validation-ppl-to-tensorboard \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -450,16 +468,12 @@ megatron_options="  \
 		--eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
-        --tensorboard-queue-size 1 \
-        --tensorboard-dir ${TENSORBOARD_DIR} \
-        --log-timers-to-tensorboard \
-        --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
-        --tokenizer-model ../llama3/tokenizer.model
+        --tokenizer-model ${TDIR} \
         --tokenizer-type Llama2Tokenizer \
         --swiglu \
         --normalization RMSNorm \
@@ -472,7 +486,7 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 280 \
         "
 
 if [[ -z ${LOG_FILE} ]];then
