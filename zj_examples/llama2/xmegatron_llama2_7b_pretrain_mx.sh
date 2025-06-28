@@ -39,6 +39,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 
 #-------------------------------------------------------------------
+DIST_BASKEND=${DIST_BASKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -487,6 +488,7 @@ megatron_options="  \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
         --mfu-base-value 280 \
+        --distributed-backend ${DIST_BASKEND} \
         "
 
 if [[ -z ${LOG_FILE} ]];then
