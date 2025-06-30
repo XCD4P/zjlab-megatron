@@ -11,7 +11,7 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
-DIST_BASKEND=${DIST_BASKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
@@ -20,9 +20,9 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=8B
-BATCH_SIZE=1
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=5e-5
 MIN_LR=5e-6
@@ -359,7 +359,7 @@ LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
 TASK_NAME="mcore-llama3-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
@@ -411,7 +411,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -447,7 +447,7 @@ megatron_options="  \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
         --mfu-base-value 312 \
-        --distributed-backend ${DIST_BASKEND} \
+        --distributed-backend ${DIST_BACKEND} \
         "
         #--log-timers-to-tensorboard \
 if [[ -z ${LOG_FILE} ]];then

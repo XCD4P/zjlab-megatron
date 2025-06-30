@@ -11,7 +11,7 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
-DIST_BASKEND=${DIST_BASKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
@@ -20,7 +20,7 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=70B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
