@@ -14,6 +14,7 @@ GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 (( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
 
 SEQ_LEN=${SEQ_LEN:-4096}
+TRAIN_ITERS=${TRAIN_ITERS:-100}
 DATA_PATH=${DATA_PATH:-"/mnt/x10000/002266/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
 TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
 EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
@@ -166,7 +167,7 @@ TRAINING_ARGS=(
     --micro-batch-size $MICRO_BATCH_SIZE 
     --global-batch-size $GLOBAL_BATCH_SIZE  
     # --train-samples 24414062 
-    --train-iters 100
+    --train-iters ${TRAIN_ITERS}
     --init-method-std  0.006 # 0.02 in HF config, but 0.006 in the paper 
     --use-mcore-models 
     # 匹配
