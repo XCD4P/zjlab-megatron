@@ -14,11 +14,11 @@ GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 (( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
 
 SEQ_LEN=${SEQ_LEN:-4096}
-DATA_PATH=${DATA_PATH:-"/mnt/x10000/002266/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
+DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
+TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
 EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
 
-
+OUTPUT_DIR=${OUTPUT_DIR:-"./output"}
 
 
 unset MLFLOW_TRACKING_URI
@@ -113,12 +113,11 @@ echo "MASTER_ADDR: ${MASTER_ADDR}"
 echo "NODE_ADDR: ${NODE_ADDR}"
 echo "NODE_RANK: ${NODE_RANK}"
 
-mkdir -p logs/${CURRENT_TIME}
-LOG_FILE="./logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
-mkdir -p checkpoint/${CURRENT_TIME}
-CHECKPOINT_PATH="./checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
-mkdir -p tboard
-TENSORBOARD_PATH=./tboard/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}
+mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
+LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
+mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
+CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
+TENSORBOARD_PATH=${OUTPUT_DIR}/tf_logs
 
 ###########################
 ###### training args
