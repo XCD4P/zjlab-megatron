@@ -15,6 +15,7 @@ set -u
     AC=${AC:-none}
     PR=${PR:-bf16}
     SEQ_LEN=${SEQ_LEN:-4096}
+    TRAIN_ITERS=${TRAIN_ITERS:-10}
     (( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
     NUM_MICROBATCHES=16
     MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
@@ -138,7 +139,7 @@ TRAINING_ARGS=(
     --micro-batch-size $MICRO_BATCH_SIZE 
     --global-batch-size $GLOBAL_BATCH_SIZE  
     # --train-samples 24414062 
-    --train-iters 100
+    --train-iters ${TRAIN_ITERS}
     --init-method-std 0.008
     --use-mcore-models 
     #--no-gradient-accumulation-fusion 
