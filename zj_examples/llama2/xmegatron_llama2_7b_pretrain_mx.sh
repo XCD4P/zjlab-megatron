@@ -39,7 +39,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 
 #-------------------------------------------------------------------
-DIST_BASKEND=${DIST_BASKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -65,7 +65,7 @@ MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=${MODEL_SIZE:-7B}
-BATCH_SIZE=1
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=5e-5
 MIN_LR=5e-6
@@ -74,9 +74,9 @@ PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
-TP=$1
-PP=$2
-CP=1
+TP=${TP:-1}
+PP=${PP:-1}
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
@@ -399,7 +399,7 @@ LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
 TASK_NAME="mcore-llama2-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
@@ -455,7 +455,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -488,7 +488,7 @@ megatron_options="  \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
         --mfu-base-value 280 \
-        --distributed-backend ${DIST_BASKEND} \
+        --distributed-backend ${DIST_BACKEND} \
         "
 
 if [[ -z ${LOG_FILE} ]];then

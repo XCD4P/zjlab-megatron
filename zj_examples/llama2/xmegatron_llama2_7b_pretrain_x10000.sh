@@ -10,17 +10,21 @@ export RECOMPUTE_LAYERS=0
 
 set -u
     CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
-    TP_SIZE=${TP:-1}
-    PP_SIZE=${PP:-1}
+    TP=${TP:-1}
+    PP=${PP:-1}
+    AC=${AC:-none}
+    PR=${PR:-bf16}
+    SEQ_LEN=${SEQ_LEN:-4096}
     (( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
     NUM_MICROBATCHES=16
-    MICRO_BATCH_SIZE=1
-    (( DP_SIZE = $WORLD_SIZE / ($TP_SIZE * $PP_SIZE) ))
+    MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+    (( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
     #(( GLOBAL_BATCH_SIZE = $MICRO_BATCH_SIZE * $NUM_MICROBATCHES * $DP_SIZE ))
-    GLOBAL_BATCH_SIZE=1024
+    GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
+    DIST_BACKEND=${DIST_BACKEND:-nccl}
     WORK_HOME="$PWD"
     PATCH_HOME="$PWD"/../..
-    EXPNAME="tp${TP_SIZE}_pp${PP_SIZE}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
+    EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
     DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/llama2/pile-llama_text_document"}
     TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
     RDZV_ID=$CURRENT_TIME
@@ -97,7 +101,7 @@ MODEL_ARGS=(
     --num-attention-heads 32 
     # --group-query-attention 
     # --num-query-groups 8
-    --seq-length 4096 
+    --seq-length ${SEQ_LEN} 
     --max-position-embeddings 4096 
     --norm-epsilon 1e-5 
     --attention-dropout 0.0 
@@ -121,7 +125,7 @@ if [ $MODEL_SIZE = 70B ]; then
     # llama2-70B 启用了GQA，下面两个为gqa参数
     --group-query-attention 
     --num-query-groups 8
-    --seq-length 4096 
+    --seq-length ${SEQ_LEN} 
     --max-position-embeddings 4096 
     --norm-epsilon 1e-5 
     --attention-dropout 0.0 
@@ -154,7 +158,7 @@ TRAINING_ARGS=(
     --recompute-granularity full 
     --recompute-method block 
     --recompute-num-layers ${RECOMPUTE_LAYERS}
-    --distributed-backend nccl 
+    --distributed-backend ${DIST_BACKEND} 
     # --transformer-impl transformer_engine
 )
     # --no-rope-fusion
@@ -180,16 +184,17 @@ LEARNING_RATE_ARGS=(
 )
 
 MODEL_PARALLEL_ARGS=(
-	--tensor-model-parallel-size $TP_SIZE  
-	--pipeline-model-parallel-size $PP_SIZE
+	--tensor-model-parallel-size $TP  
+	--pipeline-model-parallel-size $PP
 )
-
-MIXED_PRECISION_ARGS=(
-    --bf16 
-    --attention-softmax-in-fp32 
-    --no-masked-softmax-fusion 
-    --accumulate-allreduce-grads-in-fp32
-)
+if [ $PR = bf16 ]; then
+    MIXED_PRECISION_ARGS=(
+        --bf16 
+        --attention-softmax-in-fp32 
+        --no-masked-softmax-fusion 
+        --accumulate-allreduce-grads-in-fp32
+    )
+fi
 
 DATA_ARGS="
     --data-path $DATA_PATH \
