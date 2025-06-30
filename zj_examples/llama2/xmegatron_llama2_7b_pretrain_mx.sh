@@ -39,6 +39,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 
 #-------------------------------------------------------------------
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -46,11 +47,25 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
 
+
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+
+
+
 MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
-MODEL_SIZE=7B
-BATCH_SIZE=1
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
+MODEL_SIZE=${MODEL_SIZE:-7B}
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=5e-5
 MIN_LR=5e-6
@@ -61,7 +76,7 @@ WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
 TP=${TP:-1}
 PP=${PP:-1}
-CP=1
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
@@ -384,7 +399,7 @@ LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
 TASK_NAME="mcore-llama2-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-mbs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
@@ -395,7 +410,7 @@ TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TI
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
-mkdir -p ${TENSORBOARD_DIR}
+# mkdir -p ${TENSORBOARD_DIR}
 
 
 if [ $SAVE_CKPT = true ]; then
@@ -423,6 +438,10 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
 fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
+        # --tensorboard-queue-size 1 \
+        # --tensorboard-dir ${TENSORBOARD_DIR} \
+        # --log-timers-to-tensorboard \
+        # --log-validation-ppl-to-tensorboard \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -436,7 +455,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -450,10 +469,6 @@ megatron_options="  \
 		--eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
-        --tensorboard-queue-size 1 \
-        --tensorboard-dir ${TENSORBOARD_DIR} \
-        --log-timers-to-tensorboard \
-        --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
@@ -472,7 +487,8 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 280 \
+        --distributed-backend ${DIST_BACKEND} \
         "
 
 if [[ -z ${LOG_FILE} ]];then
