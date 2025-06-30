@@ -1,20 +1,22 @@
 #!/bin/bash
-TP_SIZE=${TP:-1}
-PP_SIZE=${PP:-2}
-EP_SIZE=${EP:-4}
+TP=${TP:-1}
+PP=${PP:-2}
+EP=${EP:-4}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
+PR=${PR:-bf16}
 
 echo "Using MUSA backend"
 
 (( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
-MICRO_BATCH_SIZE=1
-GLOBAL_BATCH_SIZE=1024
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 #GLOBAL_BATCH_SIZE=4096
-(( DP_SIZE = $WORLD_SIZE / ($TP_SIZE * $PP_SIZE) ))
+(( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
 
-
+SEQ_LEN=${SEQ_LEN:-4096}
 DATA_PATH=${DATA_PATH:-"/mnt/x10000/002266/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
 TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
-EXPNAME="tp${TP_SIZE}_pp${PP_SIZE}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
+EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
 
 
 
@@ -31,7 +33,7 @@ MASTER_PORT=${MASTER_PORT:-"7018"}
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
 RECOMPUTE_LAYERS=0
 WORLD_SIZE=$((GPUS_PER_NODE * NUM_NODES))
-DP_SIZE=$((WORLD_SIZE / (PP_SIZE * TP_SIZE)))
+DP_SIZE=$((WORLD_SIZE / (PP * TP)))
 NODE_RANK=${RANK:-0}
 ###########################
 
@@ -135,7 +137,7 @@ MODEL_ARGS=(
     --num-layers $NUM_LAYERS  # 60 
     --hidden-size ${HIDDEN_SIZE}
     --num-attention-heads $NUM_ATTN_HEADS
-    --seq-length 4096 
+    --seq-length ${SEQ_LEN} 
     --max-position-embeddings $MAX_POSITION_EMBEDDINGS
     --norm-epsilon $RMS_NORM_EPS
     --attention-dropout 0.0 
@@ -178,7 +180,7 @@ TRAINING_ARGS=(
     --recompute-granularity full 
     --recompute-method block 
     --recompute-num-layers ${RECOMPUTE_LAYERS}
-    --distributed-backend nccl
+    --distributed-backend ${DIST_BACKEND}
     --multi-latent-attention
     --qk-layernorm
 
@@ -217,18 +219,20 @@ LEARNING_RATE_ARGS=(
 )
 
 MODEL_PARALLEL_ARGS=(
-	--tensor-model-parallel-size $TP_SIZE  
-	--pipeline-model-parallel-size $PP_SIZE 
+	--tensor-model-parallel-size $TP  
+	--pipeline-model-parallel-size $PP 
 )
 
-MIXED_PRECISION_ARGS=(
-    --bf16 
-    --attention-softmax-in-fp32 
-    --no-masked-softmax-fusion 
-    --accumulate-allreduce-grads-in-fp32
-    # 匹配
-    #--grad-reduce-in-bf16
-)
+if [ $PR = bf16 ]; then
+    MIXED_PRECISION_ARGS=(
+        --bf16 
+        --attention-softmax-in-fp32 
+        --no-masked-softmax-fusion 
+        --accumulate-allreduce-grads-in-fp32
+        # 匹配
+        #--grad-reduce-in-bf16
+    )
+fi
 
 DATA_ARGS=(
     --data-path $DATA_PATH
@@ -281,7 +285,7 @@ EVAL_AND_LOGGING_ARGS=(
 
 MOE_ARGS=(
     --num-experts $NUM_EXPERTS
-    --expert-model-parallel-size $EP_SIZE
+    --expert-model-parallel-size $EP
     --moe-token-dispatcher-type alltoall
     # 匹配
     # --moe-router-num-groups $EP_SIZE
