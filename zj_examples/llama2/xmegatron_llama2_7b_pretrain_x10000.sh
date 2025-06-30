@@ -27,8 +27,9 @@ set -u
     PATCH_HOME="$PWD"/../..
     EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
     DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/llama2/pile-llama_text_document"}
-    TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
+    TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
     RDZV_ID=$CURRENT_TIME
+    OUTPUT_DIR=${OUTPUT_DIR:-"./output"}
 set +u
 unset MLFLOW_TRACKING_URI
 echo "所有参数: \$* = $*"
@@ -69,15 +70,11 @@ export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_P
 # fi
 
 
-mkdir -p logs/${CURRENT_TIME}
-LOG_FILE="./logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
-mkdir -p checkpoint/${CURRENT_TIME}
-CHECKPOINT_PATH="./checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
-mkdir -p tboard
-TENSORBOARD_PATH=./tboard/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}
-
-
-
+mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
+LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
+mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
+CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
+TENSORBOARD_PATH=${OUTPUT_DIR}/tf_logs
 
 
 DISTRIBUTED_ARGS=(
