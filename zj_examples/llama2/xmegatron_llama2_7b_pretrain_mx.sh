@@ -404,7 +404,7 @@ CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
-LOG_NAME="${NODE_RANK}_${CURRENT_TIME}.txt"
+LOG_NAME="${NODE_RANK}.txt"
 TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
 
 
@@ -474,7 +474,7 @@ megatron_options="  \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
-        --tokenizer-model ${TDIR} \
+        --tokenizer-model ../llama3/tokenizer.model
         --tokenizer-type Llama2Tokenizer \
         --swiglu \
         --normalization RMSNorm \

@@ -12,7 +12,7 @@ echo ${conda_cmd}
 eval ${conda_cmd}
 
 source ../xpu_env.sh
-
+export NCCL_DEBUG=WARN
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=${ROOT_DIR}/../../.. #zj-megatron
@@ -20,7 +20,7 @@ echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/zj-megatron:${MEGATRON_PATH}/zj-megatron/Megatron
-MODEL_SIZE=8B
+MODEL_SIZE=70B
 # MODEL_SIZE=0.5B
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
@@ -31,8 +31,8 @@ PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
-TP=${TP:-1}
-PP=${PP:-2}
+TP=${TP:-2}
+PP=${PP:-4}
 CP=1
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
@@ -48,6 +48,7 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
+OUTPUT_BASEPATH=/mnt/lhycpfs/lhy/fukejie/zj-megatron/zj_examples/llama3/output
 MP_SFT_PACKING=false
 CPT_CONTINUE=false
 ASYNC_SAVE=false
@@ -408,27 +409,27 @@ fi
 NODE_TYPE=klx
 
 
-hetero_options=" \
-    --enable-hetero \
-    --pipeline-model-parallel-size 2 \
-    --hetero-current-device-type ${NODE_TYPE} \
-    --hetero-pipeline-layer-split 16 16 \
-    --hetero-process-meshes 1 1 1 8 1 1 1 1 8 1 \
-    --hetero-device-types klx mx \
-    --enable-gloo-initialize
-    --cross-mesh-distributed-backend zccl \
-    "
-
 # hetero_options=" \
 #     --enable-hetero \
-#     --pipeline-model-parallel-size 4 \
+#     --pipeline-model-parallel-size 2 \
 #     --hetero-current-device-type ${NODE_TYPE} \
-#     --hetero-pipeline-layer-split 10 7 6 9 \
-#     --hetero-process-meshes 1 1 1 256 2 1 1 1 256 2 \
+#     --hetero-pipeline-layer-split 16 16 \
+#     --hetero-process-meshes 1 1 1 8 1 1 1 1 8 1 \
 #     --hetero-device-types klx mx \
 #     --enable-gloo-initialize
 #     --cross-mesh-distributed-backend zccl \
 #     "
+
+hetero_options=" \
+    --enable-hetero \
+    --pipeline-model-parallel-size 4 \
+    --hetero-current-device-type ${NODE_TYPE} \
+    --hetero-pipeline-layer-split 30 12 10 28 \
+    --hetero-process-meshes 4 1 1 64 2 4 1 1 64 2 \
+    --hetero-device-types klx mx \
+    --enable-gloo-initialize
+    --cross-mesh-distributed-backend gloo \
+    "
 
 # --enable-gloo-initialize
 # --cross-mesh-distributed-backend gloo
@@ -481,15 +482,15 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 296 \
         --distributed-backend nccl \
         "
         #--log-timers-to-tensorboard \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
-mkdir -p ./log
-LOG_FILE=./log/$RANK.txt
+# mkdir -p ./log
+# LOG_FILE=./log/$RANK.txt
 #  ${comm_overlap_option} \
 run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  ${megatron_options} \

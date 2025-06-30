@@ -616,7 +616,7 @@ class TEDotProductAttention(te.pytorch.DotProductAttention):
             )
             extra_kwargs['window_size'] = config.window_size
 
-        if is_te_min_version("1.10.0"):
+        if is_te_min_version("1.10.0") or 'xme' in str(te.__version__):
             # TE 1.10.0 introduces the ability to set the different k and v channels
             kv_channels = (
                 (k_channels, v_channels)

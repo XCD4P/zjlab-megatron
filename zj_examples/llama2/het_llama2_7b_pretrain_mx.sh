@@ -1,7 +1,8 @@
 #!/bin/bash
 set -eo pipefail
-dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/mx/zccl-1.4.2.deb
 # conda install mkl==2023.1.0 mkl-include==2023.1.0
+# pip install /mnt/si001910zf2o/cicd/nhtorch/w64/20250616/torch-2.4.0+git089106d-cp310-cp310-linux_x86_64.whl
+dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/mx/zccl-1.4.2.deb
 # pip install /mnt/gxnbdrw/test/AFTeam/torch-2.4.0+gitcb06e2b-cp310-cp310-linux_x86_64.whl
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
@@ -53,7 +54,7 @@ MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
 MODEL_SIZE=7B
 BATCH_SIZE=1
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-16384}
 LR=5e-5
 MIN_LR=5e-6
 SEQ_LEN=${SEQ_LEN:-4096}
@@ -79,6 +80,7 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
+OUTPUT_BASEPATH=${ROOT_DIR}/output
 MP_SFT_PACKING=false
 CPT_CONTINUE=false
 ASYNC_SAVE=false
@@ -381,7 +383,7 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-TRAIN_ITERS=${TRAIN_ITERS:-10}
+TRAIN_ITERS=${TRAIN_ITERS:-20}
 LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
@@ -431,7 +433,7 @@ hetero_options=" \
     --pipeline-model-parallel-size 2 \
     --hetero-current-device-type ${NODE_TYPE} \
     --hetero-pipeline-layer-split 16 16 \
-    --hetero-process-meshes 1 1 1 8 1 1 1 1 8 1 \
+    --hetero-process-meshes 1 1 1 32 1 1 1 1 32 1 \
     --hetero-device-types klx mx \
     --enable-gloo-initialize
     --cross-mesh-distributed-backend zccl \
@@ -442,10 +444,10 @@ hetero_options=" \
 #     --pipeline-model-parallel-size 4 \
 #     --hetero-current-device-type ${NODE_TYPE} \
 #     --hetero-pipeline-layer-split 10 7 6 9 \
-#     --hetero-process-meshes 1 1 1 256 2 1 1 1 256 2 \
+#     --hetero-process-meshes 1 1 1 8 2 1 1 1 8 2 \
 #     --hetero-device-types klx mx \
 #     --enable-gloo-initialize
-#     --cross-mesh-distributed-backend zccl \
+#     --cross-mesh-distributed-backend gloo \
 #     "
 
 megatron_options="  \
@@ -493,9 +495,11 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 296 \
         "
-
+        # --distributed-timeout-minutes 10 \
+        # --timing-log-level 1 \
+        # --holmes-log \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
