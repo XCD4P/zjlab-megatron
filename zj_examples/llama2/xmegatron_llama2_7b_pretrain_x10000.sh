@@ -1,12 +1,12 @@
 #!/bin/bash
 
 
-export GPUS_PER_NODE=8
-export NUM_NODES=${NUM_NODES:-1}
-export MASTER_ADDR=${MASTER_ADDR:-"localhsot"}
-export NODE_RANK=${RANK:-0}
-export MASTER_PORT=12356
-export RECOMPUTE_LAYERS=0
+GPUS_PER_NODE=${TQ_GPU_NUM:-8}
+NUM_NODES=${WORLD_SIZE:-1}
+MASTER_ADDR=${MASTER_ADDR:-"localhost"}
+NODE_RANK=${RANK:-0}
+MASTER_PORT=${MASTER_PORT:-"12344"}
+RECOMPUTE_LAYERS=0
 
 set -u
     CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
@@ -29,7 +29,7 @@ set -u
     TOKENIZED_MODEL=${TOKENIZED_MODEL:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
     RDZV_ID=$CURRENT_TIME
 set +u
-
+unset MLFLOW_TRACKING_URI
 echo "所有参数: \$* = $*"
 echo "传递给脚本的参数个数是：$#"
 RECOMPUTE_LAYERS=0
@@ -67,17 +67,14 @@ export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_P
 #     cd -
 # fi
 
-CHECKPOINT_PATH=$WORK_HOME/checkpoints/$EXPNAME
-mkdir -p $CHECKPOINT_PATH
 
+mkdir -p logs/${CURRENT_TIME}
+LOG_FILE="./logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
+mkdir -p checkpoint/${CURRENT_TIME}
+CHECKPOINT_PATH="./checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
+mkdir -p tboard
+TENSORBOARD_PATH=./tboard/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}
 
-LOG_PATH=$WORK_HOME/logs/$EXPNAME
-mkdir -p $LOG_PATH
-cp $0 $LOG_PATH/
-TB_PATH=$WORK_HOME/tboard/$EXPNAME
-mkdir -p $TB_PATH
-WB_PATH=$WORK_HOME/wandb/$EXPNAME
-mkdir -p $WB_PATH
 
 
 
@@ -88,8 +85,6 @@ DISTRIBUTED_ARGS=(
     --node_rank $NODE_RANK 
     --master_addr $MASTER_ADDR 
     --master_port $MASTER_PORT 
-    --log_dir $WORK_HOME/output_log/$RDZV_ID/$EXPNAME
-    --redirects 1
 )
 
 MODEL_SIZE=7B
@@ -146,7 +141,7 @@ TRAINING_ARGS=(
     --micro-batch-size $MICRO_BATCH_SIZE 
     --global-batch-size $GLOBAL_BATCH_SIZE  
     # --train-samples 24414062 
-    --train-iters 12
+    --train-iters 100
     --init-method-std 0.008
     --use-mcore-models 
     #--no-gradient-accumulation-fusion 
@@ -196,12 +191,12 @@ if [ $PR = bf16 ]; then
     )
 fi
 
-DATA_ARGS="
-    --data-path $DATA_PATH \
-    --tokenizer-type Llama2Tokenizer \
-    --tokenizer-model ${TOKENIZED_MODEL} \
+DATA_ARGS=(
+    --data-path $DATA_PATH 
+    --tokenizer-type Llama2Tokenizer 
+    --tokenizer-model ${TOKENIZED_MODEL} 
     --split 1
-"
+)
 
 TRANSFORMER_ENGINE_ARGS=(
     --transformer-impl local
@@ -227,13 +222,13 @@ fi
 
 EVAL_AND_LOGGING_ARGS=(
     --log-interval 1
-    --save-interval 200000 
+    --save-interval 100 
     --log-throughput
-    --eval-interval 1000 
+    --eval-interval 100 
     --save $CHECKPOINT_PATH 
     --load $CHECKPOINT_PATH 
     --eval-iters 0
-    --tensorboard-dir $TB_PATH 
+    --tensorboard-dir $TENSORBOARD_PATH 
 )
 
 # if [ -n "${WANDB_API_KEY}" ]; then
@@ -243,16 +238,14 @@ EVAL_AND_LOGGING_ARGS=(
 #     )
 # fi
 
-cmd="torchrun ${DISTRIBUTED_ARGS[@]} $WORK_HOME/distributed_c10d_x10000_dp.py \
+torchrun ${DISTRIBUTED_ARGS[@]} distributed_c10d_x10000_dp.py \
         ${MODEL_ARGS[@]} \
         ${TRAINING_ARGS[@]} \
-        ${REGULARIZATION_ARGS[@]}
+        ${REGULARIZATION_ARGS[@]} \
         ${LEARNING_RATE_ARGS[@]} \
         ${MODEL_PARALLEL_ARGS[@]} \
-        ${MIXED_PRECISION_ARGS[@]}
+        ${MIXED_PRECISION_ARGS[@]} \
         ${DATA_ARGS[@]} \
         ${EVAL_AND_LOGGING_ARGS[@]} \
-        ${TRANSFORMER_ENGINE_ARGS[@]}
-    "
-echo $cmd
-eval $cmd
+        ${TRANSFORMER_ENGINE_ARGS[@]} 2>&1 | tee ${LOG_FILE}
+
