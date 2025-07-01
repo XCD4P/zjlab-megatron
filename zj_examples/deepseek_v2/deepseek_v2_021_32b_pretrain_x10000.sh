@@ -37,6 +37,7 @@ RECOMPUTE_LAYERS=0
 WORLD_SIZE=$((GPUS_PER_NODE * NUM_NODES))
 DP_SIZE=$((WORLD_SIZE / (PP * TP)))
 NODE_RANK=${RANK:-0}
+SAVE_INTERVAL=${SAVE_INTERVAL:-100}
 ###########################
 
 
@@ -118,7 +119,8 @@ echo "NODE_RANK: ${NODE_RANK}"
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
 mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
-CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${EXPNAME}"
+
+CHECKPOINT_PATH=${CHECKPOINT_PATH:-"${OUTPUT_DIR}/checkpoint/${EXPNAME}"}
 TENSORBOARD_PATH="${OUTPUT_DIR}/tf_logs"
 
 ###########################
@@ -273,7 +275,7 @@ EVAL_AND_LOGGING_ARGS=(
     --log-interval 1
     --log-throughput
     --log-timers-to-tensorboard
-    --save-interval 100
+    --save-interval $SAVE_INTERVAL
     --eval-interval 1
     --save $CHECKPOINT_PATH 
     --load $CHECKPOINT_LOAD_PATH 
