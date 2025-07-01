@@ -118,8 +118,8 @@ echo "NODE_RANK: ${NODE_RANK}"
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
 mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
-CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
-TENSORBOARD_PATH=${OUTPUT_DIR}/tf_logs
+CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${EXPNAME}"
+TENSORBOARD_PATH="${OUTPUT_DIR}/tf_logs"
 
 ###########################
 ###### training args
