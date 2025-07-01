@@ -1,4 +1,5 @@
 #!/bin/bash
+python ../../Megatron/Megatron-LM-0.12/setup.py build_ext --inplace
 TP=${TP:-1}
 PP=${PP:-2}
 EP=${EP:-4}
