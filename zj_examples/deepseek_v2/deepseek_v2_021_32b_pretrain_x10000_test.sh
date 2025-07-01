@@ -198,6 +198,10 @@ TRAINING_ARGS=(
     --multi-latent-attention
     --qk-layernorm
 
+    --mlp-recompute
+    --mlp-rms-recompute
+    --recompute-variance
+
 
 
     # --attn-recompute
