@@ -38,6 +38,7 @@ WORLD_SIZE=$((GPUS_PER_NODE * NUM_NODES))
 DP_SIZE=$((WORLD_SIZE / (PP * TP)))
 NODE_RANK=${RANK:-0}
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
+EXIT_INTERVAL=${EXIT_INTERVAL:-220}
 ###########################
 
 
@@ -282,6 +283,7 @@ EVAL_AND_LOGGING_ARGS=(
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
+    --exit-interval $EXIT_INTERVAL
 )
 
 
