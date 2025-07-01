@@ -4,6 +4,7 @@ PP=${PP:-2}
 EP=${EP:-4}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
+TRAIN_ITERS=${TRAIN_ITERS:-100}
 
 echo "Using MUSA backend"
 
@@ -165,7 +166,7 @@ TRAINING_ARGS=(
     --micro-batch-size $MICRO_BATCH_SIZE 
     --global-batch-size $GLOBAL_BATCH_SIZE  
     # --train-samples 24414062 
-    --train-iters 100
+    --train-iters ${TRAIN_ITERS}
     --init-method-std  0.006 # 0.02 in HF config, but 0.006 in the paper 
     --use-mcore-models 
     # 匹配
