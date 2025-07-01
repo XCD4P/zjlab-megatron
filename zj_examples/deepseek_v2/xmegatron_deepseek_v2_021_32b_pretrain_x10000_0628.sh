@@ -5,6 +5,7 @@ EP=${EP:-4}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
+CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
 
 echo "Using MUSA backend"
 
@@ -275,7 +276,7 @@ EVAL_AND_LOGGING_ARGS=(
     --save-interval 100
     --eval-interval 1
     --save $CHECKPOINT_PATH 
-    --load $CHECKPOINT_PATH 
+    --load $CHECKPOINT_LOAD_PATH 
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
@@ -328,11 +329,14 @@ MOE_ARGS=(
 
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
 
+cat "${ROOT_DIR}/version.txt"
+
+
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/zjlab-megatron:${MEGATRON_PATH}/zjlab-megatron/Megatron/Megatron-LM-0.12:$PYTHONPATH
+export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron/Megatron-LM-0.12:$PYTHONPATH
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
 
 torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
