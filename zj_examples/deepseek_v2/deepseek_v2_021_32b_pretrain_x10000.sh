@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-python ../../Megatron/Megatron-LM-0.12/setup.py build_ext --inplace
+
 TP=${TP:-1}
 PP=${PP:-2}
 EP=${EP:-4}
@@ -121,9 +121,9 @@ echo "NODE_RANK: ${NODE_RANK}"
 
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
-mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
 
 CHECKPOINT_PATH=${CHECKPOINT_PATH:-"${OUTPUT_DIR}/checkpoint/${EXPNAME}"}
+mkdir -p ${CHECKPOINT_PATH}
 TENSORBOARD_PATH="${OUTPUT_DIR}/tf_logs"
 
 ###########################
@@ -337,6 +337,11 @@ MOE_ARGS=(
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
+
+cd ../../Megatron/Megatron-LM-0.12
+python setup.py build_ext --inplace
+cd $ROOT_DIR/zj_examples/deepseek_v2
+
 
 cat "${ROOT_DIR}/version.txt"
 
