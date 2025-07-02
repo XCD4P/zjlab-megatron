@@ -30,7 +30,7 @@ unset MLFLOW_TRACKING_URI
 ###### change for multinode config
 ###########################
 NUM_NODES=${WORLD_SIZE:-1}
-CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
+CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M")
 MASTER_ADDR=${MASTER_ADDR:-"localhost"}
 MASTER_PORT=${MASTER_PORT:-"7018"}
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
