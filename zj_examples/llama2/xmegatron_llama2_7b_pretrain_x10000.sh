@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -eo pipefail
 
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
 NUM_NODES=${WORLD_SIZE:-1}
@@ -8,29 +8,29 @@ NODE_RANK=${RANK:-0}
 MASTER_PORT=${MASTER_PORT:-"12344"}
 RECOMPUTE_LAYERS=0
 
-set -u
-    CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
-    TP=${TP:-1}
-    PP=${PP:-1}
-    AC=${AC:-none}
-    PR=${PR:-bf16}
-    SEQ_LEN=${SEQ_LEN:-4096}
-    TRAIN_ITERS=${TRAIN_ITERS:-10}
-    (( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
-    NUM_MICROBATCHES=16
-    MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-    (( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
-    #(( GLOBAL_BATCH_SIZE = $MICRO_BATCH_SIZE * $NUM_MICROBATCHES * $DP_SIZE ))
-    GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
-    DIST_BACKEND=${DIST_BACKEND:-nccl}
-    WORK_HOME="$PWD"
-    PATCH_HOME="$PWD"/../..
-    EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
-    DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/llama2/pile-llama_text_document"}
-    TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
-    RDZV_ID=$CURRENT_TIME
-    OUTPUT_DIR=${OUTPUT_DIR:-"./output"}
-set +u
+
+CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
+TP=${TP:-1}
+PP=${PP:-1}
+AC=${AC:-none}
+PR=${PR:-bf16}
+SEQ_LEN=${SEQ_LEN:-4096}
+TRAIN_ITERS=${TRAIN_ITERS:-10}
+(( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
+NUM_MICROBATCHES=16
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+(( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
+#(( GLOBAL_BATCH_SIZE = $MICRO_BATCH_SIZE * $NUM_MICROBATCHES * $DP_SIZE ))
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
+WORK_HOME="$PWD"
+PATCH_HOME="$PWD"/../..
+EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
+DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/llama2/pile-llama_text_document"}
+TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/llama2-7b-hf/tokenizer.model"}
+RDZV_ID=$CURRENT_TIME
+OUTPUT_DIR=${OUTPUT_DIR:-"./output"}
+
 unset MLFLOW_TRACKING_URI
 echo "所有参数: \$* = $*"
 echo "传递给脚本的参数个数是：$#"
@@ -57,12 +57,14 @@ export MUSA_EXECUTE_COUNT=1
 export MCCL_BUFFSIZE=20480000
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/zjlab-megatron:${MEGATRON_PATH}/zjlab-megatron/Megatron/Megatron-LM-0.12:/home:$PYTHONPATH
+export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron/Megatron-LM-0.12:$PYTHONPATH
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
+
+
 # if [ ! -d "${MEGATRON_PATH}/build" ]; then
 #     cd "${MEGATRON_PATH}"
 #     python setup.py build_ext --inplace
@@ -72,8 +74,8 @@ export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_P
 
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
-mkdir -p ${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}
-CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}"
+CHECKPOINT_PATH="${OUTPUT_DIR}/checkpoint/${EXPNAME}"
+mkdir -p $CHECKPOINT_PATH
 TENSORBOARD_PATH=${OUTPUT_DIR}/tf_logs
 
 
@@ -247,3 +249,4 @@ torchrun ${DISTRIBUTED_ARGS[@]} distributed_c10d_x10000_dp.py \
         ${EVAL_AND_LOGGING_ARGS[@]} \
         ${TRANSFORMER_ENGINE_ARGS[@]} 2>&1 | tee ${LOG_FILE}
 
+set +e
