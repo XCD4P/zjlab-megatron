@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eo pipefail
 python ../../Megatron/Megatron-LM-0.12/setup.py build_ext --inplace
 TP=${TP:-1}
 PP=${PP:-2}
@@ -356,3 +357,4 @@ torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
         ${MLA_ARGS[@]} \
         ${EVAL_AND_LOGGING_ARGS[@]} \
         ${TRANSFORMER_ENGINE_ARGS[@]} 2>&1 | tee ${LOG_FILE}
+set +x
