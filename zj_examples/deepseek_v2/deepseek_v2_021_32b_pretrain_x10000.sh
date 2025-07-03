@@ -1,6 +1,5 @@
 #!/bin/bash
 set -eo pipefail
-python ../../Megatron/Megatron-LM-0.12/setup.py build_ext --inplace
 
 TP=${TP:-1}
 PP=${PP:-2}
@@ -9,20 +8,17 @@ DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
-NUM_NODES=${WORLD_SIZE:-1}
-GPUS_PER_NODE=${TQ_GPU_NUM:-8}
+
 echo "Using MUSA backend"
 
-(( WORLD_SIZE= $GPUS_PER_NODE * $NUM_NODES))
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 #GLOBAL_BATCH_SIZE=4096
-(( DP_SIZE = $WORLD_SIZE / ($TP * $PP) ))
+
 
 SEQ_LEN=${SEQ_LEN:-4096}
 DATA_PATH=${DATASET_PATH:-"/mnt/x10000/002266/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
 TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
-EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
 
 OUTPUT_DIR=${OUTPUT_DIR:-"./output"}
 
@@ -44,7 +40,6 @@ NODE_RANK=${RANK:-0}
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
 EXIT_INTERVAL=${EXIT_INTERVAL:-220}
 ###########################
-
 
 ###########################
 ###### envrioment variables
@@ -120,6 +115,8 @@ MOE_LAYER_FREQ="([0]*1+[1]*${NUM_LAYERS_MINUS_ONE})*1"
 echo "MASTER_ADDR: ${MASTER_ADDR}"
 echo "NODE_ADDR: ${NODE_ADDR}"
 echo "NODE_RANK: ${NODE_RANK}"
+EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
+
 
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
