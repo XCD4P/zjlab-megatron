@@ -1,5 +1,5 @@
 #!/bin/bash
-set -eo pipefail
+#set -eo pipefail
 
 TP=${TP:-1}
 PP=${PP:-2}
