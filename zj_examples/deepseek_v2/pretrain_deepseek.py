@@ -4,10 +4,16 @@
 import os
 from functools import partial
 from typing import Union
-
 import torch
 import torch._dynamo
 from megatron.core import mpu
+
+try:
+    import nhLLMOps
+    nhLLMOps.enable()
+except ImportError:
+    pass
+
 # import klx_megatron_extension
 from megatron.core.datasets.blended_megatron_dataset_builder import (
     BlendedMegatronDatasetBuilder,
@@ -30,7 +36,6 @@ from megatron.training.utils import (
 from megatron_patch.arguments import get_patch_args
 from megatron_patch.tokenizer import build_tokenizer, get_tokenizer
 from megatron_patch.data import build_pretrain_dataset_from_original
-from xmegatron_ext import megatron_xpu_init
 from megatron_patch.data.utils import get_batch_on_this_tp_rank_original, get_batch_on_this_tp_rank_idxmap_sft
 
 
@@ -252,7 +257,13 @@ def train_valid_test_datasets_provider(train_val_test_num_samples):
 
 
 if __name__ == "__main__":
-    megatron_xpu_init(use_version="0.10.0")
+    
+    try:
+        from xmegatron_ext import megatron_xpu_init
+        megatron_xpu_init(use_version="0.10.0")
+    except ImportError:
+        pass
+
     train_valid_test_datasets_provider.is_distributed = True
 
     pretrain(

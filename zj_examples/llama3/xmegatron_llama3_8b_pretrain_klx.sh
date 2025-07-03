@@ -11,16 +11,18 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../.. #zj-megatron
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
 echo $ROOT_DIR
 
+cat "${ROOT_DIR}/version.txt"
+
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/zj-megatron:${MEGATRON_PATH}/zj-megatron/Megatron
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=8B
-# MODEL_SIZE=0.5B
-BATCH_SIZE=1
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=5e-5
 MIN_LR=5e-6
@@ -30,16 +32,16 @@ LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
 TP=${TP:-1}
-PP=${PP:-2}
-CP=1
+PP=${PP:-1}
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=10
-PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
+SAVE_INTERVAL=${SAVE_INTERVAL:-500}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/model/Meta-Llama-3-8B}
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
-DATASET_PATH=/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document
-# DATASET_PATH=/Holmes2/data/oscar/my-llama_text_document
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/pile-llama/pile-llama_text_document}
+
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
@@ -47,38 +49,34 @@ else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
 MP_SFT_PACKING=false
-CPT_CONTINUE=false
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
 USE_FP8=false
-PR=${PR:-bf16}
+PR=${PR:-fp16}
 DO=true
 FL=true
 SP=true
 TE=true
 OPTIMIZER_OFFLOAD=false
 MOE=false
-SAVE_CKPT=true
+SAVE_CKPT=${SAVE_CKPT:-false}
 RMS_NORM_EPS=1e-5
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
 
-    export CUDA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
+    export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
     MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
-    #MASTER_ADDR=${MASTER_ADDR:-"10.107.204.3"}
-    #MASTER_ADDR=${MASTER_ADDR:-"10.200.147.100"}
-    #MASTER_ADDR=${MASTER_ADDR:-"10.107.204.71"}
     NODE_RANK=${RANK:-0}
     if [ "$NODE_RANK" -eq 0 ] && [ $MASTER_ADDR = "localhost" ]; then
             MASTER_ADDR=${POD_NAME}
     fi
     echo "MASTER_ADDR is ${MASTER_ADDR}"
-    #NNODES=${WORLD_SIZE:-32}
     NNODES=${WORLD_SIZE:-1}
     GPUS_PER_NODE=${TQ_GPU_NUM:-8}
     MASTER_PORT=${MASTER_PORT:-9987}
@@ -88,7 +86,7 @@ NNODES=${WORLD_SIZE}
 NODE_RANK=${RANK:-0}
 GPUS_PER_NODE=${TQ_GPU_NUM}
 fi
-# MASTER_PORT=9898
+
 DISTRIBUTED_ARGS="--nproc_per_node $GPUS_PER_NODE --nnodes $NNODES --node_rank $NODE_RANK --master_addr $MASTER_ADDR --master_port $MASTER_PORT"
 
 
@@ -219,10 +217,10 @@ fi
 
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
-                        # --initial-loss-scale 1 \
+            # --initial-loss-scale 16384 \ world_szie1024 nan
     pr_options=" \
+            --initial-loss-scale 8192 \
 		    --fp16 \
-            --loss-scale 16384 \
             --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
 elif [ $PR = bf16 ]; then
@@ -356,20 +354,18 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-
-TRAIN_ITERS=20
+TRAIN_ITERS=${TRAIN_ITERS:-10}
 LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
 TASK_NAME="mcore-llama3-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
-LOG_DIR=${OUTPUT_BASEPATH}/log_${DETAIL_TASK_NAME}_${CURRENT_TIME}
+LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
-
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
 
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -402,7 +398,6 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
 fi
 
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -416,7 +411,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -452,18 +447,21 @@ megatron_options="  \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
         --mfu-base-value 312 \
-        --distributed-backend nccl \
+        --distributed-backend ${DIST_BACKEND} \
         "
         #--log-timers-to-tensorboard \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
-mkdir -p ./log
-LOG_FILE=./log/$RANK.txt
+
+# mkdir -p ./log
+# LOG_FILE=./log/$RANK.txt
 #  ${comm_overlap_option} \
 run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  ${megatron_options} \
+ ${save_ckpt_options} \
  ${pr_options} \
+ ${load_options} \
  ${te_options} \
  ${activation_checkpoint_options} \
  ${do_options} \
@@ -481,13 +479,8 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  ${data_cache_options} \
  ${virtual_pp_options} \
  ${swa_options} \
- ${save_ckpt_options} \
  2>&1 | tee ${LOG_FILE}
  "
- #${profiler_options} \
-#${hetero_options} \
-#${save_ckpt_options} \
-#${load_options} \
 echo ${run_cmd}
 eval ${run_cmd}
 set +x

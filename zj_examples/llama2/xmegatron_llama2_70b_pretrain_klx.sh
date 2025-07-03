@@ -1,6 +1,5 @@
 #!/bin/bash
 set -eo pipefail
-
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
@@ -13,18 +12,6 @@ eval ${conda_cmd}
 source ../xpu_env.sh
 
 DIST_BACKEND=${DIST_BACKEND:-nccl}
-# if pip list | grep zccl; then
-#     echo "installed zccl"
-#     if [ $DIST_BASKEND = zccl ]; then
-#         source ../zccl_env.sh
-#         echo "use zccl"
-#     fi
-# fi
-
-# export CUDA_DISABLE_PRINTF=1
-# export BKCL_RDMA_VERBS=1
-# export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200} 
-
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
@@ -33,7 +20,7 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=70B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
@@ -51,9 +38,9 @@ AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-500}
-PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/Llama-2-70b-hf/}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/model/Llama-2-70b-hf/}
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/pile-llama/pile-llama_text_document}
 
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -81,7 +68,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
 
-    export CUDA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
+    export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
     MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
@@ -172,7 +159,6 @@ gqa_options=" \
 		    --num-query-groups 8"
 
 fi
-
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
     if [ $((NUM_LAYERS % PP)) -eq 0 ] && [ $((NUM_LAYERS / PP % 4)) -eq 0 ]; then
@@ -375,7 +361,7 @@ CURRENT_TIME=$(date +"%m-%d-%H:%M")
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${DETAIL_TASK_NAME}_${CURRENT_TIME}"
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
 
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}

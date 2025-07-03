@@ -22,9 +22,9 @@ cd zjlab-megatron
 ## 预训练数据集和模型下载
 
 llama2的预训练数据集在南湖调度系统的cpfs上，路径为：
-/mnt/lhycpfs/lhy/dataset/pile-llama
+/mnt/gxnbdrw-1/gxnbdrw-1/dataset/pile-llama
 llama2 7b的模型文件路径在南湖调度系统的cpfs上，路径为：
-/mnt/lhycpfs/lhy/model/Meta-Llama-2-7B
+/mnt/gxnbdrw-1/gxnbdrw-1/model/Meta-Llama-2-7B
 
 
 ## 模型训练流程
