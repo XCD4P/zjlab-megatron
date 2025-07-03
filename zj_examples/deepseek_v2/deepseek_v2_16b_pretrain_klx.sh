@@ -25,7 +25,7 @@ cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=A21B
+MODEL_SIZE=A2.4B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=1e-4
@@ -36,15 +36,15 @@ LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-16}
+PP=${PP:-4}
 CP=${CP:-1}
-EP=${EP:-8}
-AC=${AC:-full}
+EP=${EP:-2}
+AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-500}
-PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/DeepSeek-V2}
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-Lite}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
@@ -105,7 +105,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-236b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-16b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then

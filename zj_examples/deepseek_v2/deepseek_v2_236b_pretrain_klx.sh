@@ -25,28 +25,26 @@ cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=32B
+MODEL_SIZE=A21B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4000}
-LR=3.2e-4
-MIN_LR=3.2e-05
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
+LR=1e-4
+MIN_LR=1e-5
 SEQ_LEN=${SEQ_LEN:-4096}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-2}
+PP=${PP:-16}
 CP=${CP:-1}
-EP=${EP:-4}
+EP=${EP:-8}
 AC=${AC:-full}
-RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-500}
-PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite}
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
@@ -68,7 +66,7 @@ OPTIMIZER_OFFLOAD=false
 SAVE_CKPT=${SAVE_CKPT:-false}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
-if [ $ENV = dsw ]; then    
+if [ $ENV = dsw ]; then
     export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
@@ -107,13 +105,14 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-32b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-236b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
     dataset_type_options=" \
 		    --dataset LLama-Pretrain-Idxmap \
-            --data-path ${DATASET_PATH}"
+            --data-path ${DATASET_PATH} \
+            --split 99,1,0 "
 elif [ $DATASET_TYPE = raw ]; then
     dataset_type_options=" \
         --train-data-path ${DATASET_PATH} \
@@ -122,26 +121,25 @@ elif [ $DATASET_TYPE = raw ]; then
         --dataset LLama-SFT-Raw "
 fi
 
-if [ $MODEL_SIZE = 32B ]; then
+if [ $MODEL_SIZE = A2.4B ]; then
 
 HIDDEN_SIZE=2048
-NUM_ATTN_HEADS=32
-NUM_LAYERS=40
-INTERMEDIATE_SIZE=12288
-MOE_INTERMEDIATE_SIZE=1536
-MAX_POSITION_EMBEDDINGS=4096
-Q_LORA_RANK=1536
+NUM_ATTN_HEADS=16
+NUM_LAYERS=27
+INTERMEDIATE_SIZE=10944
+MOE_INTERMEDIATE_SIZE=1408
+MAX_POSITION_EMBEDDINGS=${SEQ_LEN}
+EXTRA_VOCAB_SIZE=2400
 KV_LORA_RANK=512
 QK_NOPE_HEAD_DIM=128
 QK_ROPE_HEAD_DIM=64
 V_HEAD_DIM=128
 ROPE_THETA=10000
-SCALE_FACTOR=1.0
-NUM_EXPERTS=80
-ROUTER_TOPK=7
-NUM_SHARED_EXPERTS=1
+SCALE_FACTOR=40
+NUM_EXPERTS=64
+ROUTER_TOPK=6
+NUM_SHARED_EXPERTS=2
 MOE_LAYER_FREQ=1
-MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
 
 moe_options=" \
@@ -149,38 +147,35 @@ moe_options=" \
     --moe-router-topk ${ROUTER_TOPK} \
     --num-experts ${NUM_EXPERTS} \
     --moe-layer-freq ${MOE_LAYER_FREQ} \
-    --moe-aux-loss-coeff 0.001 \
+    --moe-aux-loss-coeff 1e-2 \
     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
     --expert-model-parallel-size ${EP} \
-    --q-lora-rank ${Q_LORA_RANK} \
     --kv-lora-rank ${KV_LORA_RANK} \
     --qk-head-dim ${QK_NOPE_HEAD_DIM} \
     --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
     --v-head-dim ${V_HEAD_DIM} \
-    --moe-router-load-balancing-type aux_loss \
-    --moe-router-pre-softmax \
-    --moe-router-topk-scaling-factor 2.643"
+    --moe-router-load-balancing-type aux_loss"
 
-elif [ $MODEL_SIZE = 236B ]; then
+elif [ $MODEL_SIZE = A21B ]; then
 
 HIDDEN_SIZE=5120
 NUM_ATTN_HEADS=128
 NUM_LAYERS=60
 INTERMEDIATE_SIZE=12288
 MOE_INTERMEDIATE_SIZE=1536
-MAX_POSITION_EMBEDDINGS=4096
+MAX_POSITION_EMBEDDINGS=${SEQ_LEN}
+EXTRA_VOCAB_SIZE=2400
 Q_LORA_RANK=1536
 KV_LORA_RANK=512
 QK_NOPE_HEAD_DIM=128
 QK_ROPE_HEAD_DIM=64
 V_HEAD_DIM=128
 ROPE_THETA=10000
-SCALE_FACTOR=1
+SCALE_FACTOR=40
 NUM_EXPERTS=160
 ROUTER_TOPK=6
 NUM_SHARED_EXPERTS=2
 MOE_LAYER_FREQ=1
-MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
 
 moe_options=" \
@@ -188,7 +183,7 @@ moe_options=" \
     --moe-router-topk ${ROUTER_TOPK} \
     --num-experts ${NUM_EXPERTS} \
     --moe-layer-freq ${MOE_LAYER_FREQ} \
-    --moe-aux-loss-coeff 0.001 \
+    --moe-aux-loss-coeff 1e-2 \
     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
     --expert-model-parallel-size ${EP} \
     --q-lora-rank ${Q_LORA_RANK} \
@@ -230,9 +225,9 @@ if [ $AC = full ]; then
         exit -1
     fi
     activation_checkpoint_options=" \
-            --recompute-method ${RECOMPUTE_METHOD} \
+                    --recompute-method uniform \
             --recompute-num-layers ${MP_AC_LAYERS} \
-            --recompute-granularity full"
+                    --recompute-granularity full"
 elif [ $AC = sel ]; then
     activation_checkpoint_options=" \
         --recompute-activations"
@@ -371,7 +366,6 @@ fi
 # LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 # LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 TRAIN_ITERS=${TRAIN_ITERS:-10}
-LR_WARMUP_ITERS=0
 
 TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
@@ -412,22 +406,8 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
             --auto-detect-ckpt-format"
 fi
 
-        # --lr-warmup-fraction 0.02 \
+        # --lr-warmup-iters ${LR_WARMUP_ITERS} \
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
-        # --moe-expert-capacity-factor 1  \
-        # --moe-pad-expert-input-to-capacity \
-        # --moe-token-dispatcher-type alltoall \
-
-        # --use-rotary-position-embeddings \
-        # --no-bias-swiglu-fusion \
-        # --sequence-parallel \
-        # --patch-tokenizer-type DeepSeekV2Tokenizer \
-        # --moe-grouped-gemm \
-
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -436,10 +416,10 @@ megatron_options="  \
         --adam-beta2 0.95 \
         --weight-decay ${WEIGHT_DECAY} \
         --clip-grad 1.0 \
-        --init-method-std 0.006 \
+        --init-method-std 0.008 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --lr-warmup-iters ${LR_WARMUP_ITERS} \
+        --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
         --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
@@ -464,9 +444,12 @@ megatron_options="  \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
+        --patch-tokenizer-type DeepSeekV2Tokenizer \
         --swiglu \
         --normalization RMSNorm \
         --norm-epsilon ${RMS_NORM_EPS} \
+        --use-rotary-position-embeddings \
+        --no-bias-swiglu-fusion \
         --no-rope-fusion \
         --position-embedding-type rope \
         --untie-embeddings-and-output-weights \
@@ -476,23 +459,14 @@ megatron_options="  \
         --kv-channels ${V_HEAD_DIM} \
         --qk-layernorm \
         --multi-latent-attention \
+        --moe-token-dispatcher-type alltoall \
         --use-distributed-optimizer \
+        --sequence-parallel \
+        --moe-expert-capacity-factor 1  \
+        --moe-pad-expert-input-to-capacity \
         --use-cpu-initialization \
         --log-mfu \
         --mfu-base-value 312 \
-        --accumulate-allreduce-grads-in-fp32 \
-        --vocab-size 102400 \
-        --use-mcore-models \
-        --seed 42 \
-        --no-bias-dropout-fusion \
-        --split 1 \
-        --distributed-backend nccl \
-        --initial-loss-scale 65536 \
-        --min-loss-scale 1.0 \
-        --attention-softmax-in-fp32 \
-        --no-masked-softmax-fusion \
-        --moe-token-dispatcher-type allgather \
-        --tokenizer-type NullTokenizer \
         --distributed-backend ${DIST_BACKEND} \
         "
 
@@ -500,7 +474,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi        
 
-run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
+run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \
