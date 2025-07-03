@@ -98,14 +98,13 @@ MOE_LAYER_FREQ=1
 MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
 
-PP_SIZE=PP
 
-if [ "$PP_SIZE" -eq 1 ]; then
+if [ "$PP" -eq 1 ]; then
     LAST_STAGE_ARG=""
 else
     # 计算：每个 stage 层数（商），余下层加到最后一个 stage
-    LAYERS_PER_STAGE=$((NUM_LAYERS / PP_SIZE))
-    REMAINING_LAYERS=$((NUM_LAYERS % PP_SIZE))
+    LAYERS_PER_STAGE=$((NUM_LAYERS / $PP))
+    REMAINING_LAYERS=$((NUM_LAYERS % $PP))
     LAST_STAGE=$((LAYERS_PER_STAGE + REMAINING_LAYERS))
 
     # 设置最后一个 stage 层数参数
