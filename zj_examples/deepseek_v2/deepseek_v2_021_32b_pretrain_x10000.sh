@@ -1,5 +1,5 @@
 #!/bin/bash
-#set -eo pipefail
+set -eo pipefail
 
 TP=${TP:-1}
 PP=${PP:-2}
@@ -8,7 +8,7 @@ DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
-
+NUM_NODES=${WORLD_SIZE:-1}
 echo "Using MUSA backend"
 
 (( WORLD_SIZE=$GPUS_PER_NODE * $NUM_NODES))
