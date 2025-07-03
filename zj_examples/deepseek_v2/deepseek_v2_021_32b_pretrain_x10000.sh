@@ -1,5 +1,6 @@
 #!/bin/bash
 set -eo pipefail
+python ../../Megatron/Megatron-LM-0.12/setup.py build_ext --inplace
 
 TP=${TP:-1}
 PP=${PP:-2}
