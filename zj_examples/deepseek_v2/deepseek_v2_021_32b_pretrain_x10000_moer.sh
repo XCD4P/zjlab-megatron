@@ -320,7 +320,7 @@ EVAL_AND_LOGGING_ARGS=(
 
 MOE_ARGS=(
     --num-experts $NUM_EXPERTS
-    --expert-model-parallel-size $EP_SIZE
+    --expert-model-parallel-size $EP
     --moe-token-dispatcher-type alltoall
     # 匹配
     # --moe-router-num-groups $EP_SIZE
