@@ -5,6 +5,7 @@ PP=${PP:-1}
 EP=${EP:-8}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
+FP8=${FP8:-true}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
 
@@ -272,12 +273,24 @@ DATA_ARGS=(
     --split 1
 )
 
-TRANSFORMER_ENGINE_ARGS=(
-    --transformer-impl transformer_engine
-    # # --transformer-impl local
-    --fp8-format hybrid
-    --fp8-param-gather
-)
+
+if [ $FP8 = false ]; then
+    TRANSFORMER_ENGINE_ARGS=(
+        --transformer-impl transformer_engine
+        # # --transformer-impl local
+        # --fp8-format hybrid
+        # --fp8-param-gather
+    )
+else
+    TRANSFORMER_ENGINE_ARGS=(
+        --transformer-impl transformer_engine
+        # # --transformer-impl local
+        --fp8-format hybrid
+        --fp8-param-gather
+    )
+fi
+
+
 
 NUM_LAYERS=$(echo "${MODEL_ARGS[@]}" | grep -oP '(?<=--num-layers )\d+')
 NUM_LAYERS_MINUS_ONE=$((NUM_LAYERS - 1))
