@@ -46,7 +46,7 @@ DIST_BACKEND=${DIST_BACKEND:-nccl}
 # export CUDA_DISABLE_PRINTF=1
 # export BKCL_RDMA_VERBS=1
 # export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200} 
-unset NVTE_FUSED_ATTN
+
 unset MLFLOW_TRACKING_URI
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
