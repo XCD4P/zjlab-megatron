@@ -18,6 +18,7 @@ import argparse
 import dataclasses
 import torch.nn.functional as F
 from megatron.core.transformer import TransformerConfig
+from megatron.core.package_info import MINOR
 
 def core_transformer_config_from_args(args, config_class=None):
     # Config class.
@@ -36,8 +37,12 @@ def core_transformer_config_from_args(args, config_class=None):
     kw_args['batch_p2p_comm'] = not args.overlap_p2p_comm
     kw_args['num_moe_experts'] = args.num_experts
     kw_args['rotary_interleaved'] = args.rotary_interleaved
-    kw_args['first_pipeline_num_layers'] = args.decoder_first_pipeline_num_layers
-    kw_args['last_pipeline_num_layers'] = args.decoder_last_pipeline_num_layers
+    if MINOR > 10:
+        kw_args['num_layers_in_first_pipeline_stage'] = args.decoder_first_pipeline_num_layers
+        kw_args['num_layers_in_last_pipeline_stage'] = args.decoder_last_pipeline_num_layers
+    else:
+        kw_args['first_pipeline_num_layers'] = args.decoder_first_pipeline_num_layers
+        kw_args['last_pipeline_num_layers'] = args.decoder_last_pipeline_num_layers
     if args.swiglu:
         kw_args['activation_func'] = F.silu
         kw_args['gated_linear_unit'] = True
@@ -53,7 +58,9 @@ def core_transformer_config_from_args(args, config_class=None):
     else:
         kw_args['num_query_groups'] = None
     kw_args['config_logger_dir'] = args.config_logger_dir
-
+    if MINOR > 10:
+        if len(args.cp_comm_type) == 1:
+            kw_args['cp_comm_type'] = args.cp_comm_type[0]
     # Return config.
     return config_class(**kw_args)
 
@@ -515,14 +522,19 @@ def get_patch_args(parser):
         help="Optimizer Offload Policy used by OffloadDistributedOptimizer, "
         "valid if base optimizer is HybridAdam.",
     )
-
-    group.add_argument(
-        "--optimizer-offload-fraction",
-        type=float,
-        default=0.5,
+    patch_if_not_exist(
+        group,
+        "--optimizer-offload-fraction", type=float, default=0.5, 
         help="Optimizer Offload Fraction used by static offload policy, "
         "valid if base optimizer is HybridAdam",
     )
+    # group.add_argument(
+    #     "--optimizer-offload-fraction",
+    #     type=float,
+    #     default=0.5,
+    #     help="Optimizer Offload Fraction used by static offload policy, "
+    #     "valid if base optimizer is HybridAdam",
+    # )
     group.add_argument(
         "--train-mode", default="pretrain", type=str, help="pretrain or finetune"
     )
