@@ -254,16 +254,16 @@ MODEL_PARALLEL_ARGS=(
     # --use-tp-pp-dp-mapping
 )
 
-if [ $PR = bf16 ]; then
-    MIXED_PRECISION_ARGS=(
-        --bf16 
-        --attention-softmax-in-fp32 
-        --no-masked-softmax-fusion 
-        --accumulate-allreduce-grads-in-fp32
-        # 匹配
-        --grad-reduce-in-bf16
-    )
-fi
+# if [ $PR = bf16 ]; then
+#     MIXED_PRECISION_ARGS=(
+#         --bf16 
+#         --attention-softmax-in-fp32 
+#         --no-masked-softmax-fusion 
+#         --accumulate-allreduce-grads-in-fp32
+#         # 匹配
+#         --grad-reduce-in-bf16
+#     )
+# fi
 
 DATA_ARGS=(
     --data-path $DATA_PATH
@@ -310,7 +310,6 @@ EVAL_AND_LOGGING_ARGS=(
     --save $CHECKPOINT_PATH 
     --load $CHECKPOINT_LOAD_PATH
     --eval-iters 0
-    --tensorboard-dir $TB_PATH 
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
     --exit-interval $EXIT_INTERVAL
