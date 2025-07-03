@@ -65,13 +65,6 @@ export MCCL_IB_GID_INDEX=3
 export MCCL_NET_SHARED_BUFFERS=0
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-export NODE_ADDR=$(ip a|grep inet|grep -v 127.0.0.1|grep -v inet6|awk '{print $2;}'|tr -d "addr:"|head -n1 | cut -d '/' -f1) # tail for cuda/ head for musa
-export GPUS_PER_NODE=8
-export NUM_NODES=$(cat $HOSTFILE | wc -l)
-export MASTER_ADDR=$(head -n1 $HOSTFILE | awk '{print $1;}')
-export NODE_RANK=$(awk -v node_addr="$NODE_ADDR" '{ranks[$1]=(FNR-1);} END {print ranks[node_addr];}' $HOSTFILE)
-export MASTER_PORT=12356
-export RECOMPUTE_LAYERS=0
 ###########################
 ###### commonly used args
 ###########################
