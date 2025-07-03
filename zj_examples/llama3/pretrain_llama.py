@@ -7,6 +7,9 @@ from typing import Union
 import torch
 import torch._dynamo
 
+if os.getenv("ACCELERATOR_BACKEND") == "musa":
+    import musa_patch
+
 try:
     import nhLLMOps
     nhLLMOps.enable()
