@@ -280,6 +280,9 @@ if [ $FP8 = false ]; then
         # # --transformer-impl local
         # --fp8-format hybrid
         # --fp8-param-gather
+        # 关掉fp8容易显存占满，增加recompute操作
+        --attn-recompute
+        --mla-rms-recompute #@huang
     )
 else
     TRANSFORMER_ENGINE_ARGS=(
