@@ -342,7 +342,7 @@ if [ $TIMER_PRINT = true ]; then
         --timing-log-level 0
         --timing-log-option all
     )
-    else
+else
     MEGATRON_LOGGING_ARGS=""
 fi
 
