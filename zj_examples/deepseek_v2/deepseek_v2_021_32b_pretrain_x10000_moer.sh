@@ -6,6 +6,7 @@ EP=${EP:-8}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
 FP8=${FP8:-true}
+TIMER_PRINT={TIMER_PRINT:-false}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
 
@@ -336,6 +337,16 @@ EVAL_AND_LOGGING_ARGS=(
     --exit-interval $EXIT_INTERVAL
 )
 
+if [ $TIMER_PRINT = true ]; then
+    MEGATRON_LOGGING_ARGS=(
+        --timing-log-level 0
+        --timing-log-option all
+    )
+    else
+    MEGATRON_LOGGING_ARGS=""
+fi
+
+
 
 
 MOE_ARGS=(
@@ -414,5 +425,6 @@ torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
         ${TRACE_ARGS[@]} \
         ${GC_ARGS[@]} \
         ${EVAL_AND_LOGGING_ARGS[@]} \
+        ${MEGATRON_LOGGING_ARGS[@]} \
         ${MULTI_TOKEN_PREDICTION_ARGS[@]} \
         ${TRANSFORMER_ENGINE_ARGS[@]} 2>&1 | tee ${LOG_FILE}
