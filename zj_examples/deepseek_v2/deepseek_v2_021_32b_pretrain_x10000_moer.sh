@@ -68,7 +68,7 @@ export MCCL_NET_SHARED_BUFFERS=0
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 # 集群参数
-export  MCCL_SOCKET_IFNAME=bond0
+# export  MCCL_SOCKET_IFNAME=bond0
 export  GLOO_SOCKET_IFNAME=bond0
 
 ###########################
