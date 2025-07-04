@@ -1,2 +1,2 @@
-NanHu nhMegatron v0.1.0-rc1.X
+NanHu nhMegatron 0.1.0-rc2.X
 
