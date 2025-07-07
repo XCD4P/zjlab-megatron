@@ -314,7 +314,13 @@ def _initialize_distributed(get_embedding_ranks, get_position_embedding_ranks):
             'rank': args.rank,
             'timeout': timedelta(minutes=args.distributed_timeout_minutes),
         }
-
+        if args.distributed_backend == "zccl":
+            try:
+                import torch_zccl
+                print("success import zccl...")
+            except ImportError as e:
+                print("failed to import torch_zccl:", e)
+                raise
         torch.distributed.init_process_group(**init_process_group_kwargs)
 
     # Set the tensor model-parallel, pipeline model-parallel, and
