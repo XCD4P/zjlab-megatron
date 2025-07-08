@@ -33,12 +33,14 @@ CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
 MASTER_ADDR=${MASTER_ADDR:-"localhost"}
 MASTER_PORT=${MASTER_PORT:-"7018"}
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
-RECOMPUTE_LAYERS=0
+RECOMPUTE_LAYERS=5
 WORLD_SIZE=$((GPUS_PER_NODE * NUM_NODES))
 DP_SIZE=$((WORLD_SIZE / (PP * TP)))
 NODE_RANK=${RANK:-0}
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
 EXIT_INTERVAL=${EXIT_INTERVAL:-220}
+TRAIN_SAMPLES=${TRAIN_SAMPLES:-24414062}
+
 ###########################
 
 ###########################
@@ -99,18 +101,25 @@ MOE_LAYER_FREQ=1
 MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
 
-MOE_LAYER_FREQ=$(python -c "print('([0]*1+[1]*{})*1'.format(${NUM_LAYERS}-1))")
-NUM_LAYERS_MINUS_ONE=$((NUM_LAYERS - 1))
-MOE_LAYER_FREQ="([0]*1+[1]*${NUM_LAYERS_MINUS_ONE})*1"
-
 ###########################
 ###### exp name and log dir
 ###########################
 
+if [ "$PP" -eq 1 ]; then
+    LAST_STAGE_ARG=""
+else
+    # 计算：每个 stage 层数（商），余下层加到最后一个 stage
+    LAYERS_PER_STAGE=$((NUM_LAYERS / PP))
+    REMAINING_LAYERS=$((NUM_LAYERS % PP))
+    LAST_STAGE=$((LAYERS_PER_STAGE + REMAINING_LAYERS))
 
+    # 设置最后一个 stage 层数参数
+    LAST_STAGE_ARG="--decoder-last-pipeline-num-layers ${LAST_STAGE}"
+fi
 
-
-
+MOE_LAYER_FREQ=$(python -c "print('([0]*1+[1]*{})*1'.format(${NUM_LAYERS}-1))")
+NUM_LAYERS_MINUS_ONE=$((NUM_LAYERS - 1))
+MOE_LAYER_FREQ="([0]*1+[1]*${NUM_LAYERS_MINUS_ONE})*1"
 
 echo "MASTER_ADDR: ${MASTER_ADDR}"
 echo "NODE_ADDR: ${NODE_ADDR}"
@@ -170,7 +179,7 @@ TRAINING_ARGS=(
     --seed 42 
     --micro-batch-size $MICRO_BATCH_SIZE 
     --global-batch-size $GLOBAL_BATCH_SIZE  
-    --train-samples 24414062 
+    --train-samples ${TRAIN_SAMPLES} #24414062 
     #--train-iters ${TRAIN_ITERS}
     --init-method-std  0.006 # 0.02 in HF config, but 0.006 in the paper 
     --use-mcore-models 
@@ -191,6 +200,7 @@ TRAINING_ARGS=(
     --attn-recompute
     --recompute-variance
     --mlp-recompute
+    "${LAST_STAGE_ARG}"
 )
 
 MLA_ARGS=(
@@ -246,8 +256,8 @@ DATA_ARGS=(
 TRANSFORMER_ENGINE_ARGS=(
     --transformer-impl transformer_engine
     # --transformer-impl local
-    --fp8-format hybrid
-    --fp8-param-gather
+    #--fp8-format hybrid
+    #--fp8-param-gather
 )
 
 NUM_LAYERS=$(echo "${MODEL_ARGS[@]}" | grep -oP '(?<=--num-layers )\d+')
@@ -301,11 +311,11 @@ MOE_ARGS=(
     --moe-router-pre-softmax #deepseek use pre-softmax
     --moe-router-score-function softmax
     --moe-router-norm-topk-prob
-    --moe-router-topk-scaling-factor 16 # pre-softmax need scaling
+    #--moe-router-topk-scaling-factor 16 # pre-softmax need scaling
     #--moe-router-topk-scaling-factor None
     --moe-aux-loss-coeff 0.001
     # 匹配
-    --moe-expert-capacity-factor 1
+    #--moe-expert-capacity-factor 1
     #--moe-expert-capacity-factor None
     --moe-device-level-capacity
     --moe-device-level-aux-loss-coeff 5e-2 
