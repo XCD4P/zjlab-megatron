@@ -50,23 +50,22 @@ export NO_LOSS_REDUCE=1
 export USE_RECOMPUTE_VARIANCE=1
 export LOGLEVEL="INFO"
 export MUSA_EXECUTION_TIMEOUT=20000000
-export MCCL_CHECK_POINTERS=0
-export MCCL_IB_TC=122
-export MCCL_IB_QPS_PER_CONNECTION=16
-
-export OMP_NUM_THREADS=4
 export MUSA_VISIBLE_DEVICES='0,1,2,3,4,5,6,7'
+export CUDA_DEVICE_MAX_CONNECTIONS=1
 export MUSA_KERNEL_TIMEOUT=3200000
 export ACCELERATOR_BACKEND="musa"
 export MCCL_PROTOS=2
+export MCCL_CHECK_POINTERS=0
+export OMP_NUM_THREADS=4
 export MCCL_ALGOS=1
 
 export MCCL_BUFFSIZE=20971520
 export MUSA_BLOCK_SCHEDULE_MODE=1
 export MCCL_IB_GID_INDEX=3
 export MCCL_NET_SHARED_BUFFERS=0
+export MCCL_IB_TC=122
+export MCCL_IB_QPS_PER_CONNECTION=16
 
-export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 # 集群参数
 # export  MCCL_SOCKET_IFNAME=bond0
@@ -216,9 +215,6 @@ TRAINING_ARGS=(
 
     "${LAST_STAGE_ARG}"
 
-
-
-
     --mlp-recompute
     --mlp-rms-recompute 
     --recompute-variance
@@ -227,10 +223,9 @@ TRAINING_ARGS=(
 MLA_ARGS=(
     --q-lora-rank ${Q_LORA_RANK} 
     --kv-lora-rank ${KV_LORA_RANK} 
-    --v-head-dim ${V_HEAD_DIM} 
     --qk-head-dim ${QK_NOPE_HEAD_DIM} 
     --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} 
-
+    --v-head-dim ${V_HEAD_DIM} 
 )
 
 REGULARIZATION_ARGS=(
@@ -278,7 +273,6 @@ DATA_ARGS=(
     # --tokenizer-model ${TOKENIZED_MODEL}
     --split 1
 )
-
 
 if [ $FP8 = false ]; then
     TRANSFORMER_ENGINE_ARGS=(

@@ -6,12 +6,14 @@ PP=${PP:-2}
 EP=${EP:-4}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
+FP8=${FP8:-true}
+TIMER_PRINT={TIMER_PRINT:-false}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}
 
 echo "Using MUSA backend"
 
-MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-2}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 #GLOBAL_BATCH_SIZE=4096
 
@@ -29,7 +31,7 @@ unset MLFLOW_TRACKING_URI
 ###### change for multinode config
 ###########################
 NUM_NODES=${WORLD_SIZE:-1}
-CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M:%S")
+CURRENT_TIME=$(date "+%Y-%m-%d_%H:%M")
 MASTER_ADDR=${MASTER_ADDR:-"localhost"}
 MASTER_PORT=${MASTER_PORT:-"7018"}
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
@@ -40,11 +42,12 @@ NODE_RANK=${RANK:-0}
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
 EXIT_INTERVAL=${EXIT_INTERVAL:-220}
 ###########################
+EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
 
 ###########################
 ###### envrioment variables
 ###########################
-export ENABLE_D2H_IN_PERMUTATION=1
+# export ENABLE_D2H_IN_PERMUTATION=1  #摩尔脚本无
 export NO_LOSS_REDUCE=1
 export USE_RECOMPUTE_VARIANCE=1
 # export USE_MUSA_MOE=1
@@ -59,12 +62,14 @@ export MCCL_PROTOS=2
 export MCCL_CHECK_POINTERS=0
 export OMP_NUM_THREADS=4
 export MCCL_ALGOS=1
+
 export MCCL_BUFFSIZE=20971520
 export MUSA_BLOCK_SCHEDULE_MODE=1
 export MCCL_IB_GID_INDEX=3
 export MCCL_NET_SHARED_BUFFERS=0
 export MCCL_IB_TC=122
 export MCCL_IB_QPS_PER_CONNECTION=16
+
 
 ###########################
 ###### commonly used args
@@ -99,24 +104,27 @@ MOE_LAYER_FREQ=1
 MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
 
-MOE_LAYER_FREQ=$(python -c "print('([0]*1+[1]*{})*1'.format(${NUM_LAYERS}-1))")
-NUM_LAYERS_MINUS_ONE=$((NUM_LAYERS - 1))
-MOE_LAYER_FREQ="([0]*1+[1]*${NUM_LAYERS_MINUS_ONE})*1"
+
+if [ "$PP" -eq 1 ]; then
+    LAST_STAGE_ARG=""
+else
+    # 计算：每个 stage 层数（商），余下层加到最后一个 stage
+    LAYERS_PER_STAGE=$((NUM_LAYERS / $PP))
+    REMAINING_LAYERS=$((NUM_LAYERS % $PP))
+    LAST_STAGE=$((LAYERS_PER_STAGE + REMAINING_LAYERS))
+
+    # 设置最后一个 stage 层数参数
+    LAST_STAGE_ARG="--decoder-last-pipeline-num-layers ${LAST_STAGE}"
+fi
 
 ###########################
 ###### exp name and log dir
 ###########################
 
 
-
-
-
-
 echo "MASTER_ADDR: ${MASTER_ADDR}"
 echo "NODE_ADDR: ${NODE_ADDR}"
 echo "NODE_RANK: ${NODE_RANK}"
-EXPNAME="tp${TP}_pp${PP}_dp${DP_SIZE}_mbs${MICRO_BATCH_SIZE}_numbs${NUM_MICROBATCHES}_gbs${GLOBAL_BATCH_SIZE}_gpus${WORLD_SIZE}"
-
 
 mkdir -p ${OUTPUT_DIR}/logs/${CURRENT_TIME}
 LOG_FILE="${OUTPUT_DIR}/logs/${CURRENT_TIME}/${EXPNAME}.${NODE_RANK}.${NODE_ADDR}.log"
@@ -164,6 +172,25 @@ MODEL_ARGS=(
     # --cross-entropy-loss-fusion
 )
 
+MULTI_TOKEN_PREDICTION_ARGS=(
+    # --use-multi-token-prediction
+    # --mtp-coeff $MTP_COEFF
+    # --mtp-depth $MTP_DEPTH
+)
+
+# 新增 TRACE_ARGS
+TRACE_ARGS=(
+    # --use-pytorch-profiler 
+    # --profile 
+    # --profile-ranks 0 
+)
+
+# 新增 gc
+GC_ARGS=(
+    --manual-gc
+    --manual-gc-interval 500
+)
+
 # 24414062 1T
 TRAINING_ARGS=(
     --lr-warmup-iters 0
@@ -189,11 +216,11 @@ TRAINING_ARGS=(
     --multi-latent-attention
     --qk-layernorm
 
-
-
-    # --attn-recompute
-    # --recompute-variance
-    # --mlp-recompute
+    "${LAST_STAGE_ARG}"
+    
+    --mlp-recompute
+    --mlp-rms-recompute 
+    --recompute-variance
 )
 
 MLA_ARGS=(
@@ -226,6 +253,10 @@ LEARNING_RATE_ARGS=(
 MODEL_PARALLEL_ARGS=(
 	--tensor-model-parallel-size $TP  
 	--pipeline-model-parallel-size $PP 
+    
+    # 对齐复现
+    --tp-only-amax-red #对齐021 应注释该参数
+    # --use-tp-pp-dp-mapping
 )
 
 if [ $PR = bf16 ]; then
@@ -235,7 +266,7 @@ if [ $PR = bf16 ]; then
         --no-masked-softmax-fusion 
         --accumulate-allreduce-grads-in-fp32
         # 匹配
-        #--grad-reduce-in-bf16
+        --grad-reduce-in-bf16
     )
 fi
 
@@ -246,12 +277,32 @@ DATA_ARGS=(
     --split 1
 )
 
-TRANSFORMER_ENGINE_ARGS=(
-    --transformer-impl transformer_engine
-    # --transformer-impl local
-    # --fp8-format hybrid
-    # --fp8-param-gather
-)
+# TRANSFORMER_ENGINE_ARGS=(
+#     --transformer-impl transformer_engine
+#     # --transformer-impl local
+#     # --fp8-format hybrid
+#     # --fp8-param-gather
+# )
+if [ $FP8 = false ]; then
+    TRANSFORMER_ENGINE_ARGS=(
+        --transformer-impl transformer_engine
+        # # --transformer-impl local
+        # --fp8-format hybrid
+        # --fp8-param-gather
+        # 关掉fp8容易显存占满，增加recompute操作
+        --attn-recompute
+        --mla-rms-recompute #@huang
+    )
+else
+    TRANSFORMER_ENGINE_ARGS=(
+        --transformer-impl transformer_engine
+        # # --transformer-impl local
+        --fp8-format hybrid
+        --fp8-param-gather
+    )
+fi
+
+
 
 NUM_LAYERS=$(echo "${MODEL_ARGS[@]}" | grep -oP '(?<=--num-layers )\d+')
 NUM_LAYERS_MINUS_ONE=$((NUM_LAYERS - 1))
@@ -273,6 +324,8 @@ for arg in "${TRAINING_ARGS[@]}"; do
         break  # 找到后立即退出循环
     fi
 done
+
+
 EVAL_AND_LOGGING_ARGS=(
     --log-interval 1
     --log-throughput
@@ -286,6 +339,15 @@ EVAL_AND_LOGGING_ARGS=(
     --ckpt-format torch
     --exit-interval $EXIT_INTERVAL
 )
+if [ $TIMER_PRINT = true ]; then
+    MEGATRON_LOGGING_ARGS=(
+        --timing-log-level 0
+        --timing-log-option all
+    )
+else
+    MEGATRON_LOGGING_ARGS=""
+fi
+
 
 
 
@@ -297,6 +359,7 @@ MOE_ARGS=(
     # --moe-router-num-groups $EP_SIZE
     # --moe-router-group-topk 1
     --moe-router-load-balancing-type aux_loss
+
     #匹配
     # --moe-router-load-balancing-type seq_aux_loss
     --moe-router-topk $ROUTER_TOPK
@@ -315,6 +378,12 @@ MOE_ARGS=(
     --moe-layer-freq $MOE_LAYER_FREQ
     --moe-grouped-gemm
     --moe-permute-fusion
+    
+    
+    # 为复现moer 0630的结果设置
+    --moe-router-norm-topk-prob #对齐应注释
+    --moe-router-load-balancing-type seq_aux_loss # 对齐应为aux_loss
+    --moe-expert-capacity-factor 4.0 # 对齐应注释掉
 )
 
 
@@ -328,6 +397,7 @@ MOE_ARGS=(
 #         --wandb-exp-name ${WANDB_NAME:-"Mixtral_8x7B"} 
 #     )
 # fi
+
 ###########################
 ###### running scripts
 ###########################
@@ -359,6 +429,10 @@ torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
         ${DATA_ARGS[@]} \
         ${MOE_ARGS[@]} \
         ${MLA_ARGS[@]} \
+        ${TRACE_ARGS[@]} \
+        ${GC_ARGS[@]} \
         ${EVAL_AND_LOGGING_ARGS[@]} \
+        ${MEGATRON_LOGGING_ARGS[@]} \
+        ${MULTI_TOKEN_PREDICTION_ARGS[@]} \
         ${TRANSFORMER_ENGINE_ARGS[@]} 2>&1 | tee ${LOG_FILE}
 set +x
