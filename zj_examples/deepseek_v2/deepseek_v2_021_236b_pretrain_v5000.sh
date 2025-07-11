@@ -25,27 +25,27 @@ cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=32B
+MODEL_SIZE=236B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4000}
-LR=3.2e-4
-MIN_LR=3.2e-05
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-9600}
+LR=0.00024
+MIN_LR=2.4e-05
 SEQ_LEN=${SEQ_LEN:-4096}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-2}
+PP=${PP:-8}
 CP=${CP:-1}
-EP=${EP:-4}
+EP=${EP:-8}
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-Lite}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-021-236B}
 DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -68,7 +68,7 @@ OPTIMIZER_OFFLOAD=false
 SAVE_CKPT=${SAVE_CKPT:-false}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
-if [ $ENV = dsw ]; then    
+if [ $ENV = dsw ]; then
     export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
@@ -107,7 +107,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-32b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-236b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -393,7 +393,7 @@ if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch "
-    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -ft ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
 
@@ -402,12 +402,12 @@ if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
      --no-load-optim \
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
-        cpt_continue_options="\
+    cpt_continue_options="\
         --no-load-rng "
 fi
 
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
-if [ $CHECKPOINT_LOAD_PATH != none ]; then
+if [ $CHECKPOINT_LOAD_PATH != none ] && [ ${CPT_CONTINUE} = true ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
             --auto-detect-ckpt-format"
@@ -415,10 +415,6 @@ fi
 
         # --lr-warmup-fraction 0.02 \
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
         # --moe-expert-capacity-factor 1  \
         # --moe-pad-expert-input-to-capacity \
         # --moe-token-dispatcher-type alltoall \
@@ -488,7 +484,6 @@ megatron_options="  \
         --seed 42 \
         --no-bias-dropout-fusion \
         --split 1 \
-        --distributed-backend nccl \
         --initial-loss-scale 65536 \
         --min-loss-scale 1.0 \
         --attention-softmax-in-fp32 \
