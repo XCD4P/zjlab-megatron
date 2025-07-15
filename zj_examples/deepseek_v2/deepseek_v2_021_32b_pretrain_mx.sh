@@ -526,6 +526,7 @@ megatron_options="  \
         --moe-token-dispatcher-type allgather \
         --tokenizer-type NullTokenizer \
         --distributed-backend ${DIST_BACKEND} \
+        --moe-expert-capacity-factor 1  \
         "
 
 if [[ -z ${LOG_FILE} ]];then
