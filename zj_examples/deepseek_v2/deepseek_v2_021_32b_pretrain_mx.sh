@@ -511,7 +511,7 @@ megatron_options="  \
         --use-distributed-optimizer \
         --use-cpu-initialization \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 280 \
         --accumulate-allreduce-grads-in-fp32 \
         --vocab-size 102400 \
         --use-mcore-models \
