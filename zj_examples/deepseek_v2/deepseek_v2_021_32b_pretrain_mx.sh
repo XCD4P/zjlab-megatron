@@ -523,7 +523,7 @@ megatron_options="  \
         --min-loss-scale 1.0 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
-        --moe-token-dispatcher-type allgather \
+        --moe-token-dispatcher-type alltoall \
         --tokenizer-type NullTokenizer \
         --distributed-backend ${DIST_BACKEND} \
         --moe-expert-capacity-factor 1  \
