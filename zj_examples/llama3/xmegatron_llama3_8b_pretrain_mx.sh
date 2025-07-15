@@ -480,7 +480,7 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 312 \
+        --mfu-base-value 280 \
         --distributed-backend nccl \
         "
         #--log-timers-to-tensorboard \
