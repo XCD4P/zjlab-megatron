@@ -423,7 +423,7 @@ if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch "
-    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    #find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
 
