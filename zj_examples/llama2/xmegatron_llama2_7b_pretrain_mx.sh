@@ -427,9 +427,8 @@ if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
     PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
-    # cpt_continue_options="\
-    #     --no-load-rng "
-    cpt_continue_options=" "
+    cpt_continue_options="\
+        --no-load-rng "
 fi
 
 if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
