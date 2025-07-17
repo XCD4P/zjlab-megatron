@@ -80,7 +80,7 @@ CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=500
+SAVE_INTERVAL=${SAVE_INTERVAL:-500}
 PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-7B
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 # DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
@@ -105,7 +105,7 @@ SP=true
 TE=true
 OPTIMIZER_OFFLOAD=false
 MOE=false
-SAVE_CKPT=false
+SAVE_CKPT=${SAVE_CKPT:-false}
 RMS_NORM_EPS=1e-5
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
