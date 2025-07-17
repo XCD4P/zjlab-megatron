@@ -345,9 +345,8 @@ elif [ $OPTIMIZER_OFFLOAD = 'auto' ]; then
         --optimizer hybridadam \
         --optimizer-offload-policy auto"
 else
-    # offload_option=" \
-    #     --optimizer adam"
-    offload_option=""
+    offload_option=" \
+        --optimizer adam"
 fi
 
 if [ -z ${MP_SFT_PACKING} ]; then
