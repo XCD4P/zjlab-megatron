@@ -1512,12 +1512,14 @@ def train(forward_step_func, model, optimizer, opt_param_scheduler,
         ft_integration.get_rank_monitor_client().shutdown_workload_monitoring()
 
     maybe_finalize_async_save(True)
-
+    
     # If any exit conditions (signal handler, duration, iterations) have been reached, exit.
     if exit:
         wandb_writer = get_wandb_writer()
         if wandb_writer:
             wandb_writer.finish()
+        if torch.distributed.is_initialized():
+            torch.distributed.destroy_process_group()
         sys.exit()
 
     if args.count_perf and args.train_iters >= 3 and len(tflops_list) > 0 and len(mfu_list) > 0:

@@ -72,6 +72,10 @@ class TransformerConfig(ModelParallelConfig):
     """Include a bias term in all linear layers (QKV projections, after core attention, and two in
     MLP layer)."""
 
+    # add flash fusion config
+    use_flash_fusion: bool = False
+    """use flash fusion instead of jit fusion, Only effect when fusion is open"""
+
     add_qkv_bias: bool = False
     """Add a bias term only for QKV projections."""
 

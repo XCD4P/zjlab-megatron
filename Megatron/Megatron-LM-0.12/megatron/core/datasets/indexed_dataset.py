@@ -49,6 +49,7 @@ class DType(Enum):
     float64 = 6
     float32 = 7
     uint16 = 8
+    uint32 = 9
 
     @classmethod
     def code_from_dtype(cls, value: Type[numpy.number]) -> int:
@@ -854,4 +855,18 @@ def get_bin_path(path_prefix: str) -> str:
     Returns:
         str: The path to the data file
     """
-    return path_prefix + ".bin"
+    bin_path = path_prefix + ".bin"
+    if not os.path.exists(bin_path):
+        bin_path = get_npy_path(path_prefix)
+    return bin_path
+
+def get_npy_path(path_prefix: str) -> str:
+    """Get the path to the data file from the prefix
+
+    Args:
+        path_prefix (str): The prefix
+
+    Returns:
+        str: The path to the data file
+    """
+    return path_prefix + ".npy"

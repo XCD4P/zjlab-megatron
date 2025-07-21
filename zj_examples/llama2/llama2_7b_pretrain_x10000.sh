@@ -25,7 +25,7 @@ export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_P
 ###### envrioment variables
 ###########################
 export ENABLE_D2H_IN_PERMUTATION=1
-export NO_LOSS_REDUCE=1
+export NO_LOSS_REDUCE=0
 # export USE_RECOMPUTE_VARIANCE=1
 # export USE_MUSA_MOE=1
 

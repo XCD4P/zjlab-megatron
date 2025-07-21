@@ -1,0 +1,5780 @@
+gemm_bf16_bf16_fp32_nn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_2m1n4k_512t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x128x64_4m1n4k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x256x64_2m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x64_2m1n4k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x64x128_8m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x64x128_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x48x128_8m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x64x256_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x128_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x64_4m1n4k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x32x128_8m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x16x256_8m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 260984.3963627683
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224733.6758992355
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 233837.5122743226
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 244057.72395259913
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 240662.9485978445
+  TransposeA: n
+  TransposeB: n
+  UseBeta: false
+gemm_bf16_bf16_fp32_nn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_2m1n4k_512t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x128x64_4m1n4k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x256x64_2m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x64_2m1n4k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x64x128_8m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x64x128_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x48x128_8m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x64x256_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x128_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x64_4m1n4k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x32x128_8m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x16x256_8m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 248666.10850982458
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224830.34244965127
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 232232.32259839823
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 238899.4903202559
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 233677.9981676047
+  TransposeA: n
+  TransposeB: n
+  UseBeta: true
+gemm_bf16_bf16_fp32_nt_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x192x32_4m4n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x128x64_4m8n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x64_2m8n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_4m8n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x64x256_4m8n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x64x256_4m4n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x32x128_8m4n1k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 267856.804779856
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 0
+    - 1
+    - 1
+    - 0
+    - 281928.89477028704
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 276538.01821793104
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 269639.14357089606
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 270873.407542886
+  TransposeA: n
+  TransposeB: t
+  UseBeta: false
+gemm_bf16_bf16_fp32_nt_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x192x32_4m4n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x128x64_4m8n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x64_2m8n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_4m8n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x64x256_4m8n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x64x256_4m4n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x32x128_8m4n1k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262502.52325486235
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 275016.2916395139
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 271071.1488949358
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 262983.1083450769
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 264958.13802886393
+  TransposeA: n
+  TransposeB: t
+  UseBeta: true
+gemm_bf16_bf16_fp32_tn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x128_2m1n8k_512t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x64_2m1n8k_512t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x64_1m1n4k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x64x256_2m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x64x128_1m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x32x256_2m1n8k_256t_bf16_bf16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 270796.9947521425
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262296.03395957896
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 251116.36779111437
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 0
+    - 1
+    - 0
+    - 226183.61349476903
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 222509.4993014148
+  TransposeA: t
+  TransposeB: n
+  UseBeta: false
+gemm_bf16_bf16_fp32_tn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: bf16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x128_2m1n8k_512t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x64_2m1n8k_512t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x64_1m1n4k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x64x256_2m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x64x128_1m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x32x256_2m1n8k_256t_bf16_bf16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 256191.71184897306
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 248571.686879254
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 239167.4737153428
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 1
+    - 1
+    - 0
+    - 221875.28825754081
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 211485.535394248
+  TransposeA: t
+  TransposeB: n
+  UseBeta: true
+gemm_bf16_fp32_fp32_nn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_2m1n4k_512t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x128x64_4m1n4k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x256x64_2m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x64_2m1n4k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x64x128_8m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x64x128_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x48x128_8m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x64x256_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x128_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x64_4m1n4k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x32x128_8m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x16x256_8m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 260984.3963627683
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224733.6758992355
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 233837.5122743226
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 244057.72395259913
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 240662.9485978445
+  TransposeA: n
+  TransposeB: n
+  UseBeta: false
+gemm_bf16_fp32_fp32_nn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_2m1n4k_512t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x256x64_8m1n8k_512t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x128x64_4m1n4k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x256x64_2m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x64_2m1n4k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x128x128_8m1n8k_256t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x64x128_8m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x64x128_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x48x128_8m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x64x256_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x128_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_256x32x64_4m1n4k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x32x128_8m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_64x32x256_8m1n8k_256t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nn_128x16x256_8m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 248666.10850982458
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224830.34244965127
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 232232.32259839823
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 238899.4903202559
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 233677.9981676047
+  TransposeA: n
+  TransposeB: n
+  UseBeta: true
+gemm_bf16_fp32_fp32_nt_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x192x32_4m4n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x128x64_4m8n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x64_2m8n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_4m8n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x64x256_4m8n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x64x256_4m4n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x32x128_8m4n1k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 267856.804779856
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 0
+    - 1
+    - 1
+    - 0
+    - 281928.89477028704
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 276538.01821793104
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 269639.14357089606
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 270873.407542886
+  TransposeA: n
+  TransposeB: t
+  UseBeta: false
+gemm_bf16_fp32_fp32_nt_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x192x32_4m4n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_256x128x64_4m8n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x64_2m8n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_8m8n1k_256t_8stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x128x128_4m8n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_128x64x256_4m8n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x64x256_4m4n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_nt_64x32x128_8m4n1k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262502.52325486235
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 275016.2916395139
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 271071.1488949358
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 262983.1083450769
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 264958.13802886393
+  TransposeA: n
+  TransposeB: t
+  UseBeta: true
+gemm_bf16_fp32_fp32_tn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x128_2m1n8k_512t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x64_2m1n8k_512t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x64_1m1n4k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x64x256_2m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x64x128_1m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x32x256_2m1n8k_256t_bf16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 270796.9947521425
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262296.03395957896
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 251116.36779111437
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 0
+    - 1
+    - 0
+    - 226183.61349476903
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 222509.4993014148
+  TransposeA: t
+  TransposeB: n
+  UseBeta: false
+gemm_bf16_fp32_fp32_tn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: bf16
+  DataTypeB: bf16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x256x64_2m1n8k_512t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x192x64_2m1n8k_512t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x128_2m1n8k_512t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_256x128x64_2m1n8k_512t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x64_1m1n4k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x128x128_4m1n8k_256t_4stage_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_128x64x256_2m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x64x128_1m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_bf16gemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_bf16gemm_tn_64x32x256_2m1n8k_256t_bf16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 256191.71184897306
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 248571.686879254
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 239167.4737153428
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 1
+    - 1
+    - 0
+    - 221875.28825754081
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 211485.535394248
+  TransposeA: t
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp16_fp16_nn_sb_0:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 260984.3963627683
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224733.6758992355
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 233837.5122743226
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 244057.72395259913
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 240662.9485978445
+  TransposeA: n
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp16_fp16_nn_sb_1:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 248666.10850982458
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224830.34244965127
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 232232.32259839823
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 238899.4903202559
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 233677.9981676047
+  TransposeA: n
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp16_fp16_nt_sb_0:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 267856.804779856
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 0
+    - 1
+    - 1
+    - 0
+    - 281928.89477028704
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 276538.01821793104
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 269639.14357089606
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 270873.407542886
+  TransposeA: n
+  TransposeB: t
+  UseBeta: false
+gemm_fp16_fp16_fp16_nt_sb_1:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262502.52325486235
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 275016.2916395139
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 271071.1488949358
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 262983.1083450769
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 264958.13802886393
+  TransposeA: n
+  TransposeB: t
+  UseBeta: true
+gemm_fp16_fp16_fp16_tn_sb_0:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp16_fp16_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 270796.9947521425
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262296.03395957896
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 251116.36779111437
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 0
+    - 1
+    - 0
+    - 226183.61349476903
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 222509.4993014148
+  TransposeA: t
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp16_fp16_tn_sb_1:
+  Batched: false
+  ComputeType: fp16
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp16_fp16_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 256191.71184897306
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 248571.686879254
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 239167.4737153428
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 1
+    - 1
+    - 0
+    - 221875.28825754081
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 211485.535394248
+  TransposeA: t
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp16_fp32_nn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 260984.3963627683
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224733.6758992355
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 233837.5122743226
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 244057.72395259913
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 240662.9485978445
+  TransposeA: n
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp16_fp32_nn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 248666.10850982458
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224830.34244965127
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 232232.32259839823
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 238899.4903202559
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 233677.9981676047
+  TransposeA: n
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp16_fp32_nt_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 267856.804779856
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 0
+    - 1
+    - 1
+    - 0
+    - 281928.89477028704
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 276538.01821793104
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 269639.14357089606
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 270873.407542886
+  TransposeA: n
+  TransposeB: t
+  UseBeta: false
+gemm_fp16_fp16_fp32_nt_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262502.52325486235
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 275016.2916395139
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 271071.1488949358
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 262983.1083450769
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 264958.13802886393
+  TransposeA: n
+  TransposeB: t
+  UseBeta: true
+gemm_fp16_fp16_fp32_tn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp16_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 270796.9947521425
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262296.03395957896
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 251116.36779111437
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 0
+    - 1
+    - 0
+    - 226183.61349476903
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 222509.4993014148
+  TransposeA: t
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp16_fp32_tn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp16
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp16_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 256191.71184897306
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 248571.686879254
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 239167.4737153428
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 1
+    - 1
+    - 0
+    - 221875.28825754081
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 211485.535394248
+  TransposeA: t
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp32_fp32_nn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 260984.3963627683
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224733.6758992355
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 233837.5122743226
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 244057.72395259913
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 240662.9485978445
+  TransposeA: n
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp32_fp32_nn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_2m1n4k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_2m1n4k_512t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x256x64_8m1n8k_512t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x128x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x128x64_4m1n4k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x256x64_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x256x64_2m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 256
+  - AlignK: 4
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x64_2m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x64_2m1n4k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x64x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x64x128_8m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x64x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x64x128_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x48x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x48x128_8m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 48
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x64x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x64x256_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x128_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 4
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_256x32x64_4m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_256x32x64_4m1n4k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x32x128_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x32x128_8m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 32
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_64x32x256_8m1n8k_256t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  - AlignK: 8
+    AlignM: 8
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nn_128x16x256_8m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nn_128x16x256_8m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 16
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 248666.10850982458
+  - - 4096
+    - 4096
+    - 1
+    - 128256
+    - 1
+    - 1
+    - 1
+    - 0
+    - 224830.34244965127
+  - - 4096
+    - 4096
+    - 1
+    - 28672
+    - 1
+    - 1
+    - 0
+    - 0
+    - 232232.32259839823
+  - - 4096
+    - 4096
+    - 1
+    - 6144
+    - 2
+    - 0
+    - 0
+    - 0
+    - 238899.4903202559
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 2
+    - 0
+    - 0
+    - 0
+    - 233677.9981676047
+  TransposeA: n
+  TransposeB: n
+  UseBeta: true
+gemm_fp16_fp32_fp32_nt_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 267856.804779856
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 0
+    - 1
+    - 1
+    - 0
+    - 281928.89477028704
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 276538.01821793104
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 269639.14357089606
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 270873.407542886
+  TransposeA: n
+  TransposeB: t
+  UseBeta: false
+gemm_fp16_fp32_fp32_nt_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x192x32_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x192x32_4m4n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_256x128x64_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_256x128x64_4m8n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 1
+    AlignM: 2
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x64_2m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x64_2m8n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_8m8n1k_256t_8stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x128x128_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x128x128_4m8n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 8
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_128x64x256_4m8n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_128x64x256_4m8n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 1
+    AlignM: 4
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x64x256_4m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x64x256_4m4n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 1
+    AlignM: 8
+    AlignN: 4
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_nt_64x32x128_8m4n1k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_nt_64x32x128_8m4n1k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 14336
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262502.52325486235
+  - - 4096
+    - 128256
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 275016.2916395139
+  - - 4096
+    - 28672
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 271071.1488949358
+  - - 4096
+    - 6144
+    - 1
+    - 4096
+    - 0
+    - 0
+    - 0
+    - 0
+    - 262983.1083450769
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 0
+    - 0
+    - 264958.13802886393
+  TransposeA: n
+  TransposeB: t
+  UseBeta: true
+gemm_fp16_fp32_fp32_tn_sb_0:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp32_fp32_sb_0_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 270796.9947521425
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 262296.03395957896
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 251116.36779111437
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 0
+    - 1
+    - 0
+    - 226183.61349476903
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 222509.4993014148
+  TransposeA: t
+  TransposeB: n
+  UseBeta: false
+gemm_fp16_fp32_fp32_tn_sb_1:
+  Batched: false
+  ComputeType: fp32
+  DataTypeA: fp16
+  DataTypeB: fp16
+  DataTypeC: fp32
+  Kernels:
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x256x64_2m1n8k_512t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 256
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x192x64_2m1n8k_512t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 192
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x128_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x128_2m1n8k_512t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 512
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_256x128x64_2m1n8k_512t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_256x128x64_2m1n8k_512t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 256
+    TileN: 128
+  - AlignK: 4
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x64_1m1n4k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x64_1m1n4k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 4
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x128x128_4m1n8k_256t_4stage_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 128
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_128x64x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_128x64x256_2m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 128
+    TileN: 64
+  - AlignK: 8
+    AlignM: 1
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x64x128_1m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x64x128_1m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 64
+  - AlignK: 8
+    AlignM: 2
+    AlignN: 1
+    BlockSize: 256
+    FullKernel: false
+    KernelBaseName: Mck_hgemm_tn_64x32x256_2m1n8k_256t
+    KernelLanguage: Asm
+    KernelName: mcblas__Mck_hgemm_tn_64x32x256_2m1n8k_256t_fp16_fp32_fp32_sb_1_0
+    SplitkType: 0
+    TileM: 64
+    TileN: 32
+  OperationType: gemm
+  ProblemMap:
+  - - 128256
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 256191.71184897306
+  - - 28672
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 248571.686879254
+  - - 6144
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 1
+    - 1
+    - 0
+    - 239167.4737153428
+  - - 4096
+    - 4096
+    - 1
+    - 14336
+    - 8
+    - 1
+    - 1
+    - 0
+    - 221875.28825754081
+  - - 4096
+    - 4096
+    - 1
+    - 4096
+    - 1
+    - 0
+    - 1
+    - 0
+    - 211485.535394248
+  TransposeA: t
+  TransposeB: n
+  UseBeta: true
