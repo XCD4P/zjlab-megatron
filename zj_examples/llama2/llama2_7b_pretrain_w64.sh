@@ -1,9 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-# conda install mkl==2023.1.0 mkl-include==2023.1.0
-# pip install /mnt/si001910zf2o/cicd/nhtorch/w64/20250616/torch-2.4.0+git089106d-cp310-cp310-linux_x86_64.whl
-dpkg -i /mnt/yudd-nfs/yuddbucket/wujb/mx/zccl-1.4.2.deb
-# pip install /mnt/gxnbdrw/test/AFTeam/torch-2.4.0+gitcb06e2b-cp310-cp310-linux_x86_64.whl
+
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
@@ -17,13 +14,19 @@ export DEVINFO_ROOT=${MACA_PATH}
 export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
-export UCX_NET_DEVICES=mlx5_bond_2:1
-export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
+#export UCX_NET_DEVICES=mlx5_bond_2:1
+#export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
 export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
+
+#export MHA_USE_BLAS=ON
+export MHA_BWD_NO_ATOMIC_F64=1
+export SET_DEVICE_NUMA_PREFERRED=1
+
+export MAX_JOBS=20
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-#export PYTORCH_CUDA_ALLOC_CONF="max_split_size_mb:64"
 export MACA_SMALL_PAGESIZE_ENABLE=1
 export MCPYTORCH_DISABLE_PRINT=1
+export PYTORCH_ENABLE_SAME_RAND_A100=1
 
 export MCCL_NET_GDR_LEVEL=7
 #ENV MCCL_MIN_NCHANNELS=16
@@ -32,16 +35,12 @@ export MCCL_P2P_LEVEL=SYS
 export MCCL_LIMIT_RING_LL_THREADTHRESHOLDS=1
 export FORCE_ACTIVATE_WAIT=1
 
-#export MHA_USE_BLAS=ON
-export MHA_BWD_NO_ATOMIC_F64=1
-export SET_DEVICE_NUMA_PREFERRED=1
-
-export MAX_JOBS=20
-export PYTORCH_ENABLE_SAME_RAND_A100=1
-export CUDA_DEVICE_MAX_CONNECTIONS=1
+export MALLOC_THRESHOLD=99
+#export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama3_blas_kernel_selection.yaml
 
 
 #-------------------------------------------------------------------
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -49,12 +48,26 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") 
 echo $ROOT_DIR
 
+
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+cat "${ROOT_DIR}/version.txt"
+
+
+
 MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron
-MODEL_SIZE=7B
-BATCH_SIZE=1
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-16384}
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
+MODEL_SIZE=${MODEL_SIZE:-7B}
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-2048}
 LR=5e-5
 MIN_LR=5e-6
 SEQ_LEN=${SEQ_LEN:-4096}
@@ -64,7 +77,7 @@ WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
 TP=${TP:-1}
 PP=${PP:-1}
-CP=1
+CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
@@ -72,7 +85,8 @@ SAVE_INTERVAL=500
 PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-7B
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 # DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/llama2-data/data/pile-llama_text_document}
+TOKENIZER_PATH=${TOKENIZER_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/llama2-data/tokenizer/tokenizer.model}
 
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -80,7 +94,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-OUTPUT_BASEPATH=${ROOT_DIR}/output
 MP_SFT_PACKING=false
 CPT_CONTINUE=false
 ASYNC_SAVE=false
@@ -91,7 +104,7 @@ PR=${PR:-bf16}
 DO=true
 FL=true
 SP=true
-TE=true
+TE=false
 OPTIMIZER_OFFLOAD=false
 MOE=false
 SAVE_CKPT=false
@@ -188,8 +201,8 @@ MAX_POSITION_EMBEDDINGS=4096
 ROPE_THETA=10000
 
 gqa_options=" \
-		    --group-query-attention \
-		    --num-query-groups 8"
+	    --group-query-attention \
+	    --num-query-groups 8"
 
 fi
 
@@ -388,7 +401,7 @@ LR_WARMUP_ITERS=0
 # LR_DECAY_ITERS=${TRAIN_ITERS}
 
 TASK_NAME="mcore-llama2-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-mbs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
@@ -425,31 +438,12 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
             --load $PRETRAIN_CHECKPOINT_PATH \
             --auto-detect-ckpt-format"
 fi
-
-NODE_TYPE=mx
-
-hetero_options=" \
-    --enable-hetero \
-    --pipeline-model-parallel-size 2 \
-    --hetero-current-device-type ${NODE_TYPE} \
-    --hetero-pipeline-layer-split 16 16 \
-    --hetero-process-meshes 1 1 1 32 1 1 1 1 32 1 \
-    --hetero-device-types klx mx \
-    --enable-gloo-initialize
-    --cross-mesh-distributed-backend zccl \
-    "
-
-# hetero_options=" \
-#     --enable-hetero \
-#     --pipeline-model-parallel-size 4 \
-#     --hetero-current-device-type ${NODE_TYPE} \
-#     --hetero-pipeline-layer-split 10 7 6 9 \
-#     --hetero-process-meshes 1 1 1 8 2 1 1 1 8 2 \
-#     --hetero-device-types klx mx \
-#     --enable-gloo-initialize
-#     --cross-mesh-distributed-backend gloo \
-#     "
-
+        # --lr-decay-iters ${LR_DECAY_ITERS} \
+        # --tensorboard-queue-size 1 \
+        # --tensorboard-dir ${TENSORBOARD_DIR} \
+        # --log-timers-to-tensorboard \
+        # --log-validation-ppl-to-tensorboard \
+        #
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -463,7 +457,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -474,7 +468,7 @@ megatron_options="  \
         --max-padding-length ${PAD_LEN} \
         --log-interval 1 \
         --log-throughput \
-		--eval-interval 10000 \
+        --eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
         --tensor-model-parallel-size ${TP} \
@@ -482,12 +476,13 @@ megatron_options="  \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
-        --tokenizer-model ../llama3/tokenizer.model
+        --tokenizer-model ${TOKENIZER_PATH} \
         --tokenizer-type Llama2Tokenizer \
         --swiglu \
         --normalization RMSNorm \
         --norm-epsilon ${RMS_NORM_EPS} \
         --use-rotary-position-embeddings \
+        --no-position-embedding \
         --no-rope-fusion \
         --position-embedding-type rope \
         --untie-embeddings-and-output-weights \
@@ -495,19 +490,20 @@ megatron_options="  \
         --use-mcore-models \
         --rotary-base ${ROPE_THETA} \
         --log-mfu \
-        --mfu-base-value 296 \
+        --mfu-base-value 280 \
+        --distributed-backend ${DIST_BACKEND} \
+        --accumulate-bf16 \
+        --use-qkv-flash-attn \
+        --use-flash-fusion \
         "
-        # --distributed-timeout-minutes 10 \
-        # --timing-log-level 1 \
-        # --holmes-log \
+
 if [[ -z ${LOG_FILE} ]];then
-  LOG_FILE=${LOG_DIR}/${LOG_NAME}
+  LOG_FILE=${LO2_DIR}/${LOG_NAME}
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="torchrun $DISTRIBUTED_ARGS ../llama3/pretrain_llama.py
+run_cmd="torchrun $DISTRIBUTED_ARGS ../llama2/pretrain_llama_w64.py
  ${megatron_options} \
- ${hetero_options} \
  ${save_ckpt_options} \
  ${pr_options} \
  ${load_options} \
