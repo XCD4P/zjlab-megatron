@@ -15,10 +15,9 @@ export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
 #export UCX_NET_DEVICES=mlx5_bond_2:1
-#export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
-export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
+#export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7 export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
 
-#export MHA_USE_BLAS=ON
+export MHA_USE_BLAS=ON
 export MHA_BWD_NO_ATOMIC_F64=1
 export SET_DEVICE_NUMA_PREFERRED=1
 
@@ -36,7 +35,7 @@ export MCCL_LIMIT_RING_LL_THREADTHRESHOLDS=1
 export FORCE_ACTIVATE_WAIT=1
 
 export MALLOC_THRESHOLD=99
-#export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama3_blas_kernel_selection.yaml
+export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama3_blas_kernel_selection.yaml
 
 
 #-------------------------------------------------------------------
@@ -65,7 +64,7 @@ cat "${ROOT_DIR}/version.txt"
 MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=${MODEL_SIZE:-7B}
+MODEL_SIZE=${MODEL_SIZE:-70B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-2048}
 LR=5e-5
@@ -75,14 +74,14 @@ PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=linear
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
-TP=${TP:-1}
-PP=${PP:-1}
+TP=${TP:-4}
+PP=${PP:-4}
 CP=${CP:-1}
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=500
-PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-7B
+PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../model/Meta-Llama-2-70B
 # PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
 # DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
 DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/llama2-data/data/pile-llama_text_document}
@@ -438,12 +437,12 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
             --load $PRETRAIN_CHECKPOINT_PATH \
             --auto-detect-ckpt-format"
 fi
+
         # --lr-decay-iters ${LR_DECAY_ITERS} \
         # --tensorboard-queue-size 1 \
         # --tensorboard-dir ${TENSORBOARD_DIR} \
         # --log-timers-to-tensorboard \
         # --log-validation-ppl-to-tensorboard \
-        #
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -482,7 +481,6 @@ megatron_options="  \
         --normalization RMSNorm \
         --norm-epsilon ${RMS_NORM_EPS} \
         --use-rotary-position-embeddings \
-        --no-position-embedding \
         --no-rope-fusion \
         --position-embedding-type rope \
         --untie-embeddings-and-output-weights \
@@ -498,11 +496,11 @@ megatron_options="  \
         "
 
 if [[ -z ${LOG_FILE} ]];then
-  LOG_FILE=${LO2_DIR}/${LOG_NAME}
+  LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="torchrun $DISTRIBUTED_ARGS ../llama2/pretrain_llama.py
+run_cmd="torchrun $DISTRIBUTED_ARGS ../llama2/pretrain_llama_w64.py
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \
