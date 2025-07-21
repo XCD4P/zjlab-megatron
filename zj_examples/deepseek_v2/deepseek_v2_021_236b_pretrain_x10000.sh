@@ -200,7 +200,9 @@ TRAINING_ARGS=(
     --attn-recompute
     --recompute-variance
     --mlp-recompute
-    "${LAST_STAGE_ARG}"
+    --decoder-last-pipeline-num-layers 6
+    --decoder-first-pipeline-num-layers 6
+    # "${LAST_STAGE_ARG}"
 )
 
 MLA_ARGS=(
