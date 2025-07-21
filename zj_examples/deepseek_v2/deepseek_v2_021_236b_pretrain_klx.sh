@@ -45,7 +45,7 @@ MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-Lite}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-021-236B}
 DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -393,7 +393,7 @@ if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch "
-    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -ft ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
 
@@ -407,7 +407,7 @@ elif [ ${CPT_CONTINUE} = true ];  then
 fi
 
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
-if [ $CHECKPOINT_LOAD_PATH != none ]; then
+if [ $CHECKPOINT_LOAD_PATH != none ] && [ ${CPT_CONTINUE} = true ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
             --auto-detect-ckpt-format"
@@ -415,10 +415,6 @@ fi
 
         # --lr-warmup-fraction 0.02 \
         # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
         # --moe-expert-capacity-factor 1  \
         # --moe-pad-expert-input-to-capacity \
         # --moe-token-dispatcher-type alltoall \
@@ -488,7 +484,6 @@ megatron_options="  \
         --seed 42 \
         --no-bias-dropout-fusion \
         --split 1 \
-        --distributed-backend nccl \
         --initial-loss-scale 65536 \
         --min-loss-scale 1.0 \
         --attention-softmax-in-fp32 \

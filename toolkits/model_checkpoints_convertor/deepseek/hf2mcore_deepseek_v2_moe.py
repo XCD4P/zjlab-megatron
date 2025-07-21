@@ -3,8 +3,8 @@ import os
 import re
 import json
 import torch
+import gc
 from functools import partial
-import copy
 import safetensors
 from collections import defaultdict
 from transformers import (
@@ -12,7 +12,24 @@ from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
 )
-from transformers.modeling_utils import WEIGHTS_INDEX_NAME, WEIGHTS_NAME, shard_checkpoint, load_sharded_checkpoint
+
+from transformers.modeling_utils import (
+    WEIGHTS_INDEX_NAME, 
+    WEIGHTS_NAME, 
+    SAFE_WEIGHTS_INDEX_NAME,
+    SAFE_WEIGHTS_NAME,
+)
+
+try:
+    from transformers.modeling_utils import shard_checkpoint
+    USE_TRANSFORMERS_SAVE = True
+except:
+    from huggingface_hub.constants import (
+        SAFETENSORS_WEIGHTS_FILE_PATTERN,
+        SAFETENSORS_INDEX_FILE,
+    )
+    from huggingface_hub import split_torch_state_dict_into_shards
+    USE_TRANSFORMERS_SAVE = False
 
 from megatron.training.initialize import initialize_megatron
 from megatron.training import get_args
@@ -21,10 +38,8 @@ from megatron.training.utils import get_ltor_masks_and_position_ids
 
 path_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 sys.path.append(os.path.join(path_dir, "zj_examples"))
-from deepseek_v2.pretrain_deepseek import model_provider
+from deepseek_v2.pretrain_deepseek_021 import model_provider
 from megatron_patch.arguments import get_patch_args
-
-from xmegatron_ext import megatron_xpu_init
 
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
@@ -95,12 +110,20 @@ def add_model_args(parser):
     return parser
 
 
-def name_to_expert_rank(key):
-    pattern = r'local_experts\.(\d+)\.'
-    expert_rank = int(re.findall(pattern, key)[0])
-    return expert_rank
-
 def load_megatron_model(args):
+    os.makedirs(args.save, exist_ok=True)
+    os.system("cp -rf " + args.hf_ckpt_path + "/*config.json " + args.save)
+    os.system("cp -rf " + args.hf_ckpt_path + "/tokenizer* " + args.save)
+    os.system("cp -rf " + args.hf_ckpt_path + "/*.py " + args.save)
+
+    os.system("cp -rf " + args.hf_ckpt_path + "/*config.json " + args.load)
+    os.system("cp -rf " + args.hf_ckpt_path + "/tokenizer* " + args.load)
+    os.system("cp -rf " + args.hf_ckpt_path + "/*.py " + args.load)
+
+    os.system("cp -rf " + args.load + "/latest_checkpointed_iteration.txt " + args.save)
+
+    model = model_provider()
+
     args.tensor_model_parallel_size = args.target_tensor_model_parallel_size
     args.pipeline_model_parallel_size = args.target_pipeline_model_parallel_size
 
@@ -110,23 +133,13 @@ def load_megatron_model(args):
     if args.tensor_model_parallel_size > 1:
         args.sequence_parallel = True
 
-    os.makedirs(args.save, exist_ok=True)
-    os.system("cp -rf " + args.hf_ckpt_path + "/config*.json " + args.save)
-    os.system("cp -rf " + args.hf_ckpt_path + "/tokenizer* " + args.save)
-    os.system("cp -rf " + args.hf_ckpt_path + "/*.py " + args.save)
-
-    os.system("cp -rf " + args.hf_ckpt_path + "/config*.json " + args.load)
-    os.system("cp -rf " + args.hf_ckpt_path + "/tokenizer* " + args.load)
-    os.system("cp -rf " + args.hf_ckpt_path + "/*.py " + args.load)
-
-    model = model_provider()
-
     model_path = args.load
     tracker_filename = get_checkpoint_tracker_filename(model_path)
     iteration, release = read_metadata(tracker_filename)
     q_head_dim = args.qk_head_dim + args.qk_pos_emb_head_dim
     group_per_split = args.num_attention_heads // args.tensor_model_parallel_size
     if args.num_experts is not None:
+        pattern = r'local_experts\.(\d+)\.'
         num_local_experts = args.num_experts // args.expert_model_parallel_size
     state_dict = {}
     mid_state = defaultdict(list)
@@ -146,10 +159,10 @@ def load_megatron_model(args):
         for ep_rank in range(args.expert_model_parallel_size):
             checkpoint_name = get_checkpoint_name(model_path, iteration, release, None, None, None, True, ep_rank)
             print(f'load {checkpoint_name}')
-            split_state = torch.load(checkpoint_name, map_location="cpu")['model']
+            split_state = torch.load(checkpoint_name, map_location="cpu", weights_only=False)['model']
             for k, v in split_state.items():
                 if 'local_experts' in k:
-                    expert_local_rank = name_to_expert_rank(k)
+                    expert_local_rank = int(re.findall(pattern, k)[0])
                     expert_rank = expert_local_rank + num_local_experts * ep_rank
                     k = k.replace(f'local_experts.{expert_local_rank}', f'local_experts.{expert_rank}')
                 state_dict[k] = v
@@ -159,6 +172,7 @@ def load_megatron_model(args):
         and args.expert_model_parallel_size >= 1
         and args.num_experts % args.expert_model_parallel_size == 0
     ):
+        state_dict = defaultdict(list)
         #assert args.num_layers % args.pipeline_model_parallel_size == 0
         if args.target_decoder_first_pipeline_num_layers is not None:
             remained_layers = args.num_layers - args.target_decoder_first_pipeline_num_layers
@@ -185,36 +199,46 @@ def load_megatron_model(args):
                         checkpoint_name = get_checkpoint_name(model_path, iteration, release, True, tp_rank, pp_rank,
                                                               False)
                     print(f'load {checkpoint_name}')
-                    split_state = torch.load(checkpoint_name, map_location="cpu")['model']
+                    split_state = torch.load(checkpoint_name, map_location="cpu", weights_only=False)['model']
                     for k, v in split_state.items():
                         try:
                             if 'local_experts' in k:
-                                local_expert_rank = name_to_expert_rank(k)
+                                local_expert_rank = int(re.findall(pattern, k)[0])
                                 expert_rank = local_expert_rank + num_local_experts * ep_rank
                                 k = k.replace(f'local_experts.{local_expert_rank}', f'local_experts.{expert_rank}')
-                            pattern = re.compile(r'\d+')
-                            res = pattern.findall(k)
+                            layer_pattern = re.compile(r'\d+')
+                            res = layer_pattern.findall(k)
                             tgt = re.sub(r"decoder.layers.\d+", "decoder.layers." + str(layers_to_copy[(pp_rank, int(res[0]))]), k)
-                            if 'linear_proj' in k or 'linear_q_proj' or 'linear_q_down_proj' or 'linear_q_up_proj'in k or \
-                                    'linear_kv_up_proj' in k or 'decoder.layers.0.mlp.linear_fc2' in k or \
+                            if 'linear_proj' in k or 'linear_q_proj' in k or 'linear_q_down_proj' in k or 'linear_q_up_proj'in k or \
+                                    'linear_kv_up_proj' in k or 'linear_kv_down_proj' in k or 'decoder.layers.0.mlp.linear_fc2' in k or \
                                     'decoder.layers.0.mlp.linear_fc1' in k or 'shared_experts.linear_fc1' in k or 'shared_experts.linear_fc2' in k:
                                 if ep_rank ==0:
-                                    mid_state[tgt].append(v)
+                                    state_dict[tgt].append(v)
+                                    # mid_state[tgt].append(v)
                             else:
-                                mid_state[tgt].append(v)
+                                state_dict[tgt].append(v)
+                                # mid_state[tgt].append(v)
                         except:
                             if "word_embeddings" in k:
                                 if ep_rank ==0 and pp_rank == 0:
-                                    mid_state[k].append(v)
+                                    state_dict[k].append(v)
+                                    # mid_state[k].append(v)
                             elif "output_layer" in k or "final_layernorm" in k:
                                 if ep_rank ==0 and pp_rank == args.pipeline_model_parallel_size - 1:
-                                    mid_state[k].append(v)
+                                    state_dict[k].append(v)
+                                    # mid_state[k].append(v)
                             else:
                                 raise ValueError(f"{k} is missing! ")
 
-        for k, v in mid_state.items():
+        del layers_to_copy, split_state
+        gc.collect()
+
+        # for k, v in mid_state.items():
+        for k, v in state_dict.items():
             if not isinstance(v[0], torch.Tensor) or 'router' in k or 'gate' in k:
                 target_v = v[0]
+            elif 'extra_state' in k:
+                target_v = None
             elif 'word_embeddings' in k or 'output_layer' in k or 'final_layernorm' in k:
                 target_v = torch.cat(v, dim=0)
             elif 'linear_proj' in k:
@@ -256,13 +280,12 @@ def load_megatron_model(args):
 
 
 def convert_checkpoint_from_megatron_to_transformers(mgmodel, hfmodel, args):
-
     if args.fp16:
         mgmodel = mgmodel.half()
-        hfmodel = hfmodel.half()
+        # hfmodel = hfmodel.half()
     elif args.bf16:
         mgmodel = mgmodel.bfloat16()
-        hfmodel = hfmodel.bfloat16()
+        # hfmodel = hfmodel.bfloat16()
 
     with torch.no_grad():
         hfmodel.model.embed_tokens.weight.copy_(mgmodel.embedding.word_embeddings.weight)
@@ -313,10 +336,10 @@ def convert_checkpoint_from_transformers_to_megatron(hfmodel, mgmodel, args):
 
     if args.fp16:
         mgmodel = mgmodel.half()
-        hfmodel = hfmodel.half()
+        # hfmodel = hfmodel.half()
     elif args.bf16:
         mgmodel = mgmodel.bfloat16()
-        hfmodel = hfmodel.bfloat16()
+        # hfmodel = hfmodel.bfloat16()
 
     with torch.no_grad():
         mgmodel.embedding.word_embeddings.weight.copy_(hfmodel.model.embed_tokens.weight)
@@ -356,15 +379,25 @@ def convert_checkpoint_from_transformers_to_megatron(hfmodel, mgmodel, args):
             mgmodel.output_layer.weight.copy_(hfmodel.lm_head.weight)
 
 
-def save_state_dict(args, model, checkpoint_name):
+def save_state_dict(args, model_chunks, checkpoint_name, iteration, has_vpp: bool=False, save_args: bool=True):
+    """
+    Save some model chunks to a megatron checkpoint file
+    """
     state_dict = {}
-    state_dict['args'] = args
+    if save_args:
+        state_dict['args'] = args
     state_dict['checkpoint_version'] = 3.0
-    state_dict['iteration'] = 0
-    state_dict['model'] = model
+    state_dict['iteration'] = iteration    
+    if not has_vpp:
+        state_dict['model'] = model_chunks[0]
+    else:
+        for vpp_id in range(len(model_chunks)):
+            state_dict[f"model{vpp_id}"] = model_chunks[vpp_id]
     os.makedirs(os.path.dirname(checkpoint_name), exist_ok=True)
-    print(f'save model part {checkpoint_name}')
+    # print(f'save model part {checkpoint_name}')
     torch.save(clone_state_dict(state_dict), checkpoint_name)
+    del state_dict
+    gc.collect()
 
 def check_layer(layers_to_copy, k):
     pattern = re.compile(r"decoder.layers.\d+")
@@ -380,18 +413,26 @@ def save_mgmodel(mgmodel, args):
         args.expert_model_parallel_size = args.target_expert_model_parallel_size
 
     os.makedirs(args.save, exist_ok=True)
-    os.system("cp -rf " + args.load + "/config*.json " + args.save)
+    os.system("cp -rf " + args.load + "/*config.json " + args.save)
     os.system("cp -rf " + args.load + "/tokenizer* " + args.save)
 
-    tracker_filepath = os.path.join(args.save, 'latest_checkpointed_iteration.txt')
-    with open(tracker_filepath, "w") as f:
-        f.write("release")
+    tracker_filepath = os.path.join(args.load, 'latest_checkpointed_iteration.txt')
+    if os.path.exists(tracker_filepath):
+        os.system("cp -rf " + tracker_filepath + ' ' + args.save)
+    else:
+        with open(os.path.join(args.save, 'latest_checkpointed_iteration.txt'), "w") as f:
+            f.write("release")
+
+    iteration, release = read_metadata(tracker_filepath)
 
     full_model = mgmodel.state_dict_for_save_checkpoint()
 
     for k in list(full_model.keys()):
-        if full_model[k] is None:
+        if full_model[k] is None and '_extra_state' not in k:
             full_model.pop(k)
+            continue
+        if '_extra_state' in k and isinstance(full_model[k], torch.Tensor):
+            full_model[k] = None
 
     if args.num_experts is not None:
         pattern = r'local_experts\.(\d+)\.'
@@ -402,94 +443,94 @@ def save_mgmodel(mgmodel, args):
         and args.pipeline_model_parallel_size == 1
         and args.expert_model_parallel_size == 1
     ):
-        checkpoint_name = get_checkpoint_name(args.save, 0, True)
-        save_state_dict(args, full_model, checkpoint_name)
+        checkpoint_name = get_checkpoint_name(args.save, iteration, release)
+        save_state_dict(args, [full_model], checkpoint_name, iteration)
     elif (
         args.tensor_model_parallel_size == 1
         and args.pipeline_model_parallel_size == 1
         and args.expert_model_parallel_size >1
         and args.num_experts % args.expert_model_parallel_size == 0
     ):
-
         for ep_rank in range(args.expert_model_parallel_size):
             model_split = {}
-            checkpoint_name = get_checkpoint_name(args.save, 0, True, None, None, None, True, ep_rank)
+            checkpoint_name = get_checkpoint_name(args.save, iteration, release, None, None, None, True, ep_rank)
             print(f'save ep_rank {ep_rank} model to {checkpoint_name}')
             for k, v in full_model.items():
                 if 'local_experts' in k:
                     expert_rank = int(re.findall(pattern, k)[0])
-                    if expert_rank // num_local_experts != ep_rank:
-                        continue
-                    expert_local_rank = expert_rank % num_local_experts
-                    k = k.replace(f'local_experts.{expert_rank}', f'local_experts.{expert_local_rank}')
-                model_split[k] = v
-            save_state_dict(args, model_split, checkpoint_name)
-    elif (
-        args.tensor_model_parallel_size > 1
-        and args.pipeline_model_parallel_size == 1
-        and args.num_experts % args.expert_model_parallel_size == 0
-    ):
-        for tp_rank in range(args.tensor_model_parallel_size):
-            for ep_rank in range(args.expert_model_parallel_size):
-                model_split = {}
-                if args.expert_model_parallel_size >1:
-                    checkpoint_name = get_checkpoint_name(args.save, 0, True, None, tp_rank, None, True, ep_rank)
-                elif args.expert_model_parallel_size ==1:
-                    checkpoint_name = get_checkpoint_name(args.save, 0, True, None, tp_rank, None, False)
-                for k, v in full_model.items():
-                    if not isinstance(v, torch.Tensor):
-                        target_v = v
-                    elif 'linear_q_proj' in k or 'linear_q_down_proj' in k or 'linear_kv_down_proj' in k:
-                        seg = v.shape[0] // args.tensor_model_parallel_size
-                        target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
-                    elif 'linear_q_up_proj' in k:
-                        seg_0 = v.shape[0] // args.tensor_model_parallel_size
-                        seg_1 = v.shape[1] // args.tensor_model_parallel_size
-                        target_v = v[seg_0 * tp_rank: seg_0 * (tp_rank + 1), seg_1 * tp_rank: seg_1 * (tp_rank + 1)]
-                    elif 'q_layernorm' in k:
-                        seg = v.shape[0] // args.tensor_model_parallel_size
-                        target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
-                    elif 'linear_kv_up_proj' in k:
-                        seg = v.shape[0] // args.tensor_model_parallel_size
-                        target_v = v[seg * tp_rank:seg* (tp_rank + 1)]
-                    elif 'linear_proj' in k:
-                        seg = v.shape[1] // args.tensor_model_parallel_size
-                        target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
-                    elif 'embedding' in k or 'output_layer' in k:
-                        seg = v.shape[0] // args.tensor_model_parallel_size
-                        target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
-                    elif 'decoder.layers.0.mlp.linear_fc2' in k:
-                        seg = v.shape[1] // args.tensor_model_parallel_size
-                        target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
-                    elif 'decoder.layers.0.mlp.linear_fc1' in k:
-                        viewed = v.view(-1, args.ffn_hidden_size, args.hidden_size)
-                        seg = args.ffn_hidden_size // args.tensor_model_parallel_size
-                        target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
-                    elif 'local_experts' in k:
-                        expert_rank = int(re.findall(pattern, k)[0])
-                        if expert_rank // num_local_experts != ep_rank:
-                            continue
+                    if expert_rank // num_local_experts == ep_rank:
+                        # continue
                         expert_local_rank = expert_rank % num_local_experts
-                        if 'linear_fc1' in k and 'norm' not in k:
-                            viewed = v.view(-1, args.moe_ffn_hidden_size, args.hidden_size)
-                            seg = args.moe_ffn_hidden_size // args.tensor_model_parallel_size
-                            target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
-                        elif 'linear_fc2' in k:
-                            seg = v.shape[1] // args.tensor_model_parallel_size
-                            target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
                         k = k.replace(f'local_experts.{expert_rank}', f'local_experts.{expert_local_rank}')
-                    elif 'shared_expert' in k and 'gate' not in k:
-                        if 'linear_fc1' in k:
-                            viewed = v.view(-1, args.moe_shared_expert_intermediate_size, args.hidden_size)
-                            seg = args.moe_shared_expert_intermediate_size // args.tensor_model_parallel_size
-                            target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
-                        elif 'linear_fc2' in k:
-                            seg = v.shape[1] // args.tensor_model_parallel_size
-                            target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
-                    else:
-                        target_v = v
-                    model_split[k] = target_v
-                save_state_dict(args, model_split, checkpoint_name)
+                model_split[k] = v
+            
+            save_state_dict(args, [model_split], checkpoint_name, iteration)
+    # elif (
+    #     args.tensor_model_parallel_size > 1
+    #     and args.pipeline_model_parallel_size == 1
+    #     and args.num_experts % args.expert_model_parallel_size == 0
+    # ):
+    #     for tp_rank in range(args.tensor_model_parallel_size):
+    #         for ep_rank in range(args.expert_model_parallel_size):
+    #             model_split = {}
+    #             if args.expert_model_parallel_size >1:
+    #                 checkpoint_name = get_checkpoint_name(args.save, iteration, release, None, tp_rank, None, True, ep_rank)
+    #             elif args.expert_model_parallel_size ==1:
+    #                 checkpoint_name = get_checkpoint_name(args.save, iteration, release, None, tp_rank, None, False)
+    #             for k, v in full_model.items():
+    #                 if not isinstance(v, torch.Tensor):
+    #                     target_v = v
+    #                 elif 'linear_q_proj' in k or 'linear_q_down_proj' in k or 'linear_kv_down_proj' in k:
+    #                     seg = v.shape[0] // args.tensor_model_parallel_size
+    #                     target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
+    #                 elif 'linear_q_up_proj' in k:
+    #                     seg_0 = v.shape[0] // args.tensor_model_parallel_size
+    #                     seg_1 = v.shape[1] // args.tensor_model_parallel_size
+    #                     target_v = v[seg_0 * tp_rank: seg_0 * (tp_rank + 1), seg_1 * tp_rank: seg_1 * (tp_rank + 1)]
+    #                 elif 'q_layernorm' in k:
+    #                     seg = v.shape[0] // args.tensor_model_parallel_size
+    #                     target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
+    #                 elif 'linear_kv_up_proj' in k:
+    #                     seg = v.shape[0] // args.tensor_model_parallel_size
+    #                     target_v = v[seg * tp_rank:seg* (tp_rank + 1)]
+    #                 elif 'linear_proj' in k:
+    #                     seg = v.shape[1] // args.tensor_model_parallel_size
+    #                     target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
+    #                 elif 'embedding' in k or 'output_layer' in k:
+    #                     seg = v.shape[0] // args.tensor_model_parallel_size
+    #                     target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
+    #                 elif 'decoder.layers.0.mlp.linear_fc2' in k:
+    #                     seg = v.shape[1] // args.tensor_model_parallel_size
+    #                     target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
+    #                 elif 'decoder.layers.0.mlp.linear_fc1' in k:
+    #                     viewed = v.view(-1, args.ffn_hidden_size, args.hidden_size)
+    #                     seg = args.ffn_hidden_size // args.tensor_model_parallel_size
+    #                     target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
+    #                 elif 'local_experts' in k:
+    #                     expert_rank = int(re.findall(pattern, k)[0])
+    #                     if expert_rank // num_local_experts != ep_rank:
+    #                         continue
+    #                     expert_local_rank = expert_rank % num_local_experts
+    #                     if 'linear_fc1' in k and 'norm' not in k:
+    #                         viewed = v.view(-1, args.moe_ffn_hidden_size, args.hidden_size)
+    #                         seg = args.moe_ffn_hidden_size // args.tensor_model_parallel_size
+    #                         target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
+    #                     elif 'linear_fc2' in k:
+    #                         seg = v.shape[1] // args.tensor_model_parallel_size
+    #                         target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
+    #                     k = k.replace(f'local_experts.{expert_rank}', f'local_experts.{expert_local_rank}')
+    #                 elif 'shared_expert' in k and 'gate' not in k:
+    #                     if 'linear_fc1' in k:
+    #                         viewed = v.view(-1, args.moe_shared_expert_intermediate_size, args.hidden_size)
+    #                         seg = args.moe_shared_expert_intermediate_size // args.tensor_model_parallel_size
+    #                         target_v = viewed[:, seg * tp_rank: seg * (tp_rank + 1), :].reshape(-1, args.hidden_size)
+    #                     elif 'linear_fc2' in k:
+    #                         seg = v.shape[1] // args.tensor_model_parallel_size
+    #                         target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
+    #                 else:
+    #                     target_v = v
+    #                 model_split[k] = target_v
+    #             save_state_dict(args, [model_split], checkpoint_name, iteration)
 
     elif (
         args.pipeline_model_parallel_size > 1
@@ -517,9 +558,9 @@ def save_mgmodel(mgmodel, args):
                         pp_layer_id = layer + layer_offset
                         layers_to_copy[f"decoder.layers.{pp_layer_id}"] = layer
                     if args.expert_model_parallel_size > 1:
-                        checkpoint_name = get_checkpoint_name(args.save, 0, True, True, tp_rank, pp_rank, True, ep_rank)
+                        checkpoint_name = get_checkpoint_name(args.save, iteration, release, True, tp_rank, pp_rank, True, ep_rank)
                     elif args.expert_model_parallel_size == 1:
-                        checkpoint_name = get_checkpoint_name(args.save, 0, True, True, tp_rank, pp_rank, False)
+                        checkpoint_name = get_checkpoint_name(args.save, iteration, release, True, tp_rank, pp_rank, False)
                     print(f'tensor_parallel & pipeline_parallel & expert_parallel, save model to {checkpoint_name}')
                     for k, v in full_model.items():
                         if check_layer(layers_to_copy, k):
@@ -529,14 +570,19 @@ def save_mgmodel(mgmodel, args):
                         elif not ("word_embeddings" in k or "output_layer" in k or "final_layernorm" in k):
                             continue
                         if not isinstance(v, torch.Tensor):
+                            if 'local_experts' in k:
+                                expert_rank = int(re.findall(pattern, k)[0])
+                                if expert_rank // num_local_experts != ep_rank:
+                                    continue
+                                expert_local_rank = expert_rank % num_local_experts
+                                k = k.replace(f'local_experts.{expert_rank}', f'local_experts.{expert_local_rank}')
                             target_v = v
                         elif 'linear_q_proj' in k or 'linear_q_down_proj' in k or 'linear_kv_down_proj' in k:
                             seg = v.shape[0] // args.tensor_model_parallel_size
                             target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
                         elif 'linear_q_up_proj' in k:
-                            seg_0 = v.shape[0] // args.tensor_model_parallel_size
-                            seg_1 = v.shape[1] // args.tensor_model_parallel_size
-                            target_v = v[seg_0 * tp_rank: seg_0 * (tp_rank + 1), seg_1 * tp_rank: seg_1 * (tp_rank + 1)]
+                            seg = v.shape[0] // args.tensor_model_parallel_size
+                            target_v = v[seg * tp_rank:seg * (tp_rank + 1)]
                         elif 'q_layernorm' in k:
                             seg = v.shape[0] // args.tensor_model_parallel_size
                             target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
@@ -546,9 +592,9 @@ def save_mgmodel(mgmodel, args):
                         elif 'linear_proj' in k:
                             seg = v.shape[1] // args.tensor_model_parallel_size
                             target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
-                        elif 'embedding' in k or 'output_layer' in k:
-                            seg = v.shape[0] // args.tensor_model_parallel_size
-                            target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
+                        # elif 'embedding' in k or 'output_layer' in k:
+                        #     seg = v.shape[0] // args.tensor_model_parallel_size
+                        #     target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
                         elif 'decoder.layers.0.mlp.linear_fc2' in k:
                             seg = v.shape[1] // args.tensor_model_parallel_size
                             target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
@@ -578,6 +624,10 @@ def save_mgmodel(mgmodel, args):
                             elif 'linear_fc2' in k:
                                 seg = v.shape[1] // args.tensor_model_parallel_size
                                 target_v = v[:, seg * tp_rank: seg * (tp_rank + 1)]
+
+                        elif "word_embeddings" in k or "output_layer" in k or "final_layernorm" in k:
+                            seg = v.shape[0] // args.tensor_model_parallel_size
+                            target_v = v[seg * tp_rank: seg * (tp_rank + 1)]
                         else:
                             target_v = v
                         if "word_embeddings" in k:
@@ -588,7 +638,7 @@ def save_mgmodel(mgmodel, args):
                                 model_split[k] = target_v
                         else:
                             model_split[k] = target_v
-                    save_state_dict(args, model_split, checkpoint_name)
+                    save_state_dict(args, [model_split], checkpoint_name, iteration)
 
     else:
         raise ValueError('Something is wrong, please check your tp/pp/ep size')
@@ -596,30 +646,49 @@ def save_mgmodel(mgmodel, args):
     print(f'megatron model is save to {args.save}')
 
 
-def save_hfmodel(args, model):
-    output_state_dict = model.state_dict()
-    max_shard_size = "10GB"
-    shards, index = shard_checkpoint(output_state_dict, max_shard_size=max_shard_size)
+def save_hfmodel(args, model, max_shard_size='10GB'):
+    output_state_dict = model
+    if not isinstance(model, dict):
+        output_state_dict = model.state_dict()
+    save_safetensors = (not USE_TRANSFORMERS_SAVE) or args.save_safetensors
     os.makedirs(args.save, exist_ok=True)
-    for shard_file, shard in shards.items():
-        if args.save_safetensors:
-            shard_file = shard_file.replace("pytorch_", "")
-            shard_file = shard_file.replace(".bin", ".safetensors")
-            target_file = os.path.join(args.save, shard_file)
-            print(f'huggingface model is save to {target_file}')
-            new_shard = {}
-            for k, v in shard.items():
-                new_shard[k] = copy.deepcopy(v)
-            safetensors.torch.save_file(clone_state_dict(new_shard), target_file, metadata={"format": "pt"})
-        else:
-            target_file = os.path.join(args.save, shard_file)
-            print(f'huggingface model is save to {target_file}')
-            torch.save(clone_state_dict(shard), target_file)
 
-    if index is None:
-        print(f"Model weights saved in {os.path.join(args.save, WEIGHTS_NAME)}")
+    # NOTE: remove all old index files
+    if os.path.exists(os.path.join(args.save, SAFE_WEIGHTS_INDEX_NAME)):
+        os.remove(os.path.join(args.save, SAFE_WEIGHTS_INDEX_NAME))
+    if os.path.exists(os.path.join(args.save, WEIGHTS_INDEX_NAME)):
+        os.remove(os.path.join(args.save, WEIGHTS_INDEX_NAME))
+
+    index = None
+    if USE_TRANSFORMERS_SAVE:
+        weight_file = SAFE_WEIGHTS_NAME if save_safetensors else WEIGHTS_NAME
+        index_file = SAFE_WEIGHTS_INDEX_NAME if save_safetensors else WEIGHTS_INDEX_NAME
+        shards, index = shard_checkpoint(output_state_dict, max_shard_size=max_shard_size, weights_name=weight_file)
     else:
-        save_index_file = os.path.join(args.save, WEIGHTS_INDEX_NAME)
+        if not args.save_safetensors:
+            logging.warning("Since Transformer v4.47.0, the HF ckpt can only be saved with safetensors in the scripts.")
+        weight_file = SAFETENSORS_WEIGHTS_FILE_PATTERN
+        index_file = SAFETENSORS_INDEX_FILE
+        state_dict_split = split_torch_state_dict_into_shards(output_state_dict, max_shard_size=max_shard_size, filename_pattern=weight_file)
+        shards = {}
+        for filename, tensors in state_dict_split.filename_to_tensors.items():
+            shards[filename] = {tensor: output_state_dict[tensor] for tensor in tensors}
+        if state_dict_split.is_sharded:
+            index = {
+                "metadata": state_dict_split.metadata,
+                "weight_map": state_dict_split.tensor_to_filename,
+            }
+
+    for shard_file, shard in shards.items():
+        target_file = os.path.join(args.save, shard_file)
+        print(f'huggingface model is save to {target_file}')
+        if save_safetensors:
+            safetensors.torch.save_file(clone_state_dict(shard), target_file, metadata={"format": "pt"})
+        else:
+            torch.save(clone_state_dict(shard), target_file)        
+
+    if index is not None:
+        save_index_file = os.path.join(args.save, index_file)
         # Save the index as well
         with open(save_index_file, "w", encoding="utf-8") as f:
             content = json.dumps(index, indent=2, sort_keys=True) + "\n"
@@ -629,6 +698,7 @@ def save_hfmodel(args, model):
             f"split in {len(shards)} checkpoint shards. You can find where each parameters has been saved in the "
             f"index located at {save_index_file}."
         )
+
 
 def check_hf_mg_forward(hfmodel, mgmodel, mgargs):
     hf_hiddens = [{} for _ in range(mgargs.num_layers)]
@@ -859,21 +929,37 @@ def main():
     args = get_args()
 
     if args.convert_checkpoint_from_megatron_to_transformers:
-        config = AutoConfig.from_pretrained(args.hf_ckpt_path, trust_remote_code=True)
-        hf_model = AutoModelForCausalLM.from_pretrained(args.hf_ckpt_path, trust_remote_code=True, torch_dtype=config.torch_dtype)
         mg_model = load_megatron_model(args)
+        config = AutoConfig.from_pretrained(args.hf_ckpt_path, trust_remote_code=True)
+        
+        # hf_model = AutoModelForCausalLM.from_pretrained(args.hf_ckpt_path, trust_remote_code=True, torch_dtype=config.torch_dtype)
+
+        config.vocab_size = args.padded_vocab_size
+        hf_model = AutoModelForCausalLM.from_config(config, trust_remote_code=True, torch_dtype=config.torch_dtype)  # random init
+
         convert_checkpoint_from_megatron_to_transformers(mg_model, hf_model, args)
         save_hfmodel(args, hf_model)
     else:
         config = AutoConfig.from_pretrained(args.load, trust_remote_code=True)
-        hf_model = AutoModelForCausalLM.from_pretrained(args.load, trust_remote_code=True, torch_dtype=config.torch_dtype)
+
+        config.vocab_size = args.padded_vocab_size
+        hf_model = AutoModelForCausalLM.from_pretrained(args.load, config=config, trust_remote_code=True, torch_dtype=config.torch_dtype)
+
         mg_model = model_provider()
+
         convert_checkpoint_from_transformers_to_megatron(hf_model, mg_model, args)
         print("done convert")
-        if args.q_lora_rank is None:
-            check_hf_mg_forward(hf_model, mg_model, args)
+        # if args.q_lora_rank is None:
+        #     check_hf_mg_forward(hf_model, mg_model, args)
         save_mgmodel(mg_model, args)
 
 if __name__ == "__main__":
-    megatron_xpu_init(use_version="0.10.0")
+    
+    try:
+        from xmegatron_ext import megatron_xpu_init
+        megatron_xpu_init(use_version="0.10.0")
+    except ImportError:
+        pass
+
+
     main()

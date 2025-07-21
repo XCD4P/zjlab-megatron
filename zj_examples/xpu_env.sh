@@ -54,6 +54,9 @@ export ALLREDUCE_FUSION=0
 export BKCL_TIMEOUT=${BKCL_TIMEOUT:-360000}
 unset BKCL_KL3_SYSCON_FLAG
 
+export CUDA_DISABLE_PRINTF=${CUDA_DISABLE_PRINTF:-1}
+# export BKCL_RDMA_VERBS=${BKCL_RDMA_VERBS:-1}
+
 # export BKCL_SOCKET_IFNAME=bond0
 export BKCL_RDMA_NICS=bond2,bond2,bond3,bond3,bond4,bond4,bond5,bond5
 # export BKCL_RDMA_NICS=${BKCL_RDMA_NICS:-"ens11f0np0,ens11f1np1,ens13f0np0,ens13f1np1,enP1s15f0np0,enP1s15f1np1,enP1s17f0np0,enP1s17f1np1"}
