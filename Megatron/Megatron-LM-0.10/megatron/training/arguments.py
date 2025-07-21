@@ -343,6 +343,24 @@ def validate_args(args, defaults={}):
             if args.rank == 0:
                 print('accumulate and all-reduce gradients in fp32 for '
                       'bfloat16 data type.', flush=True)
+        if args.accumulate_bf16: args.accumulate_allreduce_grads_in_fp32 = False
+
+    if args.yd_alibi:
+        if args.use_legacy_models:
+            args.use_qkv_flash_attn = True
+        else:
+            args.use_rotary_emb_implement = 'flash_attn'
+
+    if args.use_qkv_flash_attn:
+        args.use_flash_attn = True
+        assert not args.qk_layernorm, '--use-qkv-flash-attn not supported with --qk-layernorm'
+        if args.use_legacy_models:
+            args.use_rotary_emb_implement = 'flash_attn'
+
+    if args.use_rotary_emb_implement == 'flash_attn':
+        assert args.rotary_percent == 1.0, 'rope impletention by flash_attn only supporte rotary_percent = 1.0'
+        assert args.rotary_seq_len_interpolation_factor is None, \
+            'rope impletention by flash_attn not support with --rotary-seq-len-interpolation-factor'
 
     if args.rank == 0:
         print('using {} for parameters ...'.format(args.params_dtype),
@@ -892,6 +910,19 @@ def _add_network_size_args(parser):
                        help='Untie embeddings and output weights.')
     group.add_argument('--multi-latent-attention', action='store_true',
                        help='Use multi-latent attention for model.')
+
+    # args for accumulate-bf16, qkv-flash-attn and flash-fusion
+    group.add_argument('--use-rotary-emb-implement', type=str, default='apex',
+                       choices=['apex', 'flash_attn'],
+                       help='Position embedding implement.')
+    group.add_argument('--yd-alibi', action='store_true', help='use yd 130b alibi instead of rotary emb')
+    group.add_argument('--accumulate-bf16', action='store_true',
+                       help='use bf16 accumulate force')
+    group.add_argument('--use-qkv-flash-attn', action='store_true',
+                       help='use FlashAttention implementation of attention. '
+                       'https://arxiv.org/abs/2205.14135')
+    group.add_argument('--use-flash-fusion', action='store_true',
+                       help='use flash fusion instead of jit fusion')
     return parser
 
 
