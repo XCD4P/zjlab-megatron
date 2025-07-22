@@ -317,7 +317,7 @@ MOE_ARGS=(
     #--moe-router-topk-scaling-factor None
     --moe-aux-loss-coeff 0.001
     # 匹配
-    #--moe-expert-capacity-factor 1
+    --moe-expert-capacity-factor 4.0
     #--moe-expert-capacity-factor None
     --moe-device-level-capacity
     --moe-device-level-aux-loss-coeff 5e-2 
