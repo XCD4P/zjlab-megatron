@@ -226,7 +226,8 @@ WARMUP_SAMPLES=$((WARMUP_STEPS * GLOBAL_BATCH_SIZE))
 LEARNING_RATE_ARGS=(
     --lr 2.4e-4 
     --lr-decay-style cosine 
-    --lr-warmup-samples ${WARMUP_SAMPLES} 
+    # --lr-warmup-samples ${WARMUP_SAMPLES} 
+    --lr-warmup-samples 8192000
     --min-lr 2.4e-05 
     --initial-loss-scale 65536 
     --min-loss-scale 1.0 
