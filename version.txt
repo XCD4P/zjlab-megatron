@@ -1,1 +1,1 @@
-NanHu nhMegatron 0.1.0-rc3.W
+NanHu nhMegatron 0.1.0-rc6.X
