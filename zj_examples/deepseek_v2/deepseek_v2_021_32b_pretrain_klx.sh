@@ -495,6 +495,8 @@ megatron_options="  \
         --moe-token-dispatcher-type allgather \
         --tokenizer-type NullTokenizer \
         --distributed-backend ${DIST_BACKEND} \
+        --manual-gc \
+        --manual-gc-interval 0 \
         "
 
 if [[ -z ${LOG_FILE} ]];then

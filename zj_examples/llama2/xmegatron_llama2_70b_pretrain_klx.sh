@@ -19,6 +19,8 @@ echo $ROOT_DIR
 
 cat "${ROOT_DIR}/version.txt"
 
+export BKCL_RDMA_VERBS=0 #fix qianka_PP4 issue
+
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=70B
