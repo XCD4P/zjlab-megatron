@@ -200,7 +200,9 @@ TRAINING_ARGS=(
     --attn-recompute
     --recompute-variance
     --mlp-recompute
-    "${LAST_STAGE_ARG}"
+    --decoder-last-pipeline-num-layers 6
+    --decoder-first-pipeline-num-layers 6
+    # "${LAST_STAGE_ARG}"
 )
 
 MLA_ARGS=(
@@ -224,7 +226,8 @@ WARMUP_SAMPLES=$((WARMUP_STEPS * GLOBAL_BATCH_SIZE))
 LEARNING_RATE_ARGS=(
     --lr 2.4e-4 
     --lr-decay-style cosine 
-    --lr-warmup-samples ${WARMUP_SAMPLES} 
+    # --lr-warmup-samples ${WARMUP_SAMPLES} 
+    --lr-warmup-samples 8192000
     --min-lr 2.4e-05 
     --initial-loss-scale 65536 
     --min-loss-scale 1.0 
@@ -315,7 +318,7 @@ MOE_ARGS=(
     #--moe-router-topk-scaling-factor None
     --moe-aux-loss-coeff 0.001
     # 匹配
-    #--moe-expert-capacity-factor 1
+    --moe-expert-capacity-factor 4.0
     #--moe-expert-capacity-factor None
     --moe-device-level-capacity
     --moe-device-level-aux-loss-coeff 5e-2 
