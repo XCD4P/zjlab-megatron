@@ -107,7 +107,7 @@ if [ $ENV = dsw ]; then
     if [ "$NODE_RANK" -eq 0 ] && [ $MASTER_ADDR = "localhost" ]; then
             MASTER_ADDR=${POD_NAME}
     fi
-    echo "MASTER_ADDR is ${MASTER_ADDR}"
+    #echo "MASTER_ADDR is ${MASTER_ADDR}"
     NNODES=${WORLD_SIZE:-1}
     GPUS_PER_NODE=${TQ_GPU_NUM:-8}
     MASTER_PORT=${MASTER_PORT:-9988}
