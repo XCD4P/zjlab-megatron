@@ -4,7 +4,7 @@ set -eo pipefail
 TP=${TP:-1}
 PP=${PP:-8}
 EP=${EP:-8}
-DIST_BACKEND=${DIST_BACKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-zccl}
 PR=${PR:-bf16}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite/checkpoint-100"}

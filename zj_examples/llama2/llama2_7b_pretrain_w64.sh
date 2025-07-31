@@ -40,7 +40,7 @@ export MALLOC_THRESHOLD=99
 
 
 #-------------------------------------------------------------------
-DIST_BACKEND=${DIST_BACKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-zccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )

@@ -14,7 +14,7 @@ source ../xpu_env.sh
 
 export USE_FAST_BF16_FC=false # 仅bf16下用到
 
-DIST_BACKEND=${DIST_BACKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-zccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )

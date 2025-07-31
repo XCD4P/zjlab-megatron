@@ -34,7 +34,7 @@ export MCCL_NET_SHARED_BUFFERS=0
 export MCCL_IB_TC=122
 export MCCL_IB_QPS_PER_CONNECTION=16
 
-DIST_BACKEND=${DIST_BACKEND:-nccl}
+DIST_BACKEND=${DIST_BACKEND:-zccl}
 # if pip list | grep zccl; then
 #     echo "installed zccl"
 #     if [ $DIST_BASKEND = zccl ]; then
