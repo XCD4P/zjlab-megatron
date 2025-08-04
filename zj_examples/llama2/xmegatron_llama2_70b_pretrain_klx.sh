@@ -11,7 +11,7 @@ eval ${conda_cmd}
 
 source ../xpu_env.sh
 
-DIST_BACKEND=${DIST_BACKEND:-zccl}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron

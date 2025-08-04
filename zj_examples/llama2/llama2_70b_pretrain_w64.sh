@@ -39,7 +39,7 @@ export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama3_blas_kernel_selection.yaml
 
 
 #-------------------------------------------------------------------
-DIST_BACKEND=${DIST_BACKEND:-zccl}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
