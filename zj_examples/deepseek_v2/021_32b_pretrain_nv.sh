@@ -400,7 +400,6 @@ if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
         cpt_continue_options="\
-        --no-load-optim \
         --no-load-rng "
 fi
 
@@ -408,7 +407,7 @@ CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
 if [ $CHECKPOINT_LOAD_PATH != none ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
-            --ckpt-format torch_dist"
+            --auto-detect-ckpt-format "
 fi
 
         # --lr-warmup-fraction 0.02 \
