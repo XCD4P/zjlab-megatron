@@ -408,7 +408,7 @@ CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
 if [ $CHECKPOINT_LOAD_PATH != none ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
-            --ckpt-format torch"
+            --ckpt-format torch_dist"
 fi
 
         # --lr-warmup-fraction 0.02 \
