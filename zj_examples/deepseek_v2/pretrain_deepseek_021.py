@@ -7,9 +7,7 @@ from typing import Union
 import torch
 import torch._dynamo
 from megatron.core import mpu
-from torch.serialization import add_safe_globals
-import argparse
-add_safe_globals([argparse.Namespace])
+
 try:
     import nhLLMOps
     nhLLMOps.enable()
