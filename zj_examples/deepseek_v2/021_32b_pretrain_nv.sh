@@ -400,6 +400,7 @@ if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
         cpt_continue_options="\
+        --no-load-optim \
         --no-load-rng "
 fi
 
