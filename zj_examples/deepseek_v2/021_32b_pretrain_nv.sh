@@ -407,7 +407,7 @@ CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
 if [ $CHECKPOINT_LOAD_PATH != none ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
-            --auto-detect-ckpt-format"
+            --auto-detect-ckpt-format "
 fi
 
         # --lr-warmup-fraction 0.02 \
