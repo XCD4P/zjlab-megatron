@@ -1003,6 +1003,11 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
             elapsed_time_per_iteration * 10**12 * args.world_size)
 
         one_logger_utils.track_e2e_metrics(args.log_throughput, throughput)
+        token_per_second = int(args.seq_length) \
+            * int(args.global_batch_size) / elapsed_time_per_iteration
+        token_throughput = token_per_second / args.world_size
+
+        one_logger_utils.track_e2e_metrics(args.log_throughput, token_throughput)
 
         if args.log_timers_to_tensorboard:
             if writer:
@@ -1022,12 +1027,22 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
         log_string += ' elapsed time per iteration (ms): {:.1f} |'.format(
             elapsed_time_per_iteration * 1000.0)
         if args.log_throughput:
-            log_string += f' throughput per GPU (TFLOP/s/GPU): {throughput:.1f} |'
+            log_string += ' throughput (tflops/sec/GPU) : {:.1f} |'.format(throughput)
+            log_string += ' throughput (token/sec/GPU) : {:.1f} |'.format(token_throughput)
             if args.log_timers_to_tensorboard:
                 if writer:
                     writer.add_scalar('throughput', throughput, iteration)
+                    writer.add_scalar('token_throughput', token_throughput, iteration)
                 if wandb_writer:
                     wandb_writer.log({'throughput': throughput}, iteration)
+                    wandb_writer.log({'token_throughput': token_throughput}, iteration)
+
+        mfu = throughput / args.mfu_base_value * 100
+        if args.log_mfu:
+            log_string += f' mfu (TFLOPs/{args.mfu_base_value}): {mfu:.1f} |'
+        if writer and args.log_mfu_to_tensorboard:
+            writer.add_scalar(f'mfu (TFLOPs/{args.mfu_base_value})', mfu, iteration)
+
         assert learning_rate is not None
         # Decoupled_learning_rate should be not None only on first and last pipeline stage.
         log_string += f' learning rate: {learning_rate:.6E} |'
@@ -1070,7 +1085,7 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
             report_memory_flag = False
         timers.log(timers_to_log, normalizer=args.log_interval)
 
-    return report_memory_flag
+    return report_memory_flag, throughput
 
 
 def compute_throughputs_and_append_to_progress_log(iteration,
@@ -1413,7 +1428,7 @@ def train(forward_step_func, model, optimizer, opt_param_scheduler,
         with_stack=True)
         prof.start()
 
-    # Run training iterations till done.
+    tflops_list, mfu_list = [], []
     while iteration < args.train_iters:
         if args.profile and torch.distributed.get_rank() in args.profile_ranks:
             if args.use_pytorch_profiler:
@@ -1486,13 +1501,16 @@ def train(forward_step_func, model, optimizer, opt_param_scheduler,
                 decoupled_learning_rate = param_group['lr']
             else:
                 learning_rate = param_group['lr']
-        report_memory_flag = training_log(loss_dict, total_loss_dict,
+        report_memory_flag, throughput = training_log(loss_dict, total_loss_dict,
                                           learning_rate,
                                           decoupled_learning_rate,
                                           iteration, loss_scale,
                                           report_memory_flag, skipped_iter,
                                           grad_norm, params_norm, num_zeros_in_grad)
 
+        if args.count_perf and iteration >= 3:
+            tflops_list.append(throughput)
+            mfu_list.append(throughput / args.mfu_base_value * 100)
         # Evaluation.
         if args.eval_interval and iteration % args.eval_interval == 0 and \
             args.do_valid:
@@ -1561,6 +1579,11 @@ def train(forward_step_func, model, optimizer, opt_param_scheduler,
         if wandb_writer:
             wandb_writer.finish()
         sys.exit(exit_code)
+    if args.count_perf and args.train_iters >= 3 and len(tflops_list) > 0 and len(mfu_list) > 0:
+        tflops_ave = sum(tflops_list)/len(tflops_list)
+        mfu_ave = sum(mfu_list)/len(mfu_list)
+        print_rank_last(f'average TFLOPs of iter 3 to {args.train_iters}: {tflops_ave:.1f}')    
+        print_rank_last(f'average MFU of iter 3 to {args.train_iters}: {mfu_ave:.1f}')   
 
     return iteration, num_floating_point_operations_so_far
 
