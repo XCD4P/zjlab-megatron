@@ -1466,6 +1466,16 @@ def _add_logging_args(parser):
                        help='Path to save the wandb results locally.')
     group.add_argument('--logging-level', type=int, default=None,
                        help='Set default logging level')
+    
+    group.add_argument('--log-mfu',
+                    action='store_true',
+                    help='If set, calculate and log MFU.')
+    group.add_argument('--log-mfu-to-tensorboard',
+                    action='store_true',
+                    help='Enable MFU logging to tensorboard.')
+    group.add_argument('--mfu-base-value', type=int, default=312,
+                    help='The denominator when calculating the MFU. Default 312')
+
     return parser
 
 
