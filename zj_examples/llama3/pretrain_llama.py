@@ -39,15 +39,15 @@ from megatron.training.utils import (
 )
 
 
-from megatron_patch_all.megatron_patch_250328.megatron_patch.arguments import get_patch_args
+from megatron_patch.arguments import get_patch_args
 #from megatron_patch.tokenizer import build_tokenizer, get_tokenizer
 from megatron.training.tokenizer import build_tokenizer
 from megatron.training import get_tokenizer
-from megatron_patch_all.megatron_patch_250328.megatron_patch.data import build_pretrain_dataset_from_original
+from megatron_patch.data import build_pretrain_dataset_from_original
 
 
-from megatron_patch_all.megatron_patch_250328.megatron_patch.data.utils import get_batch_on_this_tp_rank_original, get_batch_on_this_tp_rank_idxmap_sft
-from megatron_patch_all.megatron_patch_250328.megatron_patch.arguments import core_transformer_config_from_args
+from megatron_patch.data.utils import get_batch_on_this_tp_rank_original, get_batch_on_this_tp_rank_idxmap_sft
+from megatron_patch.arguments import core_transformer_config_from_args
 
 # from megatron_patch.model.llama3.layer_specs import get_gpt_layer_with_transformer_engine_spec
 # from megatron_patch.model.llama3.model import GPTModel
