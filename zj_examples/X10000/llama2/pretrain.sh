@@ -490,7 +490,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 
-cd ../../../Megatron/Megatron-LM-0.12
+cd ../Megatron/Megatron-LM-0.12
 python setup.py build_ext --inplace
 cd $ROOT_DIR/zj_examples/X10000/llama2
 
