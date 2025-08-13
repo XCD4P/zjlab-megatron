@@ -50,7 +50,7 @@ DIST_BACKEND=${DIST_BACKEND:-nccl}
 unset MLFLOW_TRACKING_URI
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
+ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") #zjlab-megatron
 echo $ROOT_DIR
 
 cat "${ROOT_DIR}/version.txt"
