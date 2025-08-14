@@ -18,7 +18,7 @@ try:
 except:
     from megatron.training import get_args
 
-from megatron_patch.tokenizer import build_tokenizer
+from megatron_patch_730.tokenizer import build_tokenizer
 from .llama import LLamaRawDataset
 from .bloom import BloomRawDataset
 from .llava.mm_pretrain_dataset import LazySupervisedDataset as LLavaSupervisedDataset
