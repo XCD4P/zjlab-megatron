@@ -469,7 +469,7 @@ megatron_options="  \
         --context-parallel-size ${CP} \
         --num-workers 8 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
-        --tokenizer-model ../zj_examples/X10000/llama2/tokenizer.model
+        --tokenizer-model ${ROOT_DIR}/zj_examples/X10000/llama2/tokenizer.model
         --tokenizer-type Llama2Tokenizer \
         --swiglu \
         --normalization RMSNorm \
