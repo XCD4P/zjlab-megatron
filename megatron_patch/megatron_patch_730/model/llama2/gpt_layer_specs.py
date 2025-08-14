@@ -13,10 +13,10 @@ from megatron.core.transformer.multi_latent_attention import (
     MLASelfAttentionSubmodules,
 )
 from megatron.core.transformer.spec_utils import ModuleSpec
-from megatron_patch.model.llama2.dot_product_attention import DotProductAttention, DotProductAttention_QKVPacked
-from megatron_patch.model.llama2.transformer_layer import TransformerLayer, TransformerLayerSubmodules
-from megatron_patch.model.llama2.mlp import MLP, MLPSubmodules
-from megatron_patch.model.llama2.fused_bias_dropout import get_bias_dropout_add
+from megatron_patch.megatron_patch_730.model.llama2.dot_product_attention import DotProductAttention, DotProductAttention_QKVPacked
+from megatron_patch.megatron_patch_730.model.llama2.transformer_layer import TransformerLayer, TransformerLayerSubmodules
+from megatron_patch.megatron_patch_730.model.llama2.mlp import MLP, MLPSubmodules
+from megatron_patch.megatron_patch_730.model.llama2.fused_bias_dropout import get_bias_dropout_add
 
 try:
     from megatron.core.extensions.transformer_engine import (
@@ -48,7 +48,7 @@ except ImportError:
     warnings.warn('Apex is not installed. Falling back to Torch LayerNorm')
     LNImpl = WrappedTorchLayerNorm
 
-from megatron_patch.model.llama2.norm import Norm
+from megatron_patch.megatron_patch_730.model.llama2.norm import Norm
 LNImpl = Norm
 
 

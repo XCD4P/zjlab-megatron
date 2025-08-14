@@ -23,7 +23,7 @@ try:
 except:
     from megatron.training import get_args
 
-from megatron_patch.tokenizer import get_tokenizer
+from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
 
 IGNORE_TOKEN_ID = LabelSmoother.ignore_index
 

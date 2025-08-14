@@ -32,8 +32,8 @@ from megatron.core.tensor_parallel import gather_from_sequence_parallel_region_t
 from megatron.core.parallel_state import get_tensor_model_parallel_group, get_tensor_and_data_parallel_group
 
 
-from megatron_patch.model.llava.rotary_pos_embedding import RotaryEmbedding
-from megatron_patch.model.llava.rotary_pos_embedding import apply_rotary_pos_emb as apply_llama2_rotary_pos_emb
+from megatron_patch.megatron_patch_730.model.llava.rotary_pos_embedding import RotaryEmbedding
+from megatron_patch.megatron_patch_730.model.llava.rotary_pos_embedding import apply_rotary_pos_emb as apply_llama2_rotary_pos_emb
 
 
 try:

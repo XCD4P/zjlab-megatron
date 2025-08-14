@@ -1,6 +1,6 @@
 # 2024-2025 Modified by MetaX Integrated Circuits (Shanghai) Co., Ltd. All Rights Reserved.
 from megatron.core.transformer.transformer_config import TransformerConfig
-from megatron_patch.model.llama2.fused_rms_norm import MixedFusedRMSNorm as RMSNorm
+from megatron_patch.megatron_patch_730.model.llama2.fused_rms_norm import MixedFusedRMSNorm as RMSNorm
 from megatron.core.fusions.fused_layer_norm import FusedLayerNorm as LayerNorm
 
 class Norm:

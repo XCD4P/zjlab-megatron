@@ -26,11 +26,11 @@ try:
 except:
     from megatron.training import get_args
 
-from megatron_patch.tokenizer import get_tokenizer
-from megatron_patch.data.llava import conversation as conversation_lib
-from megatron_patch.data.llava.mm_utils import tokenizer_image_token
-from megatron_patch.data.llava.constants import IGNORE_INDEX, IMAGE_TOKEN_INDEX, DEFAULT_IMAGE_TOKEN, DEFAULT_IM_START_TOKEN, DEFAULT_IM_END_TOKEN
-from megatron_patch.model.llava.clip_encoder import CLIPVisionTower
+from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
+from megatron_patch.megatron_patch_730.data.llava import conversation as conversation_lib
+from megatron_patch.megatron_patch_730.data.llava.mm_utils import tokenizer_image_token
+from megatron_patch.megatron_patch_730.data.llava.constants import IGNORE_INDEX, IMAGE_TOKEN_INDEX, DEFAULT_IMAGE_TOKEN, DEFAULT_IM_START_TOKEN, DEFAULT_IM_END_TOKEN
+from megatron_patch.megatron_patch_730.model.llava.clip_encoder import CLIPVisionTower
 
 def _tokenize_fn(strings: Sequence[str],
                  tokenizer: transformers.PreTrainedTokenizer) -> Dict:

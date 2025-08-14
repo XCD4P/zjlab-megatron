@@ -23,7 +23,7 @@ from megatron.model.utils import get_linear_layer
 from megatron.model.utils import init_method_normal
 from megatron.model.utils import scaled_init_method_normal
 
-from megatron_patch.tokenizer import get_tokenizer
+from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
 
 from .transformer import ParallelTransformer
 

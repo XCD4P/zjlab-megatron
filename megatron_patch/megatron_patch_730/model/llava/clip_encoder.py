@@ -20,7 +20,7 @@ from transformers import CLIPVisionModel, CLIPImageProcessor, CLIPVisionConfig
 import warnings
 try:
     import cvcuda
-    from megatron_patch.data.llava.cvcuda_image_processing_clip import CLIPCVCUDAImageProcessor
+    from megatron_patch.megatron_patch_730.data.llava.cvcuda_image_processing_clip import CLIPCVCUDAImageProcessor
     warnings.warn("The cvcuda environment exists, use the cvcuda operator for preprocessing")
 except:
     warnings.warn("The cvcuda environment does not exist. Install cvcuda and use it")

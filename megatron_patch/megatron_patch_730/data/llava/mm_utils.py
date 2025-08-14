@@ -17,7 +17,7 @@ from io import BytesIO
 import base64
 import torch
 from transformers import StoppingCriteria
-from megatron_patch.data.llava.constants import IMAGE_TOKEN_INDEX
+from megatron_patch.megatron_patch_730.data.llava.constants import IMAGE_TOKEN_INDEX
 
 
 def load_image_from_base64(image):
