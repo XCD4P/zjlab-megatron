@@ -407,7 +407,7 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
 echo $ROOT_DIR
 
-cd ../../../Megatron/Megatron-LM-0.12
+cd ../Megatron/Megatron-LM-0.12
 python setup.py build_ext --inplace
 cd $ROOT_DIR/zj_examples/X10000/021
 
