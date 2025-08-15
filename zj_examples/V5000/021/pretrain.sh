@@ -10,7 +10,7 @@ conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd}
 
-source ../xpu_env.sh
+source ./V5000/xpu_env.sh
 
 export USE_FAST_BF16_FC=false # 仅bf16下用到
 
@@ -18,14 +18,14 @@ DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
+ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") #zjlab-megatron
 echo $ROOT_DIR
 
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=32B
+MODEL_SIZE=${MODEL_SIZE:-32B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4000}
 LR=3.2e-4
@@ -503,7 +503,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi        
 
-run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
+run_cmd="torchrun $DISTRIBUTED_ARGS ./V5000/021/pretrain_deepseek_021.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \
