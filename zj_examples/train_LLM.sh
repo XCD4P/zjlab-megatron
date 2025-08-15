@@ -2,7 +2,7 @@
 set -eo pipefail
 
 PLATFORM=${PLATFORM:-"V5000"}   #可选择V5000, W64, X10000, NV
-MODEL=${MODEL:-"llama2"}        #可选择llama2, llama3, 021, qwen2.5   
+MODEL=${MODEL:-"llama2"}        #可选择llama2, llama3, 021, qwen2_5   
 MODEL_SIZE=${MODEL_SIZE:-"7B"}  #可选择7B, 13B, 70B
 TASK=${TASK:-"pretrain"}        #可选择pretrain, sft
 TP=${TP:-1}
