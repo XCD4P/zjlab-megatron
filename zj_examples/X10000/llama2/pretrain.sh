@@ -56,7 +56,7 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.12:$PYTHONPATH
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.12:$PYTHONPATH
 
 MODEL_SIZE=${MODEL_SIZE:-7B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
@@ -490,7 +490,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 
-cd ../Megatron/Megatron-LM-0.12
+cd ../Megatron-LM/Megatron-LM-0.12
 python setup.py build_ext --inplace
 cd $ROOT_DIR/zj_examples/X10000/llama2
 

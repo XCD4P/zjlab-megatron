@@ -15,7 +15,7 @@ from megatron.core.transformer import MegatronModule
 from megatron.core.transformer.spec_utils import ModuleSpec
 from megatron.core.transformer.transformer_config import TransformerConfig
 
-from megatron_patch.megatron_patch_730.model.llava_mcore.vision.clip_vit_model import CLIPViTModel, get_num_image_embeddings
+from megatron_patch.model.llava_mcore.vision.clip_vit_model import CLIPViTModel, get_num_image_embeddings
 
 try:
     import transformer_engine  # pylint: disable=unused-import

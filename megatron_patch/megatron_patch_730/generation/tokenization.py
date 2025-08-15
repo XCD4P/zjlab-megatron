@@ -18,7 +18,7 @@ from megatron import get_args
 from megatron.text_generation.communication import broadcast_int_list
 from megatron.text_generation.communication import broadcast_tensor
 
-from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
+from megatron_patch.tokenizer import get_tokenizer
 
 
 def detokenize_generations(tokens_gpu_tensor, lengths_gpu_tensor,

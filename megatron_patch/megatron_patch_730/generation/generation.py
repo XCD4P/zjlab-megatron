@@ -25,7 +25,7 @@ from megatron.text_generation.forward_step import ForwardStep
 from megatron.text_generation.sampling import sample
 from megatron.utils import get_ltor_masks_and_position_ids
 
-from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
+from megatron_patch.tokenizer import get_tokenizer
 
 
 def score_and_return_on_first_stage(model, tokens, lengths):

@@ -407,7 +407,7 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
 echo $ROOT_DIR
 
-cd ../Megatron/Megatron-LM-0.12
+cd ../Megatron-LM/Megatron-LM-0.12
 python setup.py build_ext --inplace
 cd $ROOT_DIR/zj_examples/X10000/021
 
@@ -416,7 +416,7 @@ cat "${ROOT_DIR}/version.txt"
 
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron/Megatron-LM-0.12:$PYTHONPATH
+export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.12:$PYTHONPATH
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
 
 torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \

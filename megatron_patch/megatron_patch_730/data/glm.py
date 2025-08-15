@@ -21,7 +21,7 @@ from itertools import accumulate
 import numpy as np
 import torch
 
-from megatron_patch.megatron_patch_730.tokenizer import get_tokenizer
+from megatron_patch.tokenizer import get_tokenizer
 
 
 class GLM130BRawDataset(torch.utils.data.Dataset):

@@ -34,8 +34,8 @@ from lm_eval import utils
 from lm_eval.api.instance import Instance
 from lm_eval.models.huggingface import HFLM, eval_logger
 
-from megatron_patch.megatron_patch_730.training import get_model
-from megatron_patch.megatron_patch_730.tokenizer import build_tokenizer, get_tokenizer
+from megatron_patch.training import get_model
+from megatron_patch.tokenizer import build_tokenizer, get_tokenizer
 
 class EvalHarnessAdaptor(HFLM):
 

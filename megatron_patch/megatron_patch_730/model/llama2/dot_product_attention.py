@@ -16,7 +16,7 @@ from megatron.core.transformer.utils import attention_mask_func
 from megatron.core.transformer.transformer_config import TransformerConfig
 from megatron.core.utils import divide
 
-from megatron_patch.megatron_patch_730.model.llama2.rotary_pos_embedding_fuse import RotaryEmbedding as RotaryEmbedding_Fuse
+from megatron_patch.model.llama2.rotary_pos_embedding_fuse import RotaryEmbedding as RotaryEmbedding_Fuse
 try:
     from einops import rearrange
 except ImportError:
@@ -32,7 +32,7 @@ except ImportError:
 
 try:
     import flash_fusion
-    from megatron_patch.megatron_patch_730.model.llama2.rotary_pos_embedding_flash import RotaryEmbedding as RotaryEmbeddingFlash
+    from megatron_patch.model.llama2.rotary_pos_embedding_flash import RotaryEmbedding as RotaryEmbeddingFlash
 except ImportError:
     print('flash fusion is not available, please install it')
 

@@ -33,18 +33,18 @@ from megatron.training.utils import (
     get_batch_on_this_tp_rank,
 )
 
-from megatron_patch.megatron_patch_730.arguments import get_patch_args
-# from megatron_patch.megatron_patch_730.tokenizer import build_tokenizer, get_tokenizer
+from megatron_patch.arguments import get_patch_args
+# from megatron_patch.tokenizer import build_tokenizer, get_tokenizer
 from megatron.training.tokenizer import build_tokenizer
 from megatron.training import get_tokenizer
-from megatron_patch.megatron_patch_730.data import build_pretrain_dataset_from_original
-from megatron_patch.megatron_patch_730.data.utils import get_batch_on_this_tp_rank_original, get_batch_on_this_tp_rank_idxmap_sft
+from megatron_patch.data import build_pretrain_dataset_from_original
+from megatron_patch.data.utils import get_batch_on_this_tp_rank_original, get_batch_on_this_tp_rank_idxmap_sft
 
 
-from megatron_patch.megatron_patch_730.arguments import core_transformer_config_from_args
-from megatron_patch.megatron_patch_730.model.deepseek_v2.transformer_config import DeepSeekV2TransformerConfig
-from megatron_patch.megatron_patch_730.model.deepseek_v2.model import GPTModel
-from megatron_patch.megatron_patch_730.model.deepseek_v2.layer_specs import (
+from megatron_patch.arguments import core_transformer_config_from_args
+from megatron_patch.model.deepseek_v2.transformer_config import DeepSeekV2TransformerConfig
+from megatron_patch.model.deepseek_v2.model import GPTModel
+from megatron_patch.model.deepseek_v2.layer_specs import (
     get_gpt_layer_with_transformer_engine_spec,
 )
 

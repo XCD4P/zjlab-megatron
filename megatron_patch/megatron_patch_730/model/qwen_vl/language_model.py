@@ -24,7 +24,7 @@ from megatron.model.utils import init_method_normal
 from megatron.model.utils import scaled_init_method_normal
 from megatron.core.models.common.rotary_pos_embedding import RotaryEmbedding
 
-from megatron_patch.megatron_patch_730.model.mistral.modeling_attn_mask_utils import _prepare_4d_causal_attention_mask
+from megatron_patch.model.mistral.modeling_attn_mask_utils import _prepare_4d_causal_attention_mask
 from .transformer import ParallelTransformer
 from .visual import VisionTransformer
 
