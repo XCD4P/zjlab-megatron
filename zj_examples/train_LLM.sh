@@ -20,8 +20,10 @@ MP_AC_LAYERS=${MP_AC_LAYERS:-12}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}}
 DATASET_PATH=${DATASET_PATH:-/mnt/x10000/002266/datasets/llama2/pile-llama_text_document}
 OUTPUT_DIR=${OUTPUT_DIR:-output}
+SAVE_CKPT=${SAVE_CKPT:-false}
 # learning rate
-# LR=${LR:-"1e-4"}
+LR=${LR:-1e-4}
+MIN_LR=${MIN_LR:-1e-5}
 # WARMUP_ITERS=${WARMUP_ITERS:-"100"}
 # LR_DECAY_ITERS=${LR_DECAY_ITERS:-"1000"}
 # LR_DECAY_STYLE=${LR_DECAY_STYLE:-"cosine"}
@@ -31,7 +33,25 @@ OUTPUT_DIR=${OUTPUT_DIR:-output}
 # OPTIMIZER=${OPTIMIZER:-"adamw"}
 # 调用对应平台目录下对应模型下的pretrain.sh脚本
 # 设置环境变量
-export PLATFORM TP PP CP EP AC PR DIST_BACKEND SEQ_LEN MICRO_BATCH_SIZE GLOBAL_BATCH_SIZE TRAIN_ITERS MP_AC_LAYERS PRETRAIN_CHECKPOINT_PATH DATASET_PATH OUTPUT_DIR
+export PLATFORM \
+       TP \
+       PP \
+       CP \
+       EP \
+       AC \
+       PR \
+       DIST_BACKEND \
+       SEQ_LEN \
+       MICRO_BATCH_SIZE \
+       GLOBAL_BATCH_SIZE \
+       TRAIN_ITERS \
+       MP_AC_LAYERS \
+       PRETRAIN_CHECKPOINT_PATH \
+       DATASET_PATH \
+       OUTPUT_DIR \
+       LR \
+       MIN_LR \
+       SAVE_CKPT
 
 # 调用对应平台目录下的pretrain.sh/sft.sh脚本
 if [ ${TASK} = "pretrain" ]; then
