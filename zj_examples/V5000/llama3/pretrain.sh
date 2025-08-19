@@ -461,7 +461,7 @@ if [[ -z ${LOG_FILE} ]];then
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_llama.py
+run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/llama3/pretrain_llama.py
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \
