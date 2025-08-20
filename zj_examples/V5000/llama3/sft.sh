@@ -11,7 +11,7 @@ conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd}
 
-source ../xpu_env.sh
+source ./V5000/xpu_env_905.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
@@ -19,11 +19,11 @@ echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
-MODEL_SIZE=8B
-BATCH_SIZE=1
+MODEL_SIZE=${MODEL_SIZE:-8B}
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-256}
-LR=1e-5
-MIN_LR=1e-6
+LR=${LR:-1e-5}
+MIN_LR=${MIN_LR:-1e-6}
 SEQ_LEN=${SEQ_LEN:-32768}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
@@ -31,9 +31,9 @@ WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=256
 TP=${TP:-4}
 PP=${PP:-1}
-CP=1
+CP=${CP:-1}
 AC=${AC:-none}
-TASK=sft # pretrain/sft
+TASK=${TASK:-sft} # pretrain/sft
 NUM_WORKERS=${NUM_WORKERS:-4}
 DATASET_TYPE=${DATASET_TYPE:-mmap} # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
@@ -353,7 +353,7 @@ LR_WARMUP_ITERS=0
 
 TASK_NAME="mcore-llama3-${MODEL_SIZE}-${TASK}"
 CURRENT_TIME=$(date +"%m-%d-%H-%M")
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}/${CURRENT_TIME}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}/${CURRENT_TIME}"
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}-TP${TP}-PP${PP}"
 LOG_DIR=${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}
@@ -411,7 +411,7 @@ megatron_options="  \
         --hidden-dropout 0.0 \
         --lr-warmup-fraction 0.02 \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -458,7 +458,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 
-run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_llama.py
+run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/llama3/pretrain_llama.py
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \
