@@ -464,6 +464,12 @@ if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
             --auto-detect-ckpt-format"
 fi
 
+if [ $MODEL_SIZE = 7B ]; then
+    LR_WARMUP_FRACTION=0.2
+elif [ $MODEL_SIZE = 72B ]; then
+    LR_WARMUP_FRACTION=0.02
+fi
+
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -475,7 +481,7 @@ megatron_options="  \
         --init-method-std 0.008 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --lr-warmup-fraction 0.2 \
+        --lr-warmup-fraction ${LR_WARMUP_FRACTION} \
         --train-iters ${TRAIN_ITERS} \
         --micro-batch-size ${BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
