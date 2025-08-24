@@ -521,6 +521,11 @@ megatron_options="  \
         --log-token-throughput \
         --use-cpu-initialization \
         "
+if [ $SEQ_LEN -eq 32768 ]; then
+    megatron_options+=" \
+        --no-create-attention-mask-in-dataloader \
+        --no-gradient-accumulation-fusion \ "
+fi
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
