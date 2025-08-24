@@ -36,6 +36,8 @@ TRAIN_ITERS=${TRAIN_ITERS:-10}
 TP=${TP:-1}
 PP=${PP:-1}
 CP=${CP:-1}
+EP=${EP:-4}
+ETP=${ETP:-1}
 SP=true
 DO=true
 FL=true
@@ -544,9 +546,23 @@ megatron_options="  \
         --log-token-throughput \
         --use-cpu-initialization \
         "
+if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
+    moe_options=" \
+        --moe-grouped-gemm \
+        ${moe_options} \
+    "
+fi
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
+fi
+# 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
+if [ "${SEQ_LEN}" = "32768" ]; then
+    megatron_options="${megatron_options} \
+        --no-create-attention-mask-in-dataloader \
+        --no-gradient-accumulation-fusion \
+    "
+    echo "SEQ_LEN is 32768, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
 fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen3/pretrain_qwen.py

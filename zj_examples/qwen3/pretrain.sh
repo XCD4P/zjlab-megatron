@@ -548,6 +548,14 @@ megatron_options="  \
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
+# 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
+if [ "${SEQ_LEN}" = "32768" ]; then
+    megatron_options="${megatron_options} \
+        --no-create-attention-mask-in-dataloader \
+        --no-gradient-accumulation-fusion \
+    "
+    echo "SEQ_LEN is 32768, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
+fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen3/pretrain_qwen.py
  ${megatron_options} \
