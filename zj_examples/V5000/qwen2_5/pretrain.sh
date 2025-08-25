@@ -520,17 +520,19 @@ megatron_options="  \
         --log-memory-to-tensorboard \
         --log-token-throughput \
         --use-cpu-initialization \
-        --no-create-attention-mask-in-dataloader \
-        --no-gradient-accumulation-fusion \
         "
-# if [ $SEQ_LEN -eq 32768 ]; then
-#     megatron_options+=" \
-#         --no-create-attention-mask-in-dataloader \
-#         --no-gradient-accumulation-fusion \ "
-# fi
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
+fi
+
+# 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
+if [ "${SEQ_LEN}" = "32768" ]; then
+    megatron_options="${megatron_options} \
+        --no-create-attention-mask-in-dataloader \
+        --no-gradient-accumulation-fusion \
+    "
+    echo "SEQ_LEN is 32768, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
 fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen2_5/pretrain_qwen.py
