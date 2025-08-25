@@ -557,7 +557,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 # 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
-if [ "${SEQ_LEN}" = "32768" ]; then
+if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ]; then
     megatron_options="${megatron_options} \
         --no-create-attention-mask-in-dataloader \
         --no-gradient-accumulation-fusion \

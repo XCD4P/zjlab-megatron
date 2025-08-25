@@ -13,7 +13,8 @@ eval ${conda_cmd}
 source ../xpu_env.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../.. #v5000_megatron
+# ROOT_DIR=${ROOT_DIR}/../../.. #v5000_megatron
+ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
