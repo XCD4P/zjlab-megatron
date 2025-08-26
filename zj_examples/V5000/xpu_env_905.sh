@@ -24,6 +24,7 @@ export XMLIR_DIST_ASYNC_ISEND_IRECV=true
 # bf16类型专用(megatron相关变量参考<百舸megatron专用>)
 ##################
 export USE_FAST_BF16_FC=true # 仅bf16下用到
+# export USE_CAST_FC_FUSION=true # 仅bf16下用到, fp16转bf16与fc计算融合算子
 export XMLIR_BATCH_PARALLEL=false
 export XPU_FORCE_SHARED_DEVICE_CONTEXT=1
 #################
@@ -48,17 +49,21 @@ export BKCL_XLINK_C2C=1
 export BKCL_TRANS_UNSUPPORTED_DATATYPE=1
 export BKCL_KL3_TURBO_MODE=1
 export BKCL_RING_BUFFER_SIZE=2097152
-# export ALLREDUCE_ASYNC=false
-# export ALLGATHER_ASYNC=false
 export ALLREDUCE_FUSION=0
-export BKCL_TIMEOUT=${BKCL_TIMEOUT:-360000}
 unset BKCL_KL3_SYSCON_FLAG
 
-export CUDA_DISABLE_PRINTF=${CUDA_DISABLE_PRINTF:-1}
-# export BKCL_RDMA_VERBS=${BKCL_RDMA_VERBS:-1}
-export BKCL_RDMA_VERBS=0 #fix qianka_PP4 issue
 # export BKCL_SOCKET_IFNAME=bond0
 export BKCL_RDMA_NICS=bond2,bond2,bond3,bond3,bond4,bond4,bond5,bond5
-# export BKCL_RDMA_NICS=${BKCL_RDMA_NICS:-"ens11f0np0,ens11f1np1,ens13f0np0,ens13f1np1,enP1s15f0np0,enP1s15f1np1,enP1s17f0np0,enP1s17f1np1"}
+export BKCL_TIMEOUT=${BKCL_TIMEOUT:-1200}
+export CUDA_DISABLE_PRINTF=${CUDA_DISABLE_PRINTF:-1}
+export BKCL_RDMA_VERBS=${BKCL_RDMA_VERBS:-1}
 
-export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
+export XME_USE_LOCAL_TE=true
+export XME_USE_TE_VERSION=1.7.0
+export XME_USE_CUSTOM_TRAINING_LOG=true
+export XME_FORCE_SYNC_D2H_COPY=true
+export XME_ENABLE_WEIGHED_BIAS_SWIGLU=${XME_ENABLE_WEIGHED_BIAS_SWIGLU:-false}
+export ENABLE_GROUPED_GEMM=${ENABLE_GROUPED_GEMM:-true}
+
+#cd /mnt/lhycpfs/lhy/zhaoguochun/KLX-LLM_20250725/KLX-LLM/XMegatron-Extension && make dev ; cd - 
+#cd /mnt/lhycpfs/lhy/zhaoguochun/KLX-LLM_20250725/KLX-LLM/XMegatron-Extension_0725 && make dev ; cd - 
