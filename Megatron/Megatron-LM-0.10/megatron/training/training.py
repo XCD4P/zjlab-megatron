@@ -110,6 +110,11 @@ def num_floating_point_operations(args, batch_size):
         if args.moe_shared_expert_intermediate_size is None
         else args.moe_shared_expert_intermediate_size
     )
+    if args.num_experts is None:
+        ffn_hidden_size = args.ffn_hidden_size
+    else:
+        ffn_hidden_size = args.moe_ffn_hidden_size
+
     if not args.multi_latent_attention:
         return (
             12
@@ -129,7 +134,7 @@ def num_floating_point_operations(args, batch_size):
                 )
                 # MLP.
                 + (
-                    (args.moe_ffn_hidden_size / args.hidden_size)
+                    (ffn_hidden_size / args.hidden_size)
                     * num_experts_routed_to
                     * gated_linear_multiplier
                 )
@@ -166,7 +171,7 @@ def num_floating_point_operations(args, batch_size):
                 + args.hidden_size * args.num_experts
                 # MLP.
                 + (
-                    2 * args.hidden_size *  args.moe_ffn_hidden_size * num_experts_routed_to
+                    2 * args.hidden_size *  ffn_hidden_size * num_experts_routed_to
                     * gated_linear_multiplier
                 )
                 # Shared Experts.
