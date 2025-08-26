@@ -557,7 +557,20 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 # 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
-if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ]; then
+if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}" = "A22B" ]; then
+    if [ "${MODEL_SIZE}" = "A22B" ]; then
+        megatron_options="${megatron_options} \
+            --no-create-attention-mask-in-dataloader \
+        "
+        echo "MODEL_SIZE is A22B, add --no-create-attention-mask-in-dataloader"
+    else
+        megatron_options="${megatron_options} \
+            --no-create-attention-mask-in-dataloader \
+            --no-gradient-accumulation-fusion \
+        "
+        echo "SEQ_LEN is 32768 or MODEL_SIZE is 32B, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
+    fi
+fi
     megatron_options="${megatron_options} \
         --no-create-attention-mask-in-dataloader \
         --no-gradient-accumulation-fusion \

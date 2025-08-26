@@ -34,6 +34,8 @@ TRAIN_ITERS=${TRAIN_ITERS:-10}
 ### PARALLEL / BOOL OPTION ###
 TP=${TP:-4}
 PP=${PP:-1}
+EP=${EP:-4}
+ETP=${ETP:-1}
 CP=${CP:-1}
 SP=true
 DO=true
@@ -544,6 +546,14 @@ megatron_options="  \
         --log-memory-to-tensorboard \
         --log-token-throughput \
         "
+
+if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
+    moe_options=" \
+        --moe-grouped-gemm \
+        ${moe_options} \
+    "
+fi
+
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
