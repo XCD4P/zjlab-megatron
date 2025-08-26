@@ -571,12 +571,6 @@ if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}
         echo "SEQ_LEN is 32768 or MODEL_SIZE is 32B, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
     fi
 fi
-    megatron_options="${megatron_options} \
-        --no-create-attention-mask-in-dataloader \
-        --no-gradient-accumulation-fusion \
-    "
-    echo "SEQ_LEN is 32768, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
-fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen3/pretrain_qwen.py
  ${megatron_options} \
