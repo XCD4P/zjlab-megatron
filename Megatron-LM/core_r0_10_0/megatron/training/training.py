@@ -1001,6 +1001,11 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
 
         throughput = num_floating_point_operations(args, batch_size) / (
             elapsed_time_per_iteration * 10**12 * args.world_size)
+        
+        print("+"*100)
+        print("i am inside if iteration if else ")
+        print(f"throughput: {throughput}")
+        print("+"*100)
 
         one_logger_utils.track_e2e_metrics(args.log_throughput, throughput)
         token_per_second = int(args.seq_length) \
