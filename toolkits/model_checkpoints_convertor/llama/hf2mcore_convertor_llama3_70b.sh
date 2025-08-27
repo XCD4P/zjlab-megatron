@@ -18,6 +18,7 @@ unset USE_FAST_BF16_FC
 MODEL_SIZE=70B
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/zj-megatron:${MEGATRON_PATH}/zj-megatron/Megatron
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/zjlab-megatron/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/zjlab-megatron/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 TP=${TP:-8}
