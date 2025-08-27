@@ -106,7 +106,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/llama3_8b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/llama3_${MODEL_SIZE}/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then

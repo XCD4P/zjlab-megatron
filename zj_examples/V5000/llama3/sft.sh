@@ -105,7 +105,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/llama3_8b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/llama3_${MODEL_SIZE}/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -154,7 +154,7 @@ HIDDEN_SIZE=8192
 NUM_ATTN_HEADS=64
 INTERMEDIATE_SIZE=28672
 NUM_KEY_VALUE_HEADS=8
-MAX_POSITION_EMBEDDINGS=32768
+MAX_POSITION_EMBEDDINGS=131072
 ROPE_THETA=1000000
 gqa_options=" \
 		    --group-query-attention \
