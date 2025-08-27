@@ -261,7 +261,16 @@ class _ParamAndGradBucketGroup:
             # Dispatch next bucket's asynchronous param AG only if it has not been dispatched yet.
             if self.next_param_gather_bucket_group is not None and not skip_next_bucket_dispatch:
                 if torch.distributed.get_backend(self.data_parallel_group) == "zccl":
-                    self.next_param_gather_bucket_group.start_param_sync()
+                    if self.next_param_gather_bucket_group.param_gather_dispatched:
+                        warnings.warn(
+                            "ZCCL warning "
+                            "The next bucket's parameter all-gather operation has already been "
+                            "dispatched. This may be caused by a mismatch between the order of "
+                            "parameter registration and forward pass execution, which will "
+                            "hurt the communication-computation overlap performance."
+                        )
+                    else:
+                        self.next_param_gather_bucket_group.start_param_sync()
                 elif self.next_param_gather_bucket_group.param_gather_dispatched:
                     warnings.warn(
                         "The next bucket's parameter all-gather operation has already been "
