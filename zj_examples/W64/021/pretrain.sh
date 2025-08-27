@@ -55,11 +55,11 @@ cat "${ROOT_DIR}/version.txt"
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 
-MODEL_SIZE=32B
+MODEL_SIZE=${MODEL_SIZE:-32B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4000}
-LR=3.2e-4
-MIN_LR=3.2e-05
+LR=${LR:-3.2e-4}
+MIN_LR=${MIN_LR:-3.2e-05}
 SEQ_LEN=${SEQ_LEN:-4096}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
@@ -72,8 +72,8 @@ EP=${EP:-4}
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
-TASK=pretrain # pretrain/sft
-DATASET_TYPE=mmap # mmap/raw
+TASK=${TASK:-pretrain} # pretrain/sft
+DATASET_TYPE=${DATASET_TYPE:-mmap} # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
 TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/lhycpfs/lhy/model/model/DeepSeek-V2-Lite}
 DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
@@ -83,14 +83,18 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-MP_SFT_PACKING=false
+MP_SFT_PACKING=${MP_SFT_PACKING:-false}
 CPT_CONTINUE=${CPT_CONTINUE:-true}
-ASYNC_SAVE=false
-USE_VIRTUAL_PP=false
-USE_SWA=false
-USE_FP8=false
+ASYNC_SAVE=${ASYNC_SAVE:-false}
+USE_VIRTUAL_PP=${USE_VIRTUAL_PP:-false}
+USE_SWA=${USE_SWA:-false}
+USE_FP8=${USE_FP8:-false}
 PR=${PR:-bf16}
-DO=false
+DO=${DO:-false}
+if [ "${MODEL_SIZE}" = "236B" ]; then
+    DO=true
+fi
+
 FL=true
 SP=false
 TE=true
@@ -137,7 +141,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-32b/data_cache"
+        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-${MODEL_SIZE}/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -257,7 +261,7 @@ if [ $AC = full ]; then
     _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
     if [ $_check != 0 ]; then
         echo "the num layers per pp rank must be a multiple of the recompute layers."
-        exit -1
+        # exit -1
     fi
     activation_checkpoint_options=" \
             --recompute-method ${RECOMPUTE_METHOD} \
@@ -408,7 +412,7 @@ TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
-SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
+SAVED_PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH:-"${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"}
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
 TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
@@ -423,7 +427,7 @@ if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch "
-    #find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
 
@@ -531,9 +535,17 @@ megatron_options="  \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
-fi        
+fi  
 
-run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
+if [ "${MODEL_SIZE}" = "236B" ]; then
+    megatron_options="${megatron_options} \
+        --decoder-last-pipeline-num-layers 6 \
+        --decoder-first-pipeline-num-layers 6 \
+    "
+    echo "MODEL_SIZE is 236B, add --decoder-last-pipeline-num-layers 6 and --decoder-first-pipeline-num-layers 6"
+fi
+
+run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/021/pretrain_deepseek_021.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \
