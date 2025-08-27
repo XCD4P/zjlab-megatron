@@ -834,6 +834,7 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
                  loss_scale, report_memory_flag, skipped_iter,
                  grad_norm, params_norm, num_zeros_in_grad):
     """Log training information such as losses, timing, ...."""
+    print_rank_last(f"Entering training_log: loss_dict={loss_dict}, skipped_iter={skipped_iter}")
     args = get_args()
     timers = get_timers()
     writer = get_tensorboard_writer()
@@ -1002,10 +1003,6 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
         throughput = num_floating_point_operations(args, batch_size) / (
             elapsed_time_per_iteration * 10**12 * args.world_size)
         
-        print("+"*100)
-        print("i am inside if iteration if else ")
-        print(f"throughput: {throughput}")
-        print("+"*100)
 
         one_logger_utils.track_e2e_metrics(args.log_throughput, throughput)
         token_per_second = int(args.seq_length) \
@@ -1089,6 +1086,7 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
             report_memory(f'(after {iteration} iterations)')
             report_memory_flag = False
         timers.log(timers_to_log, normalizer=args.log_interval)
+    print_rank_last(f"Exiting training_log: report_memory_flag={report_memory_flag}, throughput={throughput}")
 
     return report_memory_flag, throughput
 
