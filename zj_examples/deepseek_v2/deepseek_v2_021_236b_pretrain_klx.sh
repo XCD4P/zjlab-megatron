@@ -11,6 +11,7 @@ echo ${conda_cmd}
 eval ${conda_cmd}
 
 source ../xpu_env.sh
+export BKCL_RDMA_VERBS=0
 
 export USE_FAST_BF16_FC=false # 仅bf16下用到
 
@@ -27,7 +28,7 @@ MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=236B
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-9600}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4096}
 LR=0.00024
 MIN_LR=2.4e-05
 SEQ_LEN=${SEQ_LEN:-4096}
@@ -41,12 +42,12 @@ CP=${CP:-1}
 EP=${EP:-8}
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-MP_AC_LAYERS=${MP_AC_LAYERS:-0}
+MP_AC_LAYERS=${MP_AC_LAYERS:-60}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-021-236B}
-DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/model/DeepSeek-V2-021-236B}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
@@ -66,6 +67,7 @@ SP=false
 TE=true
 OPTIMIZER_OFFLOAD=false
 SAVE_CKPT=${SAVE_CKPT:-false}
+SAVE_TENSORBOARD=${SAVE_TENSORBOARD:-false}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -224,11 +226,11 @@ if [ -z ${MP_AC_LAYERS} ];then
 fi
 
 if [ $AC = full ]; then
-    _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
-    if [ $_check != 0 ]; then
-        echo "the num layers per pp rank must be a multiple of the recompute layers."
-        exit -1
-    fi
+    # _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
+    # if [ $_check != 0 ]; then
+    #     echo "the num layers per pp rank must be a multiple of the recompute layers."
+    #     exit -1
+    # fi
     activation_checkpoint_options=" \
             --recompute-method ${RECOMPUTE_METHOD} \
             --recompute-num-layers ${MP_AC_LAYERS} \
@@ -365,31 +367,39 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-# TRAIN_TOKENS=12174728086
-# WARMUP_TOKENS=243494561
+# TRAIN_TOKENS=6710886400
+# WARMUP_TOKENS=0
 # TRAIN_ITERS=$(( ${TRAIN_TOKENS} / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 # LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 # LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-TRAIN_ITERS=${TRAIN_ITERS:-10}
+TRAIN_ITERS=${TRAIN_ITERS:-400}
 LR_WARMUP_ITERS=0
-EXIT_INTERVAL=${EXIT_INTERVAL:-$TRAIN_ITERS}
+EXIT_INTERVAL=${EXIT_INTERVAL:-260}
 
 TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
 CURRENT_TIME=$(date +"%m-%d-%H:%M")
 
-SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
 LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
-
-
-mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
-mkdir -p ${TENSORBOARD_DIR}
 
+if [ $SAVE_TENSORBOARD = true ]; then
+    TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
+    mkdir -p ${TENSORBOARD_DIR}
+
+    save_tb="\
+        --tensorboard-queue-size 1 \
+        --tensorboard-dir ${TENSORBOARD_DIR} \
+        --log-timers-to-tensorboard \
+        --log-validation-ppl-to-tensorboard \
+    "
+fi
 
 if [ $SAVE_CKPT = true ]; then
+    SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
+    mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch "
@@ -406,7 +416,8 @@ elif [ ${CPT_CONTINUE} = true ];  then
         --no-load-rng "
 fi
 
-CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
+# CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$TOKENIZED_MODEL}
+CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/ckpt-v5000/gbs4096-seqlen4096-tp1-pp8-ep8}
 if [ $CHECKPOINT_LOAD_PATH != none ] && [ ${CPT_CONTINUE} = true ]; then
     load_options=" \
             --load $CHECKPOINT_LOAD_PATH \
@@ -424,7 +435,19 @@ fi
         # --sequence-parallel \
         # --patch-tokenizer-type DeepSeekV2Tokenizer \
         # --moe-grouped-gemm \
+        # --kv-channels ${V_HEAD_DIM} \
 
+# x10000没有：
+        # --no-rope-fusion \
+        # --use-cpu-initialization \
+        # --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
+        # --context-parallel-size ${CP} \
+        # --num-workers 8 \
+        # --max-padding-length ${PAD_LEN} \
+# x10000有：
+        # --cross-entropy-loss-fusion \
+        # --no-gradient-accumulation-fusion \
+        # --sequence-parallel \
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -453,10 +476,6 @@ megatron_options="  \
         --eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
-        --tensorboard-queue-size 1 \
-        --tensorboard-dir ${TENSORBOARD_DIR} \
-        --log-timers-to-tensorboard \
-        --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
@@ -471,7 +490,6 @@ megatron_options="  \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
         --rotary-scaling-factor ${SCALE_FACTOR} \
-        --kv-channels ${V_HEAD_DIM} \
         --qk-layernorm \
         --multi-latent-attention \
         --use-distributed-optimizer \
@@ -493,6 +511,9 @@ megatron_options="  \
         --distributed-backend ${DIST_BACKEND} \
         --manual-gc \
         --manual-gc-interval 0 \
+        --decoder-last-pipeline-num-layers 6 \
+        --decoder-first-pipeline-num-layers 6 \
+        --distributed-timeout-minutes 30 \
         "
 
 if [[ -z ${LOG_FILE} ]];then
@@ -520,6 +541,7 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${virtual_pp_options} \
  ${swa_options} \
  ${save_ckpt_options} \
+ ${save_tb} \
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
