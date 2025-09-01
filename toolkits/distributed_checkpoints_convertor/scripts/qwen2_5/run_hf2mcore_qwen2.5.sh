@@ -43,8 +43,7 @@ PP=${PP:-1}
 MODEL_SIZE=${MODEL_SIZE:-72B} # NOTE: not used
 LOAD_DIR=${LOAD_DIR:-/mnt/lhycpfs/lhy/model/Qwen2.5-${MODEL_SIZE}/}
 HF_DIR=${HF_DIR:-/mnt/lhycpfs/lhy/model/Qwen2.5-${MODEL_SIZE}/}
-SAVE_DIR=${SAVE_DIR:-/mnt/lhycpfs/lhy/suhui/ckpt/}/h2m_checkpoint/Qwen2.5-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}
-
+SAVE_DIR=${SAVE_DIR:-/mnt/lhycpfs/lhy/ckpt2/}/Qwen2.5-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}
 MG2HF=false
 USE_CUDA=false
 PR=bf16

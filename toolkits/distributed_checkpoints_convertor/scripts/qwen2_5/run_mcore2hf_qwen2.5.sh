@@ -41,14 +41,10 @@ TP=${TP:-8}
 PP=${PP:-1}
  
 MODEL_SIZE=${MODEL_SIZE:-72B} # NOTE: not used
-#LOAD_DIR=${SAVE_DIR:-/mnt/lhycpfs/lhy/suhui/ckpt/}/h2m_checkpoint/Qwen2.5-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}
-LOAD_DIR=${SAVE_DIR:-/mnt/lhycpfs/lhy/ckpt}
-HF_DIR=${HF_DIR:-/mnt/lhycpfs/lhy/model/Qwen2.5-${MODEL_SIZE}/}
-SAVE_DIR=${SAVE_DIR:-/mnt/lhycpfs/lhy/suhui/ckpt}/Qwen2.5-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}
-
-
-
-
+STORAGE_PATH=${STORAGE_PATH:-/mnt/lhycpfs/lhy/}
+LOAD_DIR=${LOAD_DIR:-${STORAGE_PATH}/zhaoguochun/geogpt_qwen25_72B_checkpoint/megatron_checkpoint/}
+HF_DIR=${HF_DIR:-${STORAGE_PATH}//model/Qwen2.5-${MODEL_SIZE}/}
+SAVE_DIR=${SAVE_DIR:-${STORAGE_PATH}/zhaoguochun/geogpt_qwen25_72B_checkpoint/hf_checkpoint}
 MG2HF=true
 USE_CUDA=false
 PR=bf16

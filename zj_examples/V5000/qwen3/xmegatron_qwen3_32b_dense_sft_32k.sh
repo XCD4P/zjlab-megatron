@@ -14,7 +14,7 @@ source ../xpu_env.sh
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
 echo $ROOT_DIR
 
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
@@ -48,9 +48,9 @@ RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-10}
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
-STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
+STORAGE_PATH=${STORAGE_PATH:-/mnt/lhycpfs/lhy/}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-${STORAGE_PATH}/ckpt2/Qwen3-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}}
-DATASET_PATH=${DATASET_PATH:-${STORAGE_PATH}/dataset/sample_long_32k_sft/qwen3_sample_32k/qwen3_32b_sample_long_sft_32k_pack_text_document}
+DATASET_PATH=${DATASET_PATH:-${STORAGE_PATH}/dataset/sample_long_32k_sft/qwen3_32b_sample_long_sft_32k_pack_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=true
@@ -221,7 +221,7 @@ elif [ $MODEL_SIZE = A3B ]; then
         #--moe-grouped-gemm \
         
     moe_options=" \
-        --moe-token-dispatcher-type alltoall \
+        --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
         --num-experts ${NUM_EXPERTS} \
         --expert-tensor-parallel-size ${ETP} \
@@ -258,7 +258,7 @@ elif [ $MODEL_SIZE = A22B ]; then
         #--moe-grouped-gemm \
         
     moe_options=" \
-        --moe-token-dispatcher-type alltoall \
+        --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
         --num-experts ${NUM_EXPERTS} \
         --expert-tensor-parallel-size ${ETP} \
@@ -403,9 +403,12 @@ fi
 
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \
+        --optimizer adam \
         --optimizer-cpu-offload \
+        --optimizer-offload-policy static \
+        --overlap-cpu-optimizer-d2h-h2d \
         --use-precision-aware-optimizer \
-        --optimizer-offload-fraction ${OPTIMIZER_OFFLOAD}"
+        --optimizer-offload-fraction ${OPTIMIZER_OFFLOAD_FRACTION:-1.0} "
 fi
 
 if [ $SFT = true ]; then
@@ -449,10 +452,16 @@ TENSORBOARD_DIR="${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}"
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}-TP${TP}-PP${PP}"
 LOG_DIR=${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
+CACHE_DIR=${OUTPUT_BASEPATH}/cache/${WORLD_SIZE}_${TP}_${PP}_${EP}_${ETP}_${CP}_${SP}_${DO}_${PR}_${AC}_${MP_DATASET_TYPE}/${TASK_NAME}-$(date +"%m-%d-%H")
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
 mkdir -p ${TENSORBOARD_DIR}
+mkdir -p ${CACHE_DIR}
+
+data_cache_options=" \
+        --data-cache-path ${CACHE_DIR} \
+    "
 
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
@@ -474,7 +483,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
-    PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -532,9 +543,9 @@ megatron_options="  \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
         --no-save-optim \
-        --no-rope-fusion \
         --transformer-impl transformer_engine \
         --cross-entropy-loss-fusion \
+        --no-rope-fusion \
         --qk-layernorm \
         --kv-channels 128 \
         --use-cpu-initialization \
@@ -569,9 +580,12 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  ${save_ckpt_options} \
  ${gqa_options} \
  ${tie_option} \
+ ${data_cache_options} \
  2>&1 | tee -a ${LOG_FILE}
  "
 
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd}
-set +x
+eval ${run_cmd} 
+status=$?
+[ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+exit $status

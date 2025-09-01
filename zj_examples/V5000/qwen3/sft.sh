@@ -221,7 +221,7 @@ elif [ $MODEL_SIZE = A3B ]; then
         #--moe-grouped-gemm \
         
     moe_options=" \
-        --moe-token-dispatcher-type alltoall \
+        --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
         --num-experts ${NUM_EXPERTS} \
         --expert-tensor-parallel-size ${ETP} \
@@ -258,7 +258,7 @@ elif [ $MODEL_SIZE = A22B ]; then
         #--moe-grouped-gemm \
         
     moe_options=" \
-        --moe-token-dispatcher-type alltoall \
+        --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
         --num-experts ${NUM_EXPERTS} \
         --expert-tensor-parallel-size ${ETP} \
@@ -403,9 +403,12 @@ fi
 
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \
+        --optimizer adam \
         --optimizer-cpu-offload \
+        --optimizer-offload-policy static \
+        --overlap-cpu-optimizer-d2h-h2d \
         --use-precision-aware-optimizer \
-        --optimizer-offload-fraction ${OPTIMIZER_OFFLOAD}"
+        --optimizer-offload-fraction ${OPTIMIZER_OFFLOAD_FRACTION:-1.0} "
 fi
 
 if [ $SFT = true ]; then
@@ -449,10 +452,16 @@ TENSORBOARD_DIR="${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}"
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}-TP${TP}-PP${PP}"
 LOG_DIR=${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}
 LOG_NAME="${NODE_RANK}.txt"
+CACHE_DIR=${OUTPUT_BASEPATH}/cache/${WORLD_SIZE}_${TP}_${PP}_${EP}_${ETP}_${CP}_${SP}_${DO}_${PR}_${AC}_${MP_DATASET_TYPE}/${TASK_NAME}-$(date +"%m-%d-%H")
 
 mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 mkdir -p ${LOG_DIR}
 mkdir -p ${TENSORBOARD_DIR}
+mkdir -p ${CACHE_DIR}
+
+data_cache_options=" \
+        --data-cache-path ${CACHE_DIR} \
+    "
 
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
@@ -578,9 +587,13 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen3/pretrain_qwen.py
  ${save_ckpt_options} \
  ${gqa_options} \
  ${tie_option} \
+ ${data_cache_options} \
  2>&1 | tee -a ${LOG_FILE}
  "
 
+cat /proc/kunlun/version | tee -a ${LOG_FILE}
 echo ${run_cmd} | tee -a ${LOG_FILE}
 eval ${run_cmd}
-set +x
+status=$?
+[ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+exit $status

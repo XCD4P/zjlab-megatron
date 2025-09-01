@@ -13,7 +13,7 @@ eval ${conda_cmd}
 source ../xpu_env.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
@@ -35,7 +35,7 @@ AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
-STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
+STORAGE_PATH=${STORAGE_PATH:-/mnt/lhycpfs/lhy/}
 # PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-${ROOT_DIR}/../ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-"${STORAGE_PATH}/ckpt2/Qwen2.5-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}"}
 DATASET_PATH=${DATASET_PATH:-"${STORAGE_PATH}/dataset/qwen2_5-7b/math-starcode-10B-qwen2.5_document/math-starcode-10B-qwen2.5_document"}
@@ -450,7 +450,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
-    PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -554,5 +556,5 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd}
+eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 set +x
