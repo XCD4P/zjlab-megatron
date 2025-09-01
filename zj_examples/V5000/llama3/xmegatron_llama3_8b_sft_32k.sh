@@ -483,5 +483,5 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd}
+eval ${run_cmd}|| dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 set +x

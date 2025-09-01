@@ -21,7 +21,7 @@ export XME_USE_TE_VERSION=1.13.0
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
@@ -47,7 +47,7 @@ RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-20}
-STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
+STORAGE_PATH=${STORAGE_PATH:-/mnt/lhycpfs/lhy/}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-"${STORAGE_PATH}/ckpt2/Qwen2.5vl-${MODEL_SIZE}-mcore-TP-${TP}-PP-${PP}"}
 DATASET_PATH=${DATASET_PATH:-"${STORAGE_PATH}/dataset/qwen2.5vl_dataset/"}
 VALID_DATASET_PATH=${DATASET_PATH}
@@ -405,5 +405,5 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
 "
 
 echo ${run_cmd}
-eval ${run_cmd}
+eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 set +x
