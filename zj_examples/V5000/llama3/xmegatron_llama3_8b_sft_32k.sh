@@ -14,7 +14,7 @@ eval ${conda_cmd}
 source ../xpu_env.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
@@ -483,5 +483,5 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd}|| dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 set +x

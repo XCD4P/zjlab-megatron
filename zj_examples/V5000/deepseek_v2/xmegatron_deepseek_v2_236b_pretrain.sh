@@ -38,7 +38,7 @@ MP_AC_LAYERS=${MP_AC_LAYERS:-7}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
-STORAGE_PATH=${STORAGE_PATH:-/mnt/lhycpfs/lhy/}
+STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-"${STORAGE_PATH}/model/DeepSeek-V2"}
 DATASET_PATH=${DATASET_PATH:-"${STORAGE_PATH}/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document"}
 

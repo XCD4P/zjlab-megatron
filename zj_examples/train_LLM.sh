@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eo pipefail
 
-PLATFORM=${PLATFORM:-"V5000"}   #可选择V5000, W64, X10000, NV
-MODEL=${MODEL:-"llama2"}        #可选择llama2, llama3, 021, qwen2_5 ，qwen3, qwen2_5_vl  
-MODEL_SIZE=${MODEL_SIZE:-"7B"}  #可选择7B, 13B, 70B
+PLATFORM=${PLATFORM:-"V5000"}   #可选择V5000, W64, X10000, 
+MODEL=${MODEL:-"llama2"}        #可选择llama2, llama3, 021,deepseek_v2 qwen2_5 ，qwen3, qwen2_5_vl  
+MODEL_SIZE=${MODEL_SIZE:-"7B"}  #可根据不同的模型选择不同的MODEL_SIZE,7B, 13B, 70B
 TASK=${TASK:-"pretrain"}        #可选择pretrain, sft
 TP=${TP:-1}
 PP=${PP:-1}
@@ -24,13 +24,9 @@ SAVE_CKPT=${SAVE_CKPT:-false}
 # learning rate
 LR=${LR:-1e-4}
 MIN_LR=${MIN_LR:-1e-5}
-# WARMUP_ITERS=${WARMUP_ITERS:-"100"}
-# LR_DECAY_ITERS=${LR_DECAY_ITERS:-"1000"}
-# LR_DECAY_STYLE=${LR_DECAY_STYLE:-"cosine"}
-# LR_DECAY_RATE=${LR_DECAY_RATE:-"0.1"}
-# LR_DECAY_EPOCH=${LR_DECAY_EPOCH:-"10"}
 # optimizer
-# OPTIMIZER=${OPTIMIZER:-"adamw"}
+OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
+
 # 调用对应平台目录下对应模型下的pretrain.sh脚本
 # 设置环境变量
 export PLATFORM \
@@ -51,7 +47,8 @@ export PLATFORM \
        OUTPUT_DIR \
        LR \
        MIN_LR \
-       SAVE_CKPT
+       SAVE_CKPT \
+       OPTIMIZER_OFFLOAD \
 
 # 调用对应平台目录下的pretrain.sh/sft.sh脚本
 if [ ${TASK} = "pretrain" ]; then
