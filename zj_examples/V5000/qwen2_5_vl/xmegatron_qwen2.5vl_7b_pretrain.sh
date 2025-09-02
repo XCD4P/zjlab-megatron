@@ -405,5 +405,8 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
 "
 
 echo ${run_cmd}
-eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
-set +x
+eval ${run_cmd} 
+status=$?
+[ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+exit $status
+

@@ -13,16 +13,16 @@ MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
 MASTER_PORT=${MASTER_PORT:-8899}
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../../.. #v5000_megatron
+ROOT_DIR=${ROOT_DIR}/../../..
 
-source_cmd="source ${ROOT_DIR}/zjlab-megatron/zj_examples/V5000/xpu_env.sh"
+source_cmd="source ${ROOT_DIR}/zj_examples/xpu_env.sh"
 echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
 
 MODEL_SIZE=7B
 
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/zjlab-megatron/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/zjlab-megatron/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 
 # CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"
 # MEGATRON_PATCH_PATH=$( dirname $(dirname $( dirname ${CURRENT_DIR})))

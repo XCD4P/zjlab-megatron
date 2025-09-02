@@ -509,5 +509,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/deepseek_v2/pretrain_deepseek.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
-set +x
+eval ${run_cmd} 
+status=$?
+[ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+exit $status

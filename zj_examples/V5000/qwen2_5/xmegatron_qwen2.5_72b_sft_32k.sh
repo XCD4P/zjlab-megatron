@@ -558,5 +558,8 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  2>&1 | tee -a ${LOG_FILE}
  "
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} || dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
-set +x
+eval ${run_cmd} 
+status=$?
+[ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
+exit $status
+

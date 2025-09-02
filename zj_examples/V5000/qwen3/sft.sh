@@ -597,3 +597,4 @@ eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
+set +x

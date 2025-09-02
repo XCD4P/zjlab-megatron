@@ -10,16 +10,14 @@ MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
 MASTER_PORT=${MASTER_PORT:-8899}
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../../.. #zj-megatron
+ROOT_DIR=${ROOT_DIR}/../../..
 
-source_cmd="source ${ROOT_DIR}/zj-megatron/zj_examples/xpu_env.sh"
+source_cmd="source ${ROOT_DIR}/zj_examples/xpu_env.sh"
 echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
 
 MODEL_SIZE=7B
-MEGATRON_PATH=${ROOT_DIR}
-# export PYTHONPATH=${MEGATRON_PATH}/zj-megatron:${MEGATRON_PATH}/zj-megatron/Megatron
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 

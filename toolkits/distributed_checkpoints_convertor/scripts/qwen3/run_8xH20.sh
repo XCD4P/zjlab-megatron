@@ -27,7 +27,7 @@ ROOT_DIR=$(realpath ../../../../)
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
 echo "PYTHONPATH: ${PYTHONPATH}"
  
-source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh
+source ${ROOT_DIR}/zj_examples/V5000/xpu_env_905.sh
 # echo "${source_cmd}"
 # eval "${source_cmd}"
 
@@ -40,7 +40,6 @@ NODE_RANK=${RANK:-0}
 GPUS_PER_NODE=${KUBERNETES_CONTAINER_RESOURCE_GPU:-8}
 MASTER_ADDR=${MASTER_ADDR:-localhost}
 MASTER_PORT=${MASTER_PORT:-6000}
-
 
 
 OTHER_ARGS=()

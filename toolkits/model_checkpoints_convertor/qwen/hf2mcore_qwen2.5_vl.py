@@ -35,8 +35,8 @@ from megatron.training.utils import get_ltor_masks_and_position_ids
 import sys
 
 path_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
-sys.path.append(os.path.join(path_dir, "zj_examples/V5000"))
-# sys.path.append(os.path.join(path_dir, "examples/qwen2_5_vl"))
+sys.path.append(os.path.join(path_dir, "examples"))
+sys.path.append(os.path.join(path_dir, "examples/qwen2_5_vl"))
 from qwen2_5_vl.pretrain_qwen import model_provider
 from megatron_patch.arguments import get_patch_args
 from transformers.modeling_utils import (
