@@ -185,7 +185,7 @@ class TransformerLayer(MegatronModule, BaseTransformerLayer):
     def _get_layer_offset(self):
         """Get the index number of this layer, given the level of pipelining."""
         pipeline_rank = parallel_state.get_pipeline_model_parallel_rank()
-        if not parallel_state.is_inside_encoder():
+        if not parallel_state.is_inside_encoder() and parallel_state.get_pipeline_model_parallel_decoder_start():
             pipeline_rank = (
                 pipeline_rank - parallel_state.get_pipeline_model_parallel_decoder_start()
             )
