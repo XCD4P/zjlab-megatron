@@ -17,7 +17,7 @@ ROOT_DIR=$(realpath ${ROOT_DIR}/../../..)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0_klx}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 
 MODEL_SIZE=${MODEL_SIZE:-A2.4B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
