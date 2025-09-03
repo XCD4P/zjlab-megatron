@@ -579,8 +579,6 @@ megatron_options="  \
         --qk-layernorm \
         --kv-channels 128 \
         --use-cpu-initialization \
-        --no-create-attention-mask-in-dataloader \
-        --no-gradient-accumulation-fusion \
         --log-mfu \
         --mfu-base-value 312 \
         --log-memory-to-tensorboard \
@@ -591,6 +589,12 @@ if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
         ${moe_options} \
+    "
+fi
+if [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}" = "8B" ]; then
+    megatron_options="${megatron_options} \
+        --no-create-attention-mask-in-dataloader \
+        --no-gradient-accumulation-fusion \
     "
 fi
 
