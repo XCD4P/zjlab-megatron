@@ -29,6 +29,9 @@ PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
+if [ "${MODEL_SIZE}" = "A21B" ]; then
+    MP_PP0_LAYERS=${MP_PP0_LAYERS:-4}
+fi
 TP=${TP:-1}
 PP=${PP:-1}
 EP=${EP:-8}
@@ -375,7 +378,7 @@ LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 
 TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 CURRENT_TIME=$(date +"%m-%d-%H-%M")
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}/${CURRENT_TIME}"
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}/${CURRENT_TIME}"
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}-TP${TP}-PP${PP}"
 LOG_DIR=${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}
@@ -433,7 +436,7 @@ megatron_options="  \
         --lr-decay-iters ${LR_DECAY_ITERS} \
         --lr-warmup-iters ${LR_WARMUP_ITERS} \
         --train-iters ${TRAIN_ITERS} \
-        --micro-batch-size ${BATCH_SIZE} \
+        --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
         --num-layers ${NUM_LAYERS} \
         --hidden-size ${HIDDEN_SIZE} \
@@ -482,7 +485,12 @@ megatron_options="  \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
-fi        
+fi      
+if [ "${MODEL_SIZE}" = "A21B" ]; then
+    megatron_options="${megatron_options} \
+        --use-distributed-optimizer \
+    "
+fi  
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/deepseek_v2/pretrain_deepseek.py
  ${megatron_options} \
