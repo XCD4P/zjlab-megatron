@@ -18,7 +18,7 @@ ROOT_DIR=$(realpath ../../../../)
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
 echo "PYTHONPATH: ${PYTHONPATH}"
  
-source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
+source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env_905.sh"
 echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC

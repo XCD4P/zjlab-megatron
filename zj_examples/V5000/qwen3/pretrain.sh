@@ -42,6 +42,10 @@ SP=true
 DO=true
 FL=true
 SFT=false
+if [ "${MODEL_SIZE}" = "A3B" ] || [ "${MODEL_SIZE}" = "A22B" ]; then
+    MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
+    MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
+fi
 ### PARALLEL / BOOL OPTION ###
 
 ### OTHERS ###
@@ -386,23 +390,23 @@ elif [ $SP = false ]; then
     sp_option=" \
                     "
 fi
+if [ "${MODEL_SIZE}" = "8B" ]; then
+    if [ -z ${MP_PP0_LAYERS} ];then
+        uneven_split_option=""
+    elif [ ${PP} -gt 1 ]; then
+        _check=$(( ( $NUM_LAYERS - ${MP_PP0_LAYERS} ) % ( ${PP} - 1 ) ))
+        if [ $_check != 0 ]; then
+            echo "With uneven pipelineing the left over layers must be divisible by left over stages."
+            exit -1
+        fi
 
-if [ -z ${MP_PP0_LAYERS} ];then
-    uneven_split_option=""
-elif [ ${PP} -gt 1 ]; then
-    _check=$(( ( $NUM_LAYERS - ${MP_PP0_LAYERS} ) % ( ${PP} - 1 ) ))
-    if [ $_check != 0 ]; then
-        echo "With uneven pipelineing the left over layers must be divisible by left over stages."
+        uneven_split_option=" \
+            --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS}"
+    else
+        echo "uneven pipeline split must be used when PP > 1"
         exit -1
     fi
-
-    uneven_split_option=" \
-        --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS}"
-else
-    echo "uneven pipeline split must be used when PP > 1"
-    exit -1
 fi
-
 
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \ 
