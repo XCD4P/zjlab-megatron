@@ -40,11 +40,29 @@ CP=${CP:-1}
 SP=true
 DO=true
 FL=true
-SFT=true
+SFT=false
+if [ "${MODEL_SIZE}" = "A3B" ]; then
+    RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
+    MP_AC_LAYERS=${MP_AC_LAYERS:-8}
+    MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
+    MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
+    if [ "${SEQ_LEN}" = "32768" ]; then
+        XMLIR_PARALLEL_SAVE_MEMORY=true
+    fi
+elif [ "${MODEL_SIZE}" = "A22B" ]; then
+    RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-uniform}
+    MP_AC_LAYERS=${MP_AC_LAYERS:-1}
+    if [ "${SEQ_LEN}" = "4096" ] || [ "${SEQ_LEN}" = "8192" ]; then
+        MP_PP0_LAYERS=${MP_PP0_LAYERS:-10}
+    elif [ "${SEQ_LEN}" = "32768" ]; then
+        MP_PP0_LAYERS=${MP_PP0_LAYERS:-6}
+        MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-4}
+    fi
+fi
 ### PARALLEL / BOOL OPTION ###
 
 ### OTHERS ###
-AC=${AC:-none}
+AC=${AC:-full}
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
 STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
@@ -389,14 +407,25 @@ elif [ ${PP} -gt 1 ]; then
     _check=$(( ( $NUM_LAYERS - ${MP_PP0_LAYERS} ) % ( ${PP} - 1 ) ))
     if [ $_check != 0 ]; then
         echo "With uneven pipelineing the left over layers must be divisible by left over stages."
-        exit -1
+        if [ "${MODEL_SIZE}" = "8B" ]; then
+            exit -1
+        fi
+    fi
+    if [ "${MODEL_SIZE}" = "8B" ]; then
+        uneven_split_option=" \
+            --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS}"
+    else
+        uneven_split_option=" \
+            --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS} \
+            --decoder-last-pipeline-num-layers ${MP_PP_LAST_LAYERS} \
+            "
     fi
 
-    uneven_split_option=" \
-        --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS}"
 else
     echo "uneven pipeline split must be used when PP > 1"
-    exit -1
+    if [ "${MODEL_SIZE}" = "8B" ]; then
+        exit -1
+    fi
 fi
 
 
@@ -484,7 +513,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
+    if [ ${CPT_CONTINUE} = true ];  then
     PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}

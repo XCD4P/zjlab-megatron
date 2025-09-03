@@ -42,30 +42,28 @@ SP=true
 DO=true
 FL=true
 SFT=false
-    if [ "${MODEL_SIZE}" = "A3B" ]; then
-        RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-        MP_AC_LAYERS=${MP_AC_LAYERS:-8}
-        MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
-        MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
-        if [ "${SEQ_LEN}" = "32768" ]; then
-            XMLIR_PARALLEL_SAVE_MEMORY=true
-        fi
-    elif [ "${MODEL_SIZE}" = "A22B" ]; then
-        RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-uniform}
-        MP_AC_LAYERS=${MP_AC_LAYERS:-1}
-        if [ "${SEQ_LEN}" = "4096" ] || [ "${SEQ_LEN}" = "8192" ]; then
-            MP_PP0_LAYERS=${MP_PP0_LAYERS:-10}
-        elif [ "${SEQ_LEN}" = "32768" ]; then
-            MP_PP0_LAYERS=${MP_PP0_LAYERS:-6}
-            MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-4}
-        fi
+if [ "${MODEL_SIZE}" = "A3B" ]; then
+    RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
+    MP_AC_LAYERS=${MP_AC_LAYERS:-8}
+    MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
+    MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
+    if [ "${SEQ_LEN}" = "32768" ]; then
+        XMLIR_PARALLEL_SAVE_MEMORY=true
     fi
+elif [ "${MODEL_SIZE}" = "A22B" ]; then
+    RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-uniform}
+    MP_AC_LAYERS=${MP_AC_LAYERS:-1}
+    if [ "${SEQ_LEN}" = "4096" ] || [ "${SEQ_LEN}" = "8192" ]; then
+        MP_PP0_LAYERS=${MP_PP0_LAYERS:-10}
+    elif [ "${SEQ_LEN}" = "32768" ]; then
+        MP_PP0_LAYERS=${MP_PP0_LAYERS:-6}
+        MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-4}
+    fi
+fi
 ### PARALLEL / BOOL OPTION ###
 
 ### OTHERS ###
 AC=${AC:-full}
-RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-MP_AC_LAYERS=${MP_AC_LAYERS:-8}
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
 STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
