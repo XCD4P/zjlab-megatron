@@ -42,17 +42,30 @@ SP=true
 DO=true
 FL=true
 SFT=false
-if [ "${MODEL_SIZE}" = "A3B" ] || [ "${MODEL_SIZE}" = "A22B" ]; then
-    MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
-    MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
-fi
+    if [ "${MODEL_SIZE}" = "A3B" ]; then
+        RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
+        MP_AC_LAYERS=${MP_AC_LAYERS:-8}
+        MP_PP0_LAYERS=${MP_PP0_LAYERS:-11}
+        MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
+        if [ "${SEQ_LEN}" = "32768" ]; then
+            XMLIR_PARALLEL_SAVE_MEMORY=true
+        fi
+    elif [ "${MODEL_SIZE}" = "A22B" ]; then
+        RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-uniform}
+        MP_AC_LAYERS=${MP_AC_LAYERS:-1}
+        if [ "${SEQ_LEN}" = "4096" ] || [ "${SEQ_LEN}" = "8192" ]; then
+            MP_PP0_LAYERS=${MP_PP0_LAYERS:-10}
+        elif [ "${SEQ_LEN}" = "32768" ]; then
+            MP_PP0_LAYERS=${MP_PP0_LAYERS:-6}
+            MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-4}
+        fi
+    fi
 ### PARALLEL / BOOL OPTION ###
 
 ### OTHERS ###
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-8}
-
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
 STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
@@ -226,7 +239,6 @@ elif [ $MODEL_SIZE = A3B ]; then
     ROUTER_TOPK=8
     RMS_NORM_EPS=1e-6
 
-        #--moe-grouped-gemm \
         
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
@@ -238,7 +250,6 @@ elif [ $MODEL_SIZE = A3B ]; then
         --moe-router-load-balancing-type aux_loss \
         --moe-aux-loss-coeff 0.001 \
         --moe-layer-freq '([1]*48)' \
-        --moe-router-pre-softmax
         "
 
     tie_option=" \
@@ -261,7 +272,6 @@ elif [ $MODEL_SIZE = A22B ]; then
     NUM_EXPERTS=128
     ROUTER_TOPK=8
     RMS_NORM_EPS=1e-6
-
 
         #--moe-grouped-gemm \
         
@@ -390,14 +400,17 @@ elif [ $SP = false ]; then
     sp_option=" \
                     "
 fi
-if [ "${MODEL_SIZE}" = "8B" ]; then
+if [ "${MODEL_SIZE}" = "8B" ] || [ "${MODEL_SIZE}" = "32B" ] || ([ "${MODEL_SIZE}" = "A22B" ] && [ "${SEQ_LEN}" != "32768" ]); then
     if [ -z ${MP_PP0_LAYERS} ];then
         uneven_split_option=""
     elif [ ${PP} -gt 1 ]; then
         _check=$(( ( $NUM_LAYERS - ${MP_PP0_LAYERS} ) % ( ${PP} - 1 ) ))
         if [ $_check != 0 ]; then
             echo "With uneven pipelineing the left over layers must be divisible by left over stages."
-            exit -1
+            # if model size is not A22B, exit -1
+            if [ "${MODEL_SIZE}" != "A22B" ]; then
+                exit -1
+            fi
         fi
 
         uneven_split_option=" \
@@ -405,6 +418,24 @@ if [ "${MODEL_SIZE}" = "8B" ]; then
     else
         echo "uneven pipeline split must be used when PP > 1"
         exit -1
+    fi
+elif [ "${MODEL_SIZE}" = "A3B" ] || ([ "${MODEL_SIZE}" = "A22B" ] && [ "${SEQ_LEN}" = "32768" ]); then
+    if [ -z ${MP_PP0_LAYERS} ];then
+        uneven_split_option=""
+    elif [ ${PP} -gt 1 ]; then
+        _check=$(( ( $NUM_LAYERS - ${MP_PP0_LAYERS} ) % ( ${PP} - 1 ) ))
+        if [ $_check != 0 ]; then
+            echo "With uneven pipelineing the left over layers must be divisible by left over stages."
+            #exit -1
+        fi
+
+        uneven_split_option=" \
+            --decoder-first-pipeline-num-layers ${MP_PP0_LAYERS} \
+            --decoder-last-pipeline-num-layers ${MP_PP_LAST_LAYERS} \
+            "
+    else
+        echo "uneven pipeline split must be used when PP > 1"
+        #exit -1
     fi
 fi
 
@@ -429,7 +460,6 @@ else
     sft_options=" \
         --train-mode pretrain"
 fi
-
 
 if [ ${MP_DATASET_TYPE} = "raw" ]; then
     dataset_options=" \
@@ -471,7 +501,6 @@ data_cache_options=" \
         --data-cache-path ${CACHE_DIR} \
     "
 
-
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
@@ -479,13 +508,11 @@ if [ $SAVE_CKPT = true ]; then
         --ckpt-format torch_dist "
 fi
 
-
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
      --no-load-optim \
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
-     #PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
     cpt_continue_options="\
         --no-load-rng "
 fi
@@ -573,7 +600,7 @@ if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi
 # 如果SEQ_LEN为32768，则在megatron_options中增加指定配置
-if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}" = "A22B" ]; then
+if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}" = "A3B" ] || [ "${MODEL_SIZE}" = "A22B" ]; then
     if [ "${MODEL_SIZE}" = "A22B" ]; then
         megatron_options="${megatron_options} \
             --no-create-attention-mask-in-dataloader \
@@ -584,7 +611,7 @@ if [ "${SEQ_LEN}" = "32768" ] || [ "${MODEL_SIZE}" = "32B" ] || [ "${MODEL_SIZE}
             --no-create-attention-mask-in-dataloader \
             --no-gradient-accumulation-fusion \
         "
-        echo "SEQ_LEN is 32768 or MODEL_SIZE is 32B, add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
+        echo "SEQ_LEN is 32768 , add --no-create-attention-mask-in-dataloader and --no-gradient-accumulation-fusion"
     fi
 fi
 
@@ -610,7 +637,6 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/qwen3/pretrain_qwen.py
  ${data_cache_options} \
  2>&1 | tee -a ${LOG_FILE}
  "
-
 echo ${run_cmd} | tee -a ${LOG_FILE}
 eval ${run_cmd}
 status=$?
