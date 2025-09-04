@@ -30,6 +30,7 @@ OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 # 调用对应平台目录下对应模型下的pretrain.sh脚本
 # 设置环境变量
 export PLATFORM \
+       MODEL_SIZE \
        TP \
        PP \
        CP \
