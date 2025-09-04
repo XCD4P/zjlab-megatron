@@ -1,9 +1,12 @@
 #! /bin/bash
 START_TIME=$SECONDS
 
-CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"
-MEGATRON_PATH=$( dirname $( dirname ${CURRENT_DIR}))
-export PYTHONPATH=$PYTHONPATH:${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM-240405
+# CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"
+# MEGATRON_PATH=$( dirname $( dirname ${CURRENT_DIR}))
+# export PYTHONPATH=$PYTHONPATH:${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM-240405
+
+ROOT_DIR=$(realpath ../../)
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
 
 source activate python310_torch25_cuda
 
