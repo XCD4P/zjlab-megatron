@@ -248,7 +248,6 @@ elif [ $MODEL_SIZE = A3B ]; then
         --moe-router-load-balancing-type aux_loss \
         --moe-aux-loss-coeff 0.001 \
         --moe-layer-freq '([1]*48)' \
-        --moe-router-pre-softmax
         "
 
     tie_option=" \
