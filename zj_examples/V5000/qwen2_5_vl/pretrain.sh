@@ -13,7 +13,7 @@ eval ${conda_cmd}
 # To load given dataset, use other version may need to convert dataset.
 # pip install -U megatron_energon==5.1.0
 
-source ./V5000/xpu_env_905.sh
+source ./V5000/xpu_env.sh
 
 export XME_USE_LOCAL_TE=false
 export XME_USE_TE_VERSION=1.13.0
