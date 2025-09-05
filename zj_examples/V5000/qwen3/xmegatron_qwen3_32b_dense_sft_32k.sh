@@ -9,7 +9,7 @@ done
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd} 
-source ./V5000/xpu_env.sh
+source ../xpu_env.sh
 
 
 ENV=dsw
