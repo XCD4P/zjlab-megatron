@@ -10,10 +10,10 @@ conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd} 
 
-source ../xpu_env.sh
+source ./V5000/xpu_env.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}

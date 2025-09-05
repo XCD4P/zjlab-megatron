@@ -13,7 +13,7 @@ eval ${conda_cmd}
 # To load given dataset, use other version may need to convert dataset.
 # pip install -U megatron_energon==5.1.0
 
-source ../xpu_env.sh
+source ./V5000/xpu_env.sh
 
 export XME_USE_LOCAL_TE=false
 export XME_USE_TE_VERSION=1.13.0
@@ -21,7 +21,7 @@ export XME_USE_TE_VERSION=1.13.0
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=$(realpath ${ROOT_DIR}/../../)
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
