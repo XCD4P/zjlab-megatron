@@ -110,7 +110,7 @@ true true bf16 mnt/qwen-ckpts/Qwen3-30B-A3B
 
 ### 启动训练--支持两种方式
 #### 方式1 ：使用train_LLM.sh脚本启动训练
-支持在南湖调度系统中使用train_LLM.sh脚本启动训练，按需要再平台作业环境变量中添加配置平台，模型，模型大小，任务类型，TP，PP，CP，EP，AC，PR，SEQ_LEN，MICRO_BATCH_SIZE，GLOBAL_BATCH_SIZE，TRAIN_ITERS，MP_AC_LAYERS，PRETRAIN_CHECKPOINT_PATH，DATASET_PATH，OUTPUT_DIR，SAVE_CKPT，LR，MIN_LR，OPTIMIZER_OFFLOAD等参数，示例如下：
+支持在南湖调度系统中使用train_LLM.sh脚本启动训练，按需要在平台作业环境变量中添加配置平台，模型，模型大小，任务类型，TP，PP，CP，EP，AC，PR，SEQ_LEN，MICRO_BATCH_SIZE，GLOBAL_BATCH_SIZE，TRAIN_ITERS，MP_AC_LAYERS，PRETRAIN_CHECKPOINT_PATH，DATASET_PATH，OUTPUT_DIR，SAVE_CKPT，LR，MIN_LR，OPTIMIZER_OFFLOAD等参数，即可启动对应模型的pretrain或sft任务，示例如下：
 
 平台作业启动命令示例如下：
 ```
