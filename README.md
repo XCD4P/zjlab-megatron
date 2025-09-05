@@ -17,7 +17,7 @@ Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之�
 ## 环境准备
 
 ```bash
-docker pull 10.200.53.208/public/xmegatron:1.5.1 # 拉取镜像
+docker pull 10.200.53.208/public/xmegatron:1.6.0 # 拉取镜像
 bash docker_start.sh  # 创建容器，文件映射参数根据实际情况修改
 ```
 
@@ -108,8 +108,18 @@ true true bf16 mnt/qwen-ckpts/Qwen3-30B-A3B
 
 
 
-### 启动训练
-
+### 启动训练--支持两种方式
+#### 方式1 ：使用train_LLM.sh脚本启动训练
+支持在南湖调度系统中使用train_LLM.sh脚本启动训练，通过配置平台，模型，模型大小，任务类型，TP，PP，CP，EP，AC，PR，SEQ_LEN，MICRO_BATCH_SIZE，GLOBAL_BATCH_SIZE，TRAIN_ITERS，MP_AC_LAYERS，PRETRAIN_CHECKPOINT_PATH，DATASET_PATH，OUTPUT_DIR，SAVE_CKPT，LR，MIN_LR，OPTIMIZER_OFFLOAD等参数，示例如下：
+<!-- 插入一个图片 -->
+平台作业参数配置示例如下：
+![train_LLM.sh](./env_param.png)
+平台作业启动命令示例如下：
+```
+cd zj_examples/V5000 &&
+bash train_LLM.sh
+```
+#### 方式2 ：使用单独脚本启动训练
 Qwen2.5-72B预训练启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen2_5
