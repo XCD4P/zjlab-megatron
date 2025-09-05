@@ -19,7 +19,7 @@ from megatron.training.checkpointing import get_checkpoint_name, get_checkpoint_
 from megatron.training.utils import get_ltor_masks_and_position_ids
 
 path_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
-sys.path.append(os.path.join(path_dir, "zj_examples"))
+sys.path.append(os.path.join(path_dir, "zj_examples/V5000"))
 from deepseek_v2.pretrain_deepseek import model_provider
 from megatron_patch.arguments import get_patch_args
 

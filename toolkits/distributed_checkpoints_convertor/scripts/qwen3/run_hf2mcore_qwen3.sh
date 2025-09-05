@@ -9,7 +9,7 @@ conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd} 
 
-source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env_905.sh"
+source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 eval ${source_cmd}
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
