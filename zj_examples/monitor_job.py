@@ -154,9 +154,11 @@ def check_str_in_file(file_path, str2find):
 
 class KeyWords:
     def __init__(self):
-        self.training = 'throughput (tflops/sec/GPU)'
+        #self.training = 'throughput (tflops/sec/GPU)'
+        self.training = 'throughput per GPU (TFLOP/s/GPU)'
         self.saved_ckpt = 'successfully saved checkpoint from iteration'
-        self.stop = '[stop flag] train finnish'
+        # self.stop = '[stop flag] train finnish'
+        self.stop = '[after training is done] datetime'
 key_words = KeyWords()
 
 class TimeRecord:
@@ -636,9 +638,12 @@ def run_monitor(args):
                 print_content_0(args, content_ding, content_log)
 
             # 保存断点标识
-            elif key_words.saved_ckpt in line:
-                args.iter_saved = int(re.findall(r'\d+', line.split(key_words.saved_ckpt)[1])[0])
-                cur_save_time = round(float(re.findall(r'\d+\.\d+', line.split('cost time')[1])[0]), 3)# s
+            # elif key_words.saved_ckpt in line:
+            elif 'save-checkpoint' in line:
+                # args.iter_saved = int(re.findall(r'\d+', line.split(key_words.saved_ckpt)[1])[0])
+                args.iter_saved = args.iter_cur
+                # cur_save_time = round(float(re.findall(r'\d+\.\d+', line.split('cost time')[1])[0]), 3)# s
+                cur_save_time = float(re.findall(', *([\d\.]+)', line)[0]) / 1000.0
 
                 if time_record.save_ckpt_total == 0 and check_str_in_file(args.monitor_file_path, '[累计保存断点总时长]'):                    
                     with open(args.monitor_file_path, 'r') as file_tmp:
