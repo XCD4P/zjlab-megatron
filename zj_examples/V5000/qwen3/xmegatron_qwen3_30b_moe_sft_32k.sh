@@ -491,8 +491,18 @@ elif [ ${CPT_CONTINUE} = true ];  then
         --no-load-rng "
 fi
 
-find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
+    echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
+else
+    echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
+    find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    cp -v -f ${PRETRAIN_CHECKPOINT_PATH}/merges.txt ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+fi
 
+#--lr-decay-iters ${LR_DECAY_ITERS} \
 
 megatron_options="  \
         --lr ${LR} \
