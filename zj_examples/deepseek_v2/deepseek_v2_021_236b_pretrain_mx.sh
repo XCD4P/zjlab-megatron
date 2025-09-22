@@ -1,5 +1,7 @@
 #!/bin/bash
 set -eo pipefail
+# pip install tensorboard
+# pip install psutil
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
@@ -15,36 +17,26 @@ export DEVINFO_ROOT=${MACA_PATH}
 export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
-export UCX_NET_DEVICES=mlx5_bond_2:1
-export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
-#export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
-export LD_LIBRARY_PATH=/opt/zccl/build/lib:/opt/maca/ompi/lib:/opt/maca/ucx/lib:/opt/mxdriver/lib:
+export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-#export PYTORCH_CUDA_ALLOC_CONF="max_split_size_mb:64"
 export MACA_SMALL_PAGESIZE_ENABLE=1
-export MCPYTORCH_DISABLE_PRINT=1
-
-export MCCL_NET_GDR_LEVEL=7
-#ENV MCCL_MIN_NCHANNELS=16
-export MCCL_MAX_NCHANNELS=18
-export MCCL_P2P_LEVEL=SYS
-export MCCL_LIMIT_RING_LL_THREADTHRESHOLDS=1
-export FORCE_ACTIVATE_WAIT=1
-
-#export MHA_USE_BLAS=ON
-export MHA_BWD_NO_ATOMIC_F64=1
 export SET_DEVICE_NUMA_PREFERRED=1
-
 export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
-export CUDA_DEVICE_MAX_CONNECTIONS=1
-
-
-
-
-export USE_FAST_BF16_FC=false # 仅bf16下用到
-
-DIST_BACKEND=${DIST_BACKEND:-nccl}
+# reduce the MCCL GPU memory use, default 32
+export MCCL_MAX_NCHANNELS=16
+# export NVTE_FLASH_ATTN=1
+# export NVTE_FUSED_ATTN=0
+# export MCCL_SOCKET_IFNAME=ens20f0np0
+# export GLOO_SOCKET_IFNAME=ens20f0np0
+#
+# solve no nccl timeout in compiling fused kernels wait
+export NCCL_ASYNC_ERROR_HANDLING=3
+export MCCL_SOCKET_IFNAME=bond0
+export GLOO_SOCKET_IFNAME=bond0
+export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export MACA_DIRECT_DISPATCH=1
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -66,7 +58,7 @@ LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-8}
+PP=${PP:-16}
 CP=${CP:-1}
 EP=${EP:-8}
 AC=${AC:-full}
@@ -74,17 +66,15 @@ RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-1/gxnbdrw-1/model/DeepSeek-V2-Lite}
-DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-1/gxnbdrw-1/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+SAVE_INTERVAL=${SAVE_INTERVAL:-50}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/math-starcode-10B_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
-if [[ -z ${OUTPUT_DIR} ]];then
-    OUTPUT_BASEPATH=${ROOT_DIR}/output
-else
-    OUTPUT_BASEPATH=${OUTPUT_DIR}
-fi
+
+OUTPUT_BASEPATH=${OUTPUT_DIR}
+
 MP_SFT_PACKING=false
-CPT_CONTINUE=${CPT_CONTINUE:-true}
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
@@ -95,7 +85,7 @@ FL=true
 SP=false
 TE=true
 OPTIMIZER_OFFLOAD=false
-SAVE_CKPT=${SAVE_CKPT:-false}
+SAVE_CKPT=${SAVE_CKPT:-true}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -143,7 +133,7 @@ data_cache_options=" \
 if [ $DATASET_TYPE = mmap ]; then
     dataset_type_options=" \
 		    --dataset LLama-Pretrain-Idxmap \
-            --data-path ${DATASET_PATH}"
+        --data-path ${DATASET_PATH}"
 elif [ $DATASET_TYPE = raw ]; then
     dataset_type_options=" \
         --train-data-path ${DATASET_PATH} \
@@ -357,7 +347,7 @@ fi
 if [ ${MP_SFT_PACKING} = true ]; then
     packing_options=" \
         --reset-position-ids \
-        --no-create-attention-mask-in-dataloader
+        --no-create-attention-mask-in-dataloader \
     "
 else
     packing_options=""
@@ -388,7 +378,7 @@ fi
 
 if [ $TASK = pretrain ]; then
     task_options=" \
-            --train-mode pretrain "
+        --train-mode pretrain "
 elif [ $TASK = sft ]; then
     task_options=" \
         --train-mode finetune \
@@ -401,29 +391,33 @@ fi
 # LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 # LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 TRAIN_ITERS=${TRAIN_ITERS:-10}
-LR_WARMUP_ITERS=0
+LR_WARMUP_ITERS=${LR_WARMUP_ITERS:-0}
 EXIT_INTERVAL=${EXIT_INTERVAL:-$TRAIN_ITERS}
 
-TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
-CURRENT_TIME=$(date +"%m-%d-%H:%M")
+PREFIX="021-MOE-${MODEL_SIZE}"
+mkdir -p "${OUTPUT_BASEPATH}/checkpoint/"
+mkdir -p "${OUTPUT_BASEPATH}/tf_logs/"
+mkdir -p "${OUTPUT_BASEPATH}/log/"
+current_time=$(date "+%Y.%m.%d-%H.%M")
+NAME="${PREFIX}-tp-${TP}-pp-${PP}-ep-${EP}-gbs-${GLOBAL_BATCH_SIZE}-layers-${NUM_LAYERS}"
 
-SAVED_PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH:-"${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"}
-LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
-LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
-
-
-mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
-mkdir -p ${LOG_DIR}
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tf_logs/${NAME}_${current_time}"
 mkdir -p ${TENSORBOARD_DIR}
+# TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tf_logs"
+SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${NAME}"
+mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 
+LOG_PATH_NAME="${OUTPUT_BASEPATH}/log/${NAME}_${current_time}"
+mkdir -p ${LOG_PATH_NAME}
+LOG_FILE=${LOG_PATH_NAME}/node_${NODE_RANK}.log
+
+# find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
-        --ckpt-format torch "
-    find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+        --ckpt-format torch \
+      "
 fi
 
 
@@ -443,23 +437,13 @@ if [ $CHECKPOINT_LOAD_PATH != none ]; then
             --auto-detect-ckpt-format"
 fi
 
-        # --lr-warmup-fraction 0.02 \
-        # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
-        # --moe-expert-capacity-factor 1  \
-        # --moe-pad-expert-input-to-capacity \
-        # --moe-token-dispatcher-type alltoall \
-
-        # --use-rotary-position-embeddings \
-        # --no-bias-swiglu-fusion \
-        # --sequence-parallel \
-        # --patch-tokenizer-type DeepSeekV2Tokenizer \
-        # --moe-grouped-gemm \
-
+        # --lr-warmup-iters ${LR_WARMUP_ITERS} \
+        # --train-iters ${TRAIN_ITERS} \
+LR_WARMUP_SAMPLES=${LR_WARMUP_SAMPLES:-8192000}
+TOTAL_SAMPLES=${TOTAL_SAMPLES:-24414062}
 megatron_options="  \
+        --train-samples ${TOTAL_SAMPLES} \
+        --lr-warmup-samples ${LR_WARMUP_SAMPLES} \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
         --lr-decay-style ${LR_DECAY_STYLE} \
@@ -470,8 +454,6 @@ megatron_options="  \
         --init-method-std 0.006 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --lr-warmup-iters ${LR_WARMUP_ITERS} \
-        --train-iters ${TRAIN_ITERS} \
         --exit-interval ${EXIT_INTERVAL} \
         --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
@@ -494,7 +476,7 @@ megatron_options="  \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
-        --num-workers 8 \
+        --num-workers 2 \
         --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         --swiglu \
         --normalization RMSNorm \
@@ -508,29 +490,29 @@ megatron_options="  \
         --kv-channels ${V_HEAD_DIM} \
         --qk-layernorm \
         --multi-latent-attention \
-        --use-distributed-optimizer \
         --use-cpu-initialization \
         --log-mfu \
         --mfu-base-value 280 \
-        --accumulate-allreduce-grads-in-fp32 \
         --vocab-size 102400 \
         --use-mcore-models \
         --seed 42 \
-        --no-bias-dropout-fusion \
         --split 1 \
+        --no-bias-dropout-fusion \
         --distributed-backend nccl \
         --initial-loss-scale 65536 \
         --min-loss-scale 1.0 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
-        --moe-token-dispatcher-type allgather \
-        --tokenizer-type NullTokenizer \
-        --distributed-backend ${DIST_BACKEND} \
-        --moe-expert-capacity-factor 1  \
         --moe-token-dispatcher-type alltoall \
-        --decoder-last-pipeline-num-layers 6
-        --decoder-first-pipeline-num-layers 6
+        --tokenizer-type HuggingFaceTokenizer \
+        --tokenizer-model ${TOKENIZED_MODEL} \
+        --distributed-backend ${DIST_BACKEND} \
+        --decoder-first-pipeline-num-layers 2 \
+        --decoder-last-pipeline-num-layers 2 \
+        --distributed-timeout-minutes 60 \
         "
+        # --moe-expert-capacity-factor 1  \
+        # --accumulate-bf16 \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
@@ -552,13 +534,14 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${comm_overlap_option} \
  ${task_options} \
  ${packing_options} \
- ${cpt_continue_options} \
  ${data_cache_options} \
  ${swa_options} \
  ${save_ckpt_options} \
  2>&1 | tee ${LOG_FILE}
- "
-#${virtual_pp_options} \
+"
+# ${virtual_pp_options} \
+# ${cpt_continue_options} \
+#
 echo ${run_cmd}
 eval ${run_cmd}
 set +x

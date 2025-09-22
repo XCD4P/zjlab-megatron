@@ -1,13 +1,12 @@
 #!/bin/bash
 set -eo pipefail
+# pip install tensorboard
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
 done  
 
-#-------------------------------------------------------------------
-#Setting the environment variables
 export MACA_PATH=/opt/maca
 export MACA_CLANG_PATH=${MACA_PATH}/mxgpu_llvm/bin
 export MACA_CLANG=${MACA_PATH}/mxgpu_llvm
@@ -15,36 +14,26 @@ export DEVINFO_ROOT=${MACA_PATH}
 export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
-export UCX_NET_DEVICES=mlx5_bond_2:1
-export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
-#export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
-export LD_LIBRARY_PATH=/opt/zccl/build/lib:/opt/maca/ompi/lib:/opt/maca/ucx/lib:/opt/mxdriver/lib:
+export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-#export PYTORCH_CUDA_ALLOC_CONF="max_split_size_mb:64"
 export MACA_SMALL_PAGESIZE_ENABLE=1
-export MCPYTORCH_DISABLE_PRINT=1
-
-export MCCL_NET_GDR_LEVEL=7
-#ENV MCCL_MIN_NCHANNELS=16
-export MCCL_MAX_NCHANNELS=18
-export MCCL_P2P_LEVEL=SYS
-export MCCL_LIMIT_RING_LL_THREADTHRESHOLDS=1
-export FORCE_ACTIVATE_WAIT=1
-
-#export MHA_USE_BLAS=ON
-export MHA_BWD_NO_ATOMIC_F64=1
 export SET_DEVICE_NUMA_PREFERRED=1
-
 export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
-export CUDA_DEVICE_MAX_CONNECTIONS=1
-
-
-
-export USE_FAST_BF16_FC=false # 仅bf16下用到
-
-DIST_BACKEND=${DIST_BACKEND:-nccl}
-
+# export NVTE_FLASH_ATTN=1
+# export NVTE_FUSED_ATTN=0
+# export MCCL_SOCKET_IFNAME=ens20f0np0
+# export GLOO_SOCKET_IFNAME=ens20f0np0
+#
+# solve no nccl timeout in compiling fused kernels wait
+export NCCL_ASYNC_ERROR_HANDLING=3
+export MCCL_SOCKET_IFNAME=bond0
+export GLOO_SOCKET_IFNAME=bond0
+export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export MACA_DIRECT_DISPATCH=1
+#-------------------------------------------------------------------
+# echo `python /mnt/gxnbdrw-2/gxnbdrw-2/m01119/Megatron-LM-0.10.0/examples/get_ip.py`
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../..") #zjlab-megatron
@@ -54,10 +43,9 @@ cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-
-MODEL_SIZE=32B
+MODEL_SIZE=${MODEL_SIZE:-32B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4000}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4096}
 LR=3.2e-4
 MIN_LR=3.2e-05
 SEQ_LEN=${SEQ_LEN:-4096}
@@ -66,39 +54,44 @@ LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-2}
+PP=${PP:-4}
 CP=${CP:-1}
 EP=${EP:-4}
-AC=${AC:-full}
+AC=${AC:-none}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
-SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/lhycpfs/lhy/model/model/DeepSeek-V2-Lite}
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+SAVE_INTERVAL=${SAVE_INTERVAL:-50}
+
+# DATA_DIR=/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data
+# DATASET_PATH="${DATA_DIR}/math-starcode-10B_text_document \
+# 	${DATA_DIR}/math_code_text_document \
+# 	${DATA_DIR}/math_web_text_document"
+# TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
+
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/math-starcode-10B_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
-if [[ -z ${OUTPUT_DIR} ]];then
-    OUTPUT_BASEPATH=${ROOT_DIR}/output
-else
-    OUTPUT_BASEPATH=${OUTPUT_DIR}
-fi
+
+OUTPUT_BASEPATH=${OUTPUT_DIR}
+
 MP_SFT_PACKING=false
-CPT_CONTINUE=${CPT_CONTINUE:-true}
+CPT_CONTINUE=${CPT_CONTINUE:-false}
 ASYNC_SAVE=false
 USE_VIRTUAL_PP=false
 USE_SWA=false
 USE_FP8=false
 PR=${PR:-bf16}
-DO=false
+DO=true
 FL=true
 SP=false
 TE=true
 OPTIMIZER_OFFLOAD=false
-SAVE_CKPT=${SAVE_CKPT:-false}
+SAVE_CKPT=${SAVE_CKPT:-true}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export NCCL_IB_GID_INDEX=3
-if [ $ENV = dsw ]; then    
+if [ $ENV = dsw ]; then
     export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-"0,1,2,3,4,5,6,7"}
     GPUS_PER_NODE=`echo "$CUDA_VISIBLE_DEVICES" | awk -F, '{print NF}'`
     # Change for multinode config
@@ -143,7 +136,7 @@ data_cache_options=" \
 if [ $DATASET_TYPE = mmap ]; then
     dataset_type_options=" \
 		    --dataset LLama-Pretrain-Idxmap \
-            --data-path ${DATASET_PATH}"
+        --data-path ${DATASET_PATH}"
 elif [ $DATASET_TYPE = raw ]; then
     dataset_type_options=" \
         --train-data-path ${DATASET_PATH} \
@@ -153,7 +146,6 @@ elif [ $DATASET_TYPE = raw ]; then
 fi
 
 if [ $MODEL_SIZE = 32B ]; then
-
 HIDDEN_SIZE=2048
 NUM_ATTN_HEADS=32
 NUM_LAYERS=40
@@ -165,15 +157,51 @@ KV_LORA_RANK=512
 QK_NOPE_HEAD_DIM=128
 QK_ROPE_HEAD_DIM=64
 V_HEAD_DIM=128
-ROPE_THETA=10000
 SCALE_FACTOR=1.0
+ROPE_THETA=10000
 NUM_EXPERTS=80
+RMS_NORM_EPS=1e-6
 ROUTER_TOPK=7
 NUM_SHARED_EXPERTS=1
 MOE_LAYER_FREQ=1
+moe_options=" \
+    --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
+    --moe-router-topk ${ROUTER_TOPK} \
+    --num-experts ${NUM_EXPERTS} \
+    --moe-layer-freq ${MOE_LAYER_FREQ} \
+    --moe-aux-loss-coeff 0.001 \
+    --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
+    --expert-model-parallel-size ${EP} \
+    --q-lora-rank ${Q_LORA_RANK} \
+    --kv-lora-rank ${KV_LORA_RANK} \
+    --qk-head-dim ${QK_NOPE_HEAD_DIM} \
+    --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
+    --v-head-dim ${V_HEAD_DIM} \
+    --moe-router-load-balancing-type aux_loss \
+    --moe-router-pre-softmax \
+    --moe-router-topk-scaling-factor 2.643
+    "
+
+elif [ $MODEL_SIZE = MINI ]; then
+HIDDEN_SIZE=2048
+NUM_ATTN_HEADS=16
+NUM_LAYERS=8
+INTERMEDIATE_SIZE=10944
+MOE_INTERMEDIATE_SIZE=1408
+MAX_POSITION_EMBEDDINGS=2048
+Q_LORA_RANK=1536
+KV_LORA_RANK=512
+QK_NOPE_HEAD_DIM=128
+QK_ROPE_HEAD_DIM=64
+V_HEAD_DIM=128
+ROPE_THETA=10000
+SCALE_FACTOR=1.0
+NUM_EXPERTS=64
+ROUTER_TOPK=6
+NUM_SHARED_EXPERTS=2
+MOE_LAYER_FREQ=1
 MOE_FIRST_K_DENSE_REPLACE=1
 RMS_NORM_EPS=1e-6
-
 moe_options=" \
     --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
     --moe-router-topk ${ROUTER_TOPK} \
@@ -190,44 +218,42 @@ moe_options=" \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
     --moe-router-topk-scaling-factor 2.643"
-
-elif [ $MODEL_SIZE = 236B ]; then
-
-HIDDEN_SIZE=5120
-NUM_ATTN_HEADS=128
-NUM_LAYERS=60
-INTERMEDIATE_SIZE=12288
-MOE_INTERMEDIATE_SIZE=1536
-MAX_POSITION_EMBEDDINGS=4096
-Q_LORA_RANK=1536
-KV_LORA_RANK=512
-QK_NOPE_HEAD_DIM=128
-QK_ROPE_HEAD_DIM=64
-V_HEAD_DIM=128
-ROPE_THETA=10000
-SCALE_FACTOR=1
-NUM_EXPERTS=160
-ROUTER_TOPK=6
-NUM_SHARED_EXPERTS=2
-MOE_LAYER_FREQ=1
-MOE_FIRST_K_DENSE_REPLACE=1
-RMS_NORM_EPS=1e-6
-
-moe_options=" \
-    --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
-    --moe-router-topk ${ROUTER_TOPK} \
-    --num-experts ${NUM_EXPERTS} \
-    --moe-layer-freq ${MOE_LAYER_FREQ} \
-    --moe-aux-loss-coeff 0.001 \
-    --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
-    --expert-model-parallel-size ${EP} \
-    --q-lora-rank ${Q_LORA_RANK} \
-    --kv-lora-rank ${KV_LORA_RANK} \
-    --qk-head-dim ${QK_NOPE_HEAD_DIM} \
-    --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
-    --v-head-dim ${V_HEAD_DIM} \
-    --moe-router-load-balancing-type aux_loss"
-
+# elif [ $MODEL_SIZE = 236B ]; then
+#
+# HIDDEN_SIZE=5120
+# NUM_ATTN_HEADS=128
+# NUM_LAYERS=60
+# INTERMEDIATE_SIZE=12288
+# MOE_INTERMEDIATE_SIZE=1536
+# MAX_POSITION_EMBEDDINGS=4096
+# Q_LORA_RANK=1536
+# KV_LORA_RANK=512
+# QK_NOPE_HEAD_DIM=128
+# QK_ROPE_HEAD_DIM=64
+# V_HEAD_DIM=128
+# ROPE_THETA=10000
+# SCALE_FACTOR=1
+# NUM_EXPERTS=160
+# ROUTER_TOPK=6
+# NUM_SHARED_EXPERTS=2
+# MOE_LAYER_FREQ=1
+# MOE_FIRST_K_DENSE_REPLACE=1
+# RMS_NORM_EPS=1e-6
+#
+# moe_options=" \
+#     --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
+#     --moe-router-topk ${ROUTER_TOPK} \
+#     --num-experts ${NUM_EXPERTS} \
+#     --moe-layer-freq ${MOE_LAYER_FREQ} \
+#     --moe-aux-loss-coeff 0.001 \
+#     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
+#     --expert-model-parallel-size ${EP} \
+#     --q-lora-rank ${Q_LORA_RANK} \
+#     --kv-lora-rank ${KV_LORA_RANK} \
+#     --qk-head-dim ${QK_NOPE_HEAD_DIM} \
+#     --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
+#     --v-head-dim ${V_HEAD_DIM} \
+#     --moe-router-load-balancing-type aux_loss"
 fi
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
@@ -254,11 +280,11 @@ if [ -z ${MP_AC_LAYERS} ];then
 fi
 
 if [ $AC = full ]; then
-    _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
-    if [ $_check != 0 ]; then
-        echo "the num layers per pp rank must be a multiple of the recompute layers."
-        exit -1
-    fi
+    # _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
+    # if [ $_check != 0 ]; then
+    #     echo "the num layers per pp rank must be a multiple of the recompute layers."
+    #     exit -1
+    # fi
     activation_checkpoint_options=" \
             --recompute-method ${RECOMPUTE_METHOD} \
             --recompute-num-layers ${MP_AC_LAYERS} \
@@ -357,7 +383,7 @@ fi
 if [ ${MP_SFT_PACKING} = true ]; then
     packing_options=" \
         --reset-position-ids \
-        --no-create-attention-mask-in-dataloader
+        --no-create-attention-mask-in-dataloader \
     "
 else
     packing_options=""
@@ -388,7 +414,7 @@ fi
 
 if [ $TASK = pretrain ]; then
     task_options=" \
-            --train-mode pretrain "
+        --train-mode pretrain "
 elif [ $TASK = sft ]; then
     task_options=" \
         --train-mode finetune \
@@ -401,29 +427,33 @@ fi
 # LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 # LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 TRAIN_ITERS=${TRAIN_ITERS:-10}
-LR_WARMUP_ITERS=0
+LR_WARMUP_ITERS=${LR_WARMUP_ITERS:-0}
 EXIT_INTERVAL=${EXIT_INTERVAL:-$TRAIN_ITERS}
 
-TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
-DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}"
-CURRENT_TIME=$(date +"%m-%d-%H:%M")
+PREFIX="021-MOE-${MODEL_SIZE}"
+mkdir -p "${OUTPUT_BASEPATH}/checkpoint/"
+mkdir -p "${OUTPUT_BASEPATH}/tf_logs/"
+mkdir -p "${OUTPUT_BASEPATH}/log/"
+current_time=$(date "+%Y.%m.%d-%H.%M")
+NAME="${PREFIX}-tp-${TP}-pp-${PP}-ep-${EP}-gbs-${GLOBAL_BATCH_SIZE}-layers-${NUM_LAYERS}"
 
-SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}"
-LOG_DIR=${OUTPUT_BASEPATH}/log_${CURRENT_TIME}_${DETAIL_TASK_NAME}
-LOG_NAME="${NODE_RANK}.txt"
-TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tensorboard/${CURRENT_TIME}_${DETAIL_TASK_NAME}"
-
-
-mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
-mkdir -p ${LOG_DIR}
+TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tf_logs/${NAME}_${current_time}"
 mkdir -p ${TENSORBOARD_DIR}
+# TENSORBOARD_DIR="${OUTPUT_BASEPATH}/tf_logs"
+SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${NAME}"
+mkdir -p ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+echo $SAVED_PRETRAIN_CHECKPOINT_PATH
 
+LOG_PATH_NAME="${OUTPUT_BASEPATH}/log/${NAME}_${current_time}"
+mkdir -p ${LOG_PATH_NAME}
+LOG_FILE=${LOG_PATH_NAME}/node_${NODE_RANK}.log
 
 if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
-        --ckpt-format torch "
-    #find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+        --ckpt-format torch \
+        "
+    # find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
 
@@ -432,7 +462,7 @@ if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
      --no-load-optim \
      --no-load-rng "
 elif [ ${CPT_CONTINUE} = true ];  then
-        cpt_continue_options="\
+    cpt_continue_options="\
         --no-load-rng "
 fi
 
@@ -443,29 +473,14 @@ if [ $CHECKPOINT_LOAD_PATH != none ]; then
             --auto-detect-ckpt-format"
 fi
 
-        # --lr-warmup-fraction 0.02 \
-        # --lr-decay-iters ${LR_DECAY_ITERS} \
-        # --tensorboard-queue-size 1 \
-        # --tensorboard-dir ${TENSORBOARD_DIR} \
-        # --log-timers-to-tensorboard \
-        # --log-validation-ppl-to-tensorboard \
-        # --moe-expert-capacity-factor 1  \
-        # --moe-pad-expert-input-to-capacity \
-        # --moe-token-dispatcher-type alltoall \
-
-        # --use-rotary-position-embeddings \
-        # --no-bias-swiglu-fusion \
-        # --sequence-parallel \
-        # --patch-tokenizer-type DeepSeekV2Tokenizer \
-        # --moe-grouped-gemm \
-
 megatron_options="  \
+        --split 1 \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
         --lr-decay-style ${LR_DECAY_STYLE} \
+        --weight-decay ${WEIGHT_DECAY} \
         --adam-beta1 0.9 \
         --adam-beta2 0.95 \
-        --weight-decay ${WEIGHT_DECAY} \
         --clip-grad 1.0 \
         --init-method-std 0.006 \
         --attention-dropout 0.0 \
@@ -487,47 +502,47 @@ megatron_options="  \
         --eval-interval 10000 \
         --eval-iters 0 \
         --save-interval ${SAVE_INTERVAL} \
-        --tensorboard-queue-size 1 \
         --tensorboard-dir ${TENSORBOARD_DIR} \
+        --tensorboard-queue-size 1 \
         --log-timers-to-tensorboard \
         --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
         --num-workers 8 \
-        --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
+        --tokenizer-type HuggingFaceTokenizer \
+        --tokenizer-model ${TOKENIZED_MODEL} \
         --swiglu \
         --normalization RMSNorm \
         --norm-epsilon ${RMS_NORM_EPS} \
-        --no-rope-fusion \
+        --use-rotary-position-embeddings \
         --position-embedding-type rope \
         --untie-embeddings-and-output-weights \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
         --rotary-scaling-factor ${SCALE_FACTOR} \
         --kv-channels ${V_HEAD_DIM} \
-        --qk-layernorm \
         --multi-latent-attention \
-        --use-distributed-optimizer \
-        --use-cpu-initialization \
+        --vocab-size 102400 \
+        --seed 42 \
+        --distributed-timeout-minutes 60 \
+        --qk-layernorm \
         --log-mfu \
         --mfu-base-value 280 \
-        --accumulate-allreduce-grads-in-fp32 \
-        --vocab-size 102400 \
-        --use-mcore-models \
-        --seed 42 \
-        --no-bias-dropout-fusion \
-        --split 1 \
-        --distributed-backend nccl \
-        --initial-loss-scale 65536 \
         --min-loss-scale 1.0 \
+        --moe-token-dispatcher-type alltoall \
+        --distributed-backend ${DIST_BACKEND} \
+        --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
+        --no-rope-fusion \
+        --use-mcore-models \
+        --no-bias-dropout-fusion \
+        --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
-        --moe-token-dispatcher-type alltoall \
-        --tokenizer-type NullTokenizer \
-        --distributed-backend ${DIST_BACKEND} \
-        --moe-expert-capacity-factor 1  \
         "
+        # --moe-grouped-gemm \
+        # --moe-expert-capacity-factor 1 \
+        # --use-cpu-initialization \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
@@ -549,13 +564,14 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${comm_overlap_option} \
  ${task_options} \
  ${packing_options} \
- ${cpt_continue_options} \
  ${data_cache_options} \
- ${virtual_pp_options} \
  ${swa_options} \
  ${save_ckpt_options} \
  2>&1 | tee ${LOG_FILE}
  "
+# ${cpt_continue_options} \
+# ${virtual_pp_options} \
+#
 echo ${run_cmd}
 eval ${run_cmd}
 set +x
