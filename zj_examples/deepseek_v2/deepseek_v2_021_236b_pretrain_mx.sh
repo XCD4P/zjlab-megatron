@@ -67,8 +67,8 @@ MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-50}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
-DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/math-starcode-10B_text_document}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/data/math-starcode-10B_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 
 OUTPUT_BASEPATH=${OUTPUT_DIR}
