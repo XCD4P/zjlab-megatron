@@ -553,7 +553,7 @@ if [[ -z ${LOG_FILE} ]];then
 fi        
 
 # run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_gpt_10.py
-run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
+run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_mx.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \

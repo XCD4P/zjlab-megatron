@@ -15,14 +15,12 @@ export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
 export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
-export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/ompi/lib:$LD_LIBRARY_PATH
-
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export MACA_SMALL_PAGESIZE_ENABLE=1
 export SET_DEVICE_NUMA_PREFERRED=1
 export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
-# export NVTE_FLASH_ATTN=0
+# export NVTE_FLASH_ATTN=1
 # export NVTE_FUSED_ATTN=0
 # export MCCL_SOCKET_IFNAME=ens20f0np0
 # export GLOO_SOCKET_IFNAME=ens20f0np0
@@ -44,7 +42,7 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-core_r0.10.0
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
 MODEL_SIZE=${MODEL_SIZE:-32B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4096}
@@ -65,14 +63,15 @@ MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-50}
+
 # DATA_DIR=/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data
 # DATASET_PATH="${DATA_DIR}/math-starcode-10B_text_document \
 # 	${DATA_DIR}/math_code_text_document \
 # 	${DATA_DIR}/math_web_text_document"
 # TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
 
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
-DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/math-starcode-10B_text_document}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/data/math-starcode-10B_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 
 OUTPUT_BASEPATH=${OUTPUT_DIR}
@@ -180,8 +179,8 @@ moe_options=" \
     --v-head-dim ${V_HEAD_DIM} \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
+    --moe-router-topk-scaling-factor 2.643
     "
-    # --moe-router-topk-scaling-factor 2.643
 
 elif [ $MODEL_SIZE = MINI ]; then
 HIDDEN_SIZE=2048
@@ -298,8 +297,8 @@ elif [ $AC = none ]; then
     "
 elif [ $AC = offload ]; then
     activation_checkpoint_options=" \
-              --cpu-offloading \
-              --cpu-offloading-num-layers ${MP_AC_LAYERS}"
+                    --cpu-offloading \
+                    --cpu-offloading-num-layers ${MP_AC_LAYERS}"
     if [ $TP_COMM_OVERLAP -eq 1 ]; then
         echo "Disable --overlap-grad-reduce and --overlap-param-gather when cpu offloading is on..."
         comm_overlap_option="\
@@ -313,9 +312,9 @@ fi
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
     pr_options=" \
-          --initial-loss-scale 16384 \
-          --fp16 \
-          --apply-query-key-layer-scaling"
+            --initial-loss-scale 16384 \
+            --fp16 \
+            --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
 elif [ $PR = bf16 ]; then
     pr_options=" \
@@ -335,7 +334,7 @@ fi
 
 if [ $DO = true ]; then
     do_options=" \
-       --use-distributed-optimizer"
+                    --use-distributed-optimizer"
 
 elif [ $DO = false ]; then
     do_options=" \
@@ -369,7 +368,7 @@ fi
 
 if [ $SP = true ] && [ $TP -gt 1 ]; then
     sp_options=" \
-        --sequence-parallel"
+                    --sequence-parallel"
 
 elif [ $SP = false ]; then
     sp_options=" \
@@ -470,11 +469,10 @@ fi
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
 if [ $CHECKPOINT_LOAD_PATH != none ]; then
     load_options=" \
-        --load $CHECKPOINT_LOAD_PATH \
-        --auto-detect-ckpt-format"
+            --load $CHECKPOINT_LOAD_PATH \
+            --auto-detect-ckpt-format"
 fi
 
-        # --data-path ${DATASET_PATH}
 megatron_options="  \
         --split 1 \
         --lr ${LR} \
@@ -498,6 +496,7 @@ megatron_options="  \
         --ffn-hidden-size ${INTERMEDIATE_SIZE} \
         --seq-length ${SEQ_LEN} \
         --max-position-embeddings ${MAX_POSITION_EMBEDDINGS} \
+        --max-padding-length ${PAD_LEN} \
         --log-interval 1 \
         --log-throughput \
         --eval-interval 10000 \
@@ -509,6 +508,7 @@ megatron_options="  \
         --log-validation-ppl-to-tensorboard \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
+        --context-parallel-size ${CP} \
         --num-workers 8 \
         --tokenizer-type HuggingFaceTokenizer \
         --tokenizer-model ${TOKENIZED_MODEL} \
@@ -527,9 +527,12 @@ megatron_options="  \
         --seed 42 \
         --distributed-timeout-minutes 60 \
         --qk-layernorm \
+        --log-mfu \
+        --mfu-base-value 280 \
         --min-loss-scale 1.0 \
         --moe-token-dispatcher-type alltoall \
         --distributed-backend ${DIST_BACKEND} \
+        --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         --no-rope-fusion \
         --use-mcore-models \
         --no-bias-dropout-fusion \
@@ -537,22 +540,15 @@ megatron_options="  \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
         --moe-router-force-load-balancing \
-        --moe-grouped-gemm \
-        --moe-grouped-gemm-local \
         "
-        # --max-padding-length ${PAD_LEN} \
+        # --moe-grouped-gemm \
         # --moe-expert-capacity-factor 1 \
-        # --context-parallel-size ${CP} \
-        # --log-mfu \
-        # --mfu-base-value 280 \
-        # --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         # --use-cpu-initialization \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi        
 
-# run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_gpt_10.py
 run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${megatron_options} \
  ${pr_options} \
@@ -564,18 +560,18 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${async_save_options} \
  ${sp_options} \
  ${moe_options} \
+ ${dataset_type_options} \
  ${offload_option} \
  ${comm_overlap_option} \
+ ${task_options} \
  ${packing_options} \
  ${data_cache_options} \
  ${swa_options} \
  ${save_ckpt_options} \
- ${dataset_type_options} \
  2>&1 | tee ${LOG_FILE}
  "
 # ${cpt_continue_options} \
 # ${virtual_pp_options} \
-# ${task_options} \
 #
 echo ${run_cmd}
 eval ${run_cmd}
