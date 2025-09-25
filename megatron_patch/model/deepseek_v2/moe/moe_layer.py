@@ -14,6 +14,9 @@ from megatron.core.transformer.moe.token_dispatcher import (
     MoEAllGatherTokenDispatcher,
     MoEAlltoAllTokenDispatcher,
 )
+# from megatron.core.transformer.mlp import MLPSubmodules
+# from megatron.core.transformer.moe.experts import GroupedMLP, SequentialMLP, TEGroupedMLP
+# from megatron.core.transformer.moe.shared_experts import SharedExpertMLP
 from megatron.core.transformer.spec_utils import ModuleSpec
 from megatron.core.transformer.transformer_config import TransformerConfig
 
@@ -95,11 +98,12 @@ class MoELayer(BaseMoELayer):
 
         # Initialize experts
         if self.config.moe_grouped_gemm:
-            if isinstance(self.submodules.experts, MLPSubmodules):
-                self.experts = TEGroupedMLP(
-                    self.num_local_experts, self.config, self.submodules.experts
-                )
+            # print(self.submodules.experts)
+            if isinstance(self.submodules.experts, MLPSubmodules) and (not self.config.moe_grouped_gemm_local): 
+                print("Moe grouped gemm applied, using TEGroupedMLP")
+                self.experts = TEGroupedMLP(self.num_local_experts, self.config, self.submodules.experts)
             else:
+                # print("Moe grouped gemm applied, using local GroupedMLP")
                 self.experts = GroupedMLP(self.num_local_experts, self.config)
         else:
             assert isinstance(self.submodules.experts, MLPSubmodules)
