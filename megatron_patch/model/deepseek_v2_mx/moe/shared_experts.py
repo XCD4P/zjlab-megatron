@@ -17,11 +17,18 @@ from megatron.core.tensor_parallel.mappings import (
     reduce_from_tensor_model_parallel_region,
     reduce_scatter_to_sequence_parallel_region,
 )
-from megatron.core.transformer.mlp import MLP
+# from megatron.core.transformer.mlp import MLP
 from megatron.core.transformer.spec_utils import ModuleSpec
 from megatron.core.transformer.transformer_config import TransformerConfig
 from megatron.core.utils import is_torch_min_version, make_sharded_tensor_for_checkpoint
 
+from ..mlp import MLP
+
+try:
+    from apex.fused_swiglu import FusedSwiGLU
+    swiglu_apex = FusedSwiGLU()
+except:
+    swiglu_apex = None
 
 class SharedExpertMLP(MLP):
     """
@@ -151,11 +158,14 @@ class SharedExpertMLP(MLP):
                         assert self.config.add_bias_linear is True
                         intermediate_parallel = bias_gelu_impl(intermediate_parallel, bias_parallel)
                 elif self.activation_func == F.silu and self.config.gated_linear_unit:
-                    intermediate_parallel = bias_swiglu_impl(
-                        intermediate_parallel,
-                        bias_parallel,
-                        self.config.activation_func_fp8_input_store,
-                    )
+                    if self.config.use_flash_fusion and swiglu_apex is not None:
+                        intermediate_parallel = swiglu_apex(intermediate_parallel, bias_parallel)
+                    else:
+                        intermediate_parallel = bias_swiglu_impl(
+                            intermediate_parallel,
+                            bias_parallel,
+                            self.config.activation_func_fp8_input_store,
+                        )
                 else:
                     raise ValueError("Only support fusion of gelu and swiglu")
             else:

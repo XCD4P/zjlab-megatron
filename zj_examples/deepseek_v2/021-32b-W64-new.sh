@@ -532,11 +532,11 @@ megatron_options="  \
         --distributed-backend ${DIST_BACKEND} \
         --no-rope-fusion \
         --use-mcore-models \
-        --no-bias-dropout-fusion \
         --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
         --moe-router-force-load-balancing \
+        --use-flash-fusion \
         --moe-grouped-gemm \
         --moe-grouped-gemm-local \
         "
@@ -547,6 +547,7 @@ megatron_options="  \
         # --mfu-base-value 280 \
         # --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         # --use-cpu-initialization \
+        # --no-bias-dropout-fusion \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}

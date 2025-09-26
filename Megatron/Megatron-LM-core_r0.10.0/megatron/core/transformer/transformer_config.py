@@ -641,3 +641,6 @@ class MLATransformerConfig(TransformerConfig):
 
     moe_grouped_gemm_local: bool = False
     """Use MoE GroupedMLP instead of TEGrouped MLP, only valid when moe grouped gemm is on"""
+
+    use_flash_fusion: bool = False
+    """Use flash fusion instead of jit fusion"""

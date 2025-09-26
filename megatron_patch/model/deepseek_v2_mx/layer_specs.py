@@ -1,7 +1,7 @@
 # Copyright (c) 2023, NVIDIA CORPORATION. All rights reserved.
 from typing import Optional
 
-from megatron.core.fusions.fused_bias_dropout import get_bias_dropout_add
+# from megatron.core.fusions.fused_bias_dropout import get_bias_dropout_add
 from megatron.core.tensor_parallel.layers import ColumnParallelLinear, RowParallelLinear
 from megatron.core.transformer.enums import AttnMaskType
 from megatron.core.transformer.identity_op import IdentityOp
@@ -11,6 +11,7 @@ from megatron.core.transformer.spec_utils import ModuleSpec
 from .moe.shared_experts import SharedExpertMLP
 from .moe.moe_layer import MoELayer, MoESubmodules
 from .mlp import MLP, MLPSubmodules
+from .fused_bias_dropout import get_bias_dropout_add
 from .transformer_layer import TransformerLayer, TransformerLayerSubmodules
 from .multi_latent_attention import (
     MLASelfAttention,

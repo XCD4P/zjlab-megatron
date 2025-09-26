@@ -100,7 +100,7 @@ class MoELayer(BaseMoELayer):
         if self.config.moe_grouped_gemm:
             # print(self.submodules.experts)
             if isinstance(self.submodules.experts, MLPSubmodules) and (not self.config.moe_grouped_gemm_local): 
-                print("Moe grouped gemm applied, using TEGroupedMLP")
+                # print("Moe grouped gemm applied, using TEGroupedMLP")
                 self.experts = TEGroupedMLP(self.num_local_experts, self.config, self.submodules.experts)
             else:
                 # print("Moe grouped gemm applied, using local GroupedMLP")

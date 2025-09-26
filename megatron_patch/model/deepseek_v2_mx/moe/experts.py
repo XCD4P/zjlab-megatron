@@ -45,6 +45,11 @@ except ImportError:
 
     HAVE_TE = False
 
+try:
+    from apex.fused_swiglu import FusedSwiGLU
+    swiglu_apex = FusedSwiGLU()
+except:
+    swiglu_apex = None
 
 def expert_dist_ckpt_decorator(func):
     """Decorator of shared_state_dict in expert layer for distributed checkpoint.
@@ -104,10 +109,17 @@ class GroupedMLP(MegatronModule):
             if self.config.activation_func not in (F.silu, F.gelu):
                 raise ValueError("Activation function must be silu or gelu when using GroupedMLP.")
 
-            @jit_fuser
-            def glu(x):
-                x = torch.chunk(x, 2, dim=-1)
-                return self.config.activation_func(x[0]) * x[1]
+            if self.config.use_flash_fusion and self.config.activation_func == F.silu \
+                and swiglu_apex is not None:
+                glu = swiglu_apex
+            else:
+                def glu(x):
+                    x = torch.chunk(x, 2, dim=-1)
+                    return self.config.activation_func(x[0]) * x[1]
+            # @jit_fuser
+            # def glu(x):
+            #     x = torch.chunk(x, 2, dim=-1)
+            #     return self.config.activation_func(x[0]) * x[1]
 
             self.activation_func = glu
         else:
@@ -670,11 +682,14 @@ class TEGroupedMLP(MegatronModule):
                     assert self.config.add_bias_linear is True
                     intermediate_parallel = bias_gelu_impl(intermediate_parallel, bias_parallel)
             elif self.activation_func == F.silu and self.config.gated_linear_unit:
-                intermediate_parallel = bias_swiglu_impl(
-                    intermediate_parallel,
-                    bias_parallel,
-                    self.config.activation_func_fp8_input_store,
-                )
+                if self.config.use_flash_fusion and swiglu_apex is not None:
+                    intermediate_parallel = swiglu_apex(intermediate_parallel, bias_parallel)
+                else:
+                    intermediate_parallel = bias_swiglu_impl(
+                        intermediate_parallel,
+                        bias_parallel,
+                        self.config.activation_func_fp8_input_store,
+                    )
             else:
                 raise ValueError("Only support fusion of gelu and swiglu")
         else:
@@ -754,10 +769,10 @@ class SequentialMLP(MegatronModule):
         self.num_local_experts = num_local_experts
         self.local_experts = torch.nn.ModuleList()
 
-        # assert (
-        #     self.config.moe_ffn_hidden_size == self.config.ffn_hidden_size
-        # ), "Please use GroupedMLP or TEGroupedMLP when moe_ffn_hidden_size is \
-        #         different from ffn_hidden_size"
+        assert (
+            self.config.moe_ffn_hidden_size == self.config.ffn_hidden_size
+        ), "Please use GroupedMLP or TEGroupedMLP when moe_ffn_hidden_size is \
+                different from ffn_hidden_size"
         for _ in range(self.num_local_experts):
             expert = MLP(self.config, submodules, is_expert=True)
             self.local_experts.append(expert)

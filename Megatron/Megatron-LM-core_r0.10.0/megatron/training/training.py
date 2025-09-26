@@ -109,6 +109,7 @@ def print_datetime(string):
     print_rank_0(f'[{string}] datetime: {time_str} ')
 
 
+
 def num_floating_point_operations(args, batch_size):
     # Attention projection size.
     query_projection_size = args.kv_channels * args.num_attention_heads
@@ -124,45 +125,131 @@ def num_floating_point_operations(args, batch_size):
         if args.moe_shared_expert_intermediate_size is None
         else args.moe_shared_expert_intermediate_size
     )
+    if args.num_experts is None:
+        ffn_hidden_size = args.ffn_hidden_size
+    else:
+        ffn_hidden_size = args.moe_ffn_hidden_size
 
-    # The 12x term below comes from the following factors; for more details, see
-    # "APPENDIX: FLOATING-POINT OPERATIONS" in https://arxiv.org/abs/2104.04473.
-    # - 3x: Each GEMM in the model needs to be performed 3 times (forward pass,
-    #       backward wgrad [weight gradient], backward dgrad [data gradient]).
-    # - 2x: GEMMs of a particular size are stacked twice in the standard Transformer model
-    #       architectures implemented in this codebase (e.g., h->ffn_h GEMM and ffn_h->h GEMM
-    #       in MLP layer).
-    # - 2x: A GEMM of a m*n tensor with a n*k tensor requires 2mnk floating-point operations.
-    expansion_factor = 3 * 2 * 2
-
-    return (
-        expansion_factor
-        * batch_size
-        * args.seq_length
-        * args.num_layers
-        * args.hidden_size
-        * args.hidden_size
-        * (
-            # Attention.
-            (
+    if not args.multi_latent_attention:
+        return (
+            12
+            * batch_size
+            * args.seq_length
+            * args.num_layers
+            * args.hidden_size
+            * args.hidden_size
+            * (
+                # Attention.
                 (
-                    1
-                    + (args.num_query_groups / args.num_attention_heads)
-                    + (args.seq_length / args.hidden_size)
-                ) * query_projection_to_hidden_size_ratio
+                    (
+                        1
+                        + (args.num_query_groups / args.num_attention_heads)
+                        + (args.seq_length / args.hidden_size)
+                    ) * query_projection_to_hidden_size_ratio
+                )
+                # MLP.
+                + (
+                    (ffn_hidden_size / args.hidden_size)
+                    * num_experts_routed_to
+                    * gated_linear_multiplier
+                )
+                # Shared Experts.
+                + ((shared_expert_ffn_hidden_size / args.hidden_size) * gated_linear_multiplier)
+                # Logit.
+                + (args.padded_vocab_size / (2 * args.num_layers * args.hidden_size))
             )
-            # MLP.
-            + (
-                (args.ffn_hidden_size / args.hidden_size)
-                * num_experts_routed_to
-                * gated_linear_multiplier
-            )
-            # Shared Experts.
-            + ((shared_expert_ffn_hidden_size / args.hidden_size) * gated_linear_multiplier)
-            # Logit.
-            + (args.padded_vocab_size / (2 * args.num_layers * args.hidden_size))
         )
-    )
+    else:
+        if args.q_lora_rank is None:
+            mla_flops_q = args.hidden_size * args.num_attention_heads * (args.qk_head_dim + args.qk_pos_emb_head_dim)
+        else:
+            mla_flops_q = args.hidden_size * args.q_lora_rank +\
+                  args.q_lora_rank * args.num_attention_heads * (args.qk_head_dim + args.qk_pos_emb_head_dim)
+        return (
+            6
+            * batch_size
+            * args.seq_length
+            * args.num_layers
+            * (
+                # MLA Attention.
+                (
+                    (
+                        mla_flops_q
+                        + args.hidden_size * (args.kv_lora_rank + args.qk_pos_emb_head_dim)
+                        + args.num_attention_heads * args.kv_lora_rank * (args.qk_head_dim + args.v_head_dim)
+                        + args.num_attention_heads * args.seq_length * (args.qk_head_dim + args.qk_pos_emb_head_dim)
+                        + args.num_attention_heads * args.seq_length * args.v_head_dim
+                        + args.num_attention_heads * args.v_head_dim * args.hidden_size
+                    )
+                )
+                # Router
+                + args.hidden_size * args.num_experts
+                # MLP.
+                + (
+                    2 * args.hidden_size *  ffn_hidden_size * num_experts_routed_to
+                    * gated_linear_multiplier
+                )
+                # Shared Experts.
+                + (2 * args.hidden_size * shared_expert_ffn_hidden_size * gated_linear_multiplier)
+                # Logit.
+                + (args.padded_vocab_size * args.hidden_size / args.num_layers)
+            )
+        )
+
+# def num_floating_point_operations(args, batch_size):
+#     # Attention projection size.
+#     query_projection_size = args.kv_channels * args.num_attention_heads
+#     query_projection_to_hidden_size_ratio = query_projection_size / args.hidden_size
+#     # Group Query Attention.
+#     if not args.group_query_attention:
+#         args.num_query_groups = args.num_attention_heads
+#     # MoE.
+#     num_experts_routed_to = 1 if args.num_experts is None else args.moe_router_topk
+#     gated_linear_multiplier = 3 / 2 if args.swiglu else 1
+#     shared_expert_ffn_hidden_size = (
+#         0
+#         if args.moe_shared_expert_intermediate_size is None
+#         else args.moe_shared_expert_intermediate_size
+#     )
+#
+#     # The 12x term below comes from the following factors; for more details, see
+#     # "APPENDIX: FLOATING-POINT OPERATIONS" in https://arxiv.org/abs/2104.04473.
+#     # - 3x: Each GEMM in the model needs to be performed 3 times (forward pass,
+#     #       backward wgrad [weight gradient], backward dgrad [data gradient]).
+#     # - 2x: GEMMs of a particular size are stacked twice in the standard Transformer model
+#     #       architectures implemented in this codebase (e.g., h->ffn_h GEMM and ffn_h->h GEMM
+#     #       in MLP layer).
+#     # - 2x: A GEMM of a m*n tensor with a n*k tensor requires 2mnk floating-point operations.
+#     expansion_factor = 3 * 2 * 2
+#
+#     return (
+#         expansion_factor
+#         * batch_size
+#         * args.seq_length
+#         * args.num_layers
+#         * args.hidden_size
+#         * args.hidden_size
+#         * (
+#             # Attention.
+#             (
+#                 (
+#                     1
+#                     + (args.num_query_groups / args.num_attention_heads)
+#                     + (args.seq_length / args.hidden_size)
+#                 ) * query_projection_to_hidden_size_ratio
+#             )
+#             # MLP.
+#             + (
+#                 (args.ffn_hidden_size / args.hidden_size)
+#                 * num_experts_routed_to
+#                 * gated_linear_multiplier
+#             )
+#             # Shared Experts.
+#             + ((shared_expert_ffn_hidden_size / args.hidden_size) * gated_linear_multiplier)
+#             # Logit.
+#             + (args.padded_vocab_size / (2 * args.num_layers * args.hidden_size))
+#         )
+#     )
 
 
 def get_start_time_from_progress_log():
@@ -431,6 +518,16 @@ def pretrain(
     })
     one_logger_utils.finish()
 
+    print_stop_flag = False
+    if torch.distributed.is_initialized():
+        if torch.distributed.get_rank() % 8 == 0:
+            print_stop_flag = True
+    else:
+        print_stop_flag = True
+    if print_stop_flag:
+        print('[stop flag] train finnish')
+    if torch.distributed.is_initialized():
+        torch.distributed.destroy_process_group()
 
 def update_train_iters(args):
 
@@ -999,14 +1096,18 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
         elapsed_time = timers('interval-time').elapsed(barrier=True)
         elapsed_time_per_iteration = elapsed_time / total_iterations
 
-        token_per_second = int(args.seq_length) \
-            * int(args.global_batch_size) / elapsed_time_per_iteration
-        token_throughput = token_per_second / args.world_size
-
         throughput = num_floating_point_operations(args, batch_size) / (
             elapsed_time_per_iteration * 10**12 * args.world_size)
 
         one_logger_utils.track_e2e_metrics(args.log_throughput, throughput)
+        token_per_second = int(args.seq_length) \
+            * int(args.global_batch_size) / elapsed_time_per_iteration
+        token_throughput = token_per_second / args.world_size
+
+        one_logger_utils.track_e2e_metrics(args.log_throughput, token_throughput)
+
+        # throughput = num_floating_point_operations(args, batch_size) / (
+        #     elapsed_time_per_iteration * 10**12 * args.world_size)
 
         if args.log_timers_to_tensorboard:
             if writer:
@@ -1034,6 +1135,15 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
                     writer.add_scalar('token_throughput', token_throughput, iteration)
                 if wandb_writer:
                     wandb_writer.log({'throughput': throughput}, iteration)
+                    wandb_writer.log({'token_throughput': token_throughput}, iteration)
+
+        mfu_base_value = 280
+        mfu = throughput / mfu_base_value * 100
+        log_string += f' mfu (TFLOPs/{mfu_base_value}): {mfu:.1f} |'
+        # if args.log_mfu:
+        # if writer and args.log_mfu_to_tensorboard:
+        #     writer.add_scalar(f'mfu (TFLOPs/{args.mfu_base_value})', mfu, iteration)
+
         assert learning_rate is not None
         # Decoupled_learning_rate should be not None only on first and last pipeline stage.
         log_string += f' learning rate: {learning_rate:.6E} |'

@@ -13,6 +13,12 @@ from megatron.core.dist_checkpointing.mapping import (
     ShardedStateDict,
     ShardedTensorFactory,
 )
+from megatron.core.fusions.fused_bias_geglu import bias_geglu_impl
+from megatron.core.fusions.fused_bias_gelu import bias_gelu_impl
+from megatron.core.fusions.fused_bias_swiglu import bias_swiglu_impl
+from megatron.core.transformer.module import MegatronModule
+from megatron.core.transformer.spec_utils import ModuleSpec, build_module
+from megatron.core.transformer.transformer_config import TransformerConfig
 try:
     from flash_fusion import FusedBiasSwiglu
     swiglu_impl = FusedBiasSwiglu.apply
@@ -23,12 +29,6 @@ try:
     swiglu_apex = FusedSwiGLU()
 except:
     swiglu_apex = None
-from megatron.core.fusions.fused_bias_geglu import bias_geglu_impl
-from megatron.core.fusions.fused_bias_gelu import bias_gelu_impl
-from megatron.core.fusions.fused_bias_swiglu import bias_swiglu_impl
-from megatron.core.transformer.module import MegatronModule
-from megatron.core.transformer.spec_utils import ModuleSpec, build_module
-from megatron.core.transformer.transformer_config import TransformerConfig
 
 
 @dataclass
@@ -67,9 +67,12 @@ class MLP(MegatronModule):
 
         self.input_size = input_size if input_size != None else self.config.hidden_size
 
-        # If this is a gated linear unit we double the output width
-        # see https://arxiv.org/pdf/2002.05202.pdf
-        ffn_hidden_size = self.config.ffn_hidden_size
+        # If this is a gated linear unit we double the output width see https://arxiv.org/pdf/2002.05202.pdf
+        # ffn_hidden_size = self.config.ffn_hidden_size
+        if is_expert is True:
+            ffn_hidden_size = self.config.moe_ffn_hidden_size
+        else:
+            ffn_hidden_size = self.config.ffn_hidden_size
         if self.config.gated_linear_unit:
             ffn_hidden_size *= 2
 
@@ -114,19 +117,13 @@ class MLP(MegatronModule):
                     assert self.config.add_bias_linear is True
                     intermediate_parallel = bias_gelu_impl(intermediate_parallel, bias_parallel)
             elif self.activation_func == F.silu and self.config.gated_linear_unit:
-                if intermediate_parallel.shape[0] != 0:
+                if  self.config.use_flash_fusion and intermediate_parallel.shape[0] != 0:
                     if swiglu_apex is not None and self.config.bf16:
                         intermediate_parallel = swiglu_apex(intermediate_parallel, bias_parallel)
                     else:
-                        intermediate_parallel = bias_swiglu_impl(
-                        intermediate_parallel,
-                        bias_parallel,
-                        self.config.activation_func_fp8_input_store,
-                        )
-                        
-                        # if bias_parallel is not None:
-                        #     intermediate_parallel = intermediate_parallel + bias_parallel
-                        # intermediate_parallel = swiglu_impl(intermediate_parallel)
+                        if bias_parallel is not None:
+                            intermediate_parallel = intermediate_parallel + bias_parallel
+                        intermediate_parallel = swiglu_impl(intermediate_parallel)
                 else:
                     intermediate_parallel = bias_swiglu_impl(
                         intermediate_parallel,
