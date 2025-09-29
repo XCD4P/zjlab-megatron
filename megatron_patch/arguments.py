@@ -58,7 +58,7 @@ def core_transformer_config_from_args(args, config_class=None):
     else:
         kw_args['num_query_groups'] = None
     kw_args['config_logger_dir'] = args.config_logger_dir
-    if MINOR > 10:
+    if MINOR >= 10:
         if len(args.cp_comm_type) == 1:
             kw_args['cp_comm_type'] = args.cp_comm_type[0]
     # Return config.

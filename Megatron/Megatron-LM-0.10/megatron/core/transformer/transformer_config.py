@@ -628,3 +628,6 @@ class MLATransformerConfig(TransformerConfig):
 
     mscale_all_dim: float = 0.707
     """Mscale all dimensions for YaRN RoPE in Multi-Latent Attention."""
+
+    moe_router_force_load_balancing: bool = False
+    """Force load balance in moe router, only for test use."""

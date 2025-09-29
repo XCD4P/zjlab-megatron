@@ -539,6 +539,7 @@ megatron_options="  \
         --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
+        --moe-router-force-load-balancing \
         "
         # --moe-grouped-gemm \
         # --moe-expert-capacity-factor 1 \
