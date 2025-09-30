@@ -636,12 +636,6 @@ class MLATransformerConfig(TransformerConfig):
     mscale_all_dim: float = 0.707
     """Mscale all dimensions for YaRN RoPE in Multi-Latent Attention."""
 
-    log_mfu: bool = True
-    """Whether to output mfu value in the log."""
-
-    mfu_base_value: float = 280
-    """Base TFLOPS value for the platform."""
-
     moe_router_force_load_balancing: bool = False
     """Force balancing in moe router"""
 
