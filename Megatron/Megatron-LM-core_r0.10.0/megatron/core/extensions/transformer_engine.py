@@ -1266,3 +1266,18 @@ except ImportError:
 
     Fp8Padding = None
     Fp8Unpadding = None
+
+try:
+
+    from transformer_engine.pytorch.permutation import moe_permute
+    from transformer_engine.pytorch.permutation import moe_unpermute
+    from transformer_engine.pytorch.permutation import moe_sort_chunks_by_index
+    fused_permute = moe_permute
+    fused_unpermute = moe_unpermute
+    fused_sort_chunks_by_index = moe_sort_chunks_by_index
+
+except ImportError:
+
+    fused_permute = None
+    fused_unpermute = None
+    fused_sort_chunks_by_index = None

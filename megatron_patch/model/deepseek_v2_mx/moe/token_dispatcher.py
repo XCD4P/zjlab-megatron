@@ -6,7 +6,7 @@ from typing import List, Optional, Tuple
 import torch
 
 # from megatron.core.config import ENABLE_EXPERIMENTAL
-from megatron.core.fusions.fused_indices_converter import fused_indices_to_multihot
+# from megatron.core.fusions.fused_indices_converter import fused_indices_to_multihot
 from megatron.core.parallel_state import (
     get_expert_model_parallel_group,
     get_expert_tensor_and_model_parallel_group,
@@ -18,8 +18,8 @@ from megatron.core.tensor_parallel import (
     gather_from_sequence_parallel_region,
     reduce_scatter_to_sequence_parallel_region,
 )
-from megatron.core.transformer.moe.fused_a2a import fused_combine, fused_dispatch
-from megatron.core.transformer.moe.moe_utils import (
+# from megatron.core.transformer.moe.fused_a2a import fused_combine, fused_dispatch
+from .moe_utils import (
     moe_gather,
     moe_scatter,
     get_capacity,
@@ -33,10 +33,19 @@ from megatron.core.transformer.moe.moe_utils import (
     async_all_to_all,
     async_reduce_scatter
 )
-from megatron.core.tensor_parallel.mappings import _gather_along_first_dim, _gather_along_first_dim_expert_parallel
-from megatron.core import parallel_state, tensor_parallel
-from megatron.core.transformer.moe.shared_experts import SharedExpertMLP
 from megatron.core.transformer.transformer_config import TransformerConfig
+# from megatron.core.tensor_parallel.mappings import _gather_along_first_dim, _gather_along_first_dim_expert_parallel
+from megatron.core import parallel_state, tensor_parallel
+from .shared_experts import SharedExpertMLP
+
+from megatron.core.utils import is_torch_min_version
+
+if is_torch_min_version("1.13.0"):
+    dist_all_gather_func = torch.distributed.all_gather_into_tensor
+    dist_reduce_scatter_func = torch.distributed.reduce_scatter_tensor
+else:
+    dist_all_gather_func = torch.distributed._all_gather_base
+    dist_reduce_scatter_func = torch.distributed._reduce_scatter_base
 
 """ We use the following notation throughout this file:
      H: hidden size
@@ -47,6 +56,64 @@ from megatron.core.transformer.transformer_config import TransformerConfig
      num_local_tokens: S/TP*B
      num_global_tokens: num_local_tokens*TP*EP
 """
+
+def _gather_along_first_dim(input_, group=None, output_split_sizes=None, use_global_buffer=False):
+    """Gather tensors and concatenate along the first dimension.
+
+    Args:
+        input_tensor (torch.Tensor):
+            A tensor to be gathered.
+        output_split_sizes (List[int], optional):
+            A list specifying the sizes of the output splits along the first dimension.
+            If None, equal splitting is assumed. Default: None.
+
+    Returns:
+        torch.Tensor: Gathered tensor.
+    """
+
+    if group is None:
+        group = parallel_state.get_tensor_model_parallel_group()
+    world_size = torch.distributed.get_world_size(group)
+    # Bypass the function if we are using only 1 GPU.
+    if world_size == 1:
+        return input_
+
+    dim_size = list(input_.size())
+    if output_split_sizes is None:
+        dim_size[0] = dim_size[0] * world_size
+
+        if use_global_buffer:
+            output = parallel_state.get_global_memory_buffer().get_tensor(dim_size, input_.dtype, "mpu")
+        else:
+            output = torch.empty(dim_size, dtype=input_.dtype, device=torch.cuda.current_device())
+        dist_all_gather_func(output, input_.contiguous(), group=group)
+    else:
+        dim_size[0] = sum(output_split_sizes)
+        if use_global_buffer:
+            output = parallel_state.get_global_memory_buffer().get_tensor(dim_size, input_.dtype, "mpu")
+        else:
+            output = torch.empty(dim_size, dtype=input_.dtype, device=torch.cuda.current_device())
+        output_tensor_list = list(torch.split(output, output_split_sizes, dim=0))
+        torch.distributed.all_gather(output_tensor_list, input_, group=group)
+
+    return output
+
+
+def _gather_along_first_dim_expert_parallel(input_):
+    """Gather tensors and concatenate along the first dimension."""
+    group = parallel_state.get_expert_model_parallel_group()
+    world_size = torch.distributed.get_world_size(group=group)
+    # Bypass the function if we are using only 1 GPU.
+    if world_size == 1:
+        return input_
+
+    dim_size = list(input_.size())
+    dim_size[0] = dim_size[0] * world_size
+
+    output = torch.empty(dim_size, dtype=input_.dtype, device=torch.cuda.current_device())
+    torch.distributed._all_gather_base(output, input_.contiguous(), group=group)
+
+    return output
 
 
 class MoETokenDispatcher:
@@ -1413,444 +1480,444 @@ class MoEAlltoAllOverlapTokenDispatcherDense(MoEAlltoAllTokenDispatcher):
         save_tensors.append(output) 
         return output, None
 
-class _DispatchManager(ABC):
-    """
-    A manager class to handle dispatch and combine processes for MoE models.
-
-    DispatcherManager handles token dispatching according to the routing_map of format
-    [num_local_tokens, world_size, num_instances]. The routing_map is a 3D tensor where each
-    element indicates whether a token should be sent to a specific rank.
-
-    num_instances is the maximum number of tokens instances dispatched into a target rank, it
-    can be the number of local experts, or the size of sub_group.
-    """
-
-    @abstractmethod
-    def setup_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor):
-        """Set up metadata of routing_map and probs."""
-        pass
-
-    @abstractmethod
-    def dispatch(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        """Dispatch the hidden_states according to the routing_map."""
-        pass
-
-    @abstractmethod
-    def combine(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        """Combine the hidden_states after expert processing."""
-        pass
-
-    @abstractmethod
-    def get_dispached_metadata(self) -> torch.Tensor:
-        """Get the metadata of the dispatched hidden_states."""
-        pass
-
-    @abstractmethod
-    def get_permuted_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        """Get the permuted hidden states by instances."""
-        pass
-
-    @abstractmethod
-    def get_restored_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        """Get the restored hidden states by instances."""
-        pass
-
-
-class _DeepepManager(_DispatchManager):
-    """
-    A manager class to handle fused all-to-all communication processes for MoE models using
-    DeepEP backend. See https://github.com/deepseek-ai/deepep for more details.
-
-    The workflow of the DeepEP dispatcher is:
-    (1) setup_metadata(): Process routing map and probabilities to prepare dispatch metadata
-    (2) dispatch():
-        - Use fused kernel to permute tokens and perform all-to-all communication in single step
-    (3) get_permuted_hidden_states_by_instances():
-        - Convert routing map and probabilities to multihot format
-        - Permute tokens using fused kernel
-    (4) get_restored_hidden_states_by_instances():
-        - Reverse permutation using fused kernel
-    (5) combine():
-        - Reverse process using fused kernel to unpermute and perform all-to-all in single step
-
-    This implementation uses fused communication kernels (fused_dispatch/fused_combine) that
-    combine permutation and communication operations for improved efficiency compared to
-    separate permute+alltoall steps.
-    """
-
-    def __init__(
-        self,
-        group: torch.distributed.ProcessGroup,
-        router_topk: int,
-        permute_fusion: bool = False,
-        capacity_factor: float = None,
-        num_experts: int = None,
-        num_local_experts: int = None,
-        router_dtype: str = None
-    ):
-        self.group = group
-        self.router_topk = router_topk
-        self.capacity_factor = capacity_factor
-        self.permute_fusion = permute_fusion
-        self.num_experts = num_experts
-        self.num_local_experts = num_local_experts
-        self.router_dtype = router_dtype
-
-        # Metadata
-        self.token_indices = None
-        self.token_probs = None
-        # Handle used for combine operation
-        self.handle = None
-
-        if fused_dispatch is None:
-            raise ImportError(
-                "DeepEP is not installed. Please install DeepEP package from "
-                "https://github.com/deepseek-ai/deepep."
-            )
-
-    def setup_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor):
-        num_tokens = routing_map.shape[0]
-
-        routing_map = routing_map.reshape(num_tokens, self.num_experts)
-        probs = probs.reshape(num_tokens, self.num_experts)
-        # Convert the format of routing map from multihot to indices.
-        self.token_probs, self.token_indices = torch.topk(probs, self.router_topk, dim=-1)
-        # Mask the indices of dropped tokens with -1
-        if self.capacity_factor is not None:
-            mask = self.token_probs == 0
-            self.token_indices = self.token_indices.masked_fill(mask, -1)
-
-    def dispatch(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        # DeepEP only supports float32 probs
-        if self.token_probs.dtype != torch.float32:
-            if self.token_probs.dtype in [torch.bfloat16, torch.float16]:
-                print("DeepEP only supports float32 probs, please set --moe-router-dtype=fp32")
-            self.token_probs = self.token_probs.float()  # downcast or upcast
-        hidden_states, dispatched_indices, dispatched_probs, num_tokens_per_expert, handle = (
-            fused_dispatch(
-                hidden_states, self.token_indices, self.token_probs, self.num_experts, self.group
-            )
-        )
-        self.handle = handle
-        self.tokens_per_expert = num_tokens_per_expert
-        self.dispatched_indices = dispatched_indices
-        self.dispatched_probs = dispatched_probs
-
-        return hidden_states
-
-    def _indices_to_multihot(self, indices, probs):
-        """
-        Converts a tensor of indices to a multihot vector.
-
-        Args:
-            indices (torch.Tensor): [num_tokens, topk] token indices, where -1 means masked out.
-            probs (torch.Tensor): [num_tokens, topk] token probabilities.
-
-        Returns:
-            Tuple[torch.Tensor, torch.Tensor]:
-                - routing_map: Multihot vector.
-                - probs: Multihot probabilities.
-        """
-        batch_size = indices.shape[0]
-        multihot_routing_map = torch.zeros(
-            (batch_size, self.num_local_experts), dtype=torch.long, device=indices.device
-        )
-
-        multihot_probs = torch.zeros(
-            (batch_size, self.num_local_experts), dtype=torch.float, device=indices.device
-        )
-
-        mask = indices != -1
-        valid_indices = indices[mask]
-        row_indices = torch.arange(batch_size, device=indices.device).repeat_interleave(
-            mask.sum(dim=1)
-        )
-        multihot_routing_map[row_indices, valid_indices] = 1
-        multihot_probs[row_indices, valid_indices] = probs[mask]
-        return multihot_routing_map.bool(), multihot_probs
-
-    def get_dispached_metadata(self) -> torch.Tensor:
-        return self.dispatched_indices, self.dispatched_probs
-
-    def get_number_of_tokens_per_expert(self) -> torch.Tensor:
-        """
-        Get the number of tokens per expert.
-        """
-        return self.tokens_per_expert
-
-    def combine(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        hidden_states, event = fused_combine(hidden_states, self.group, self.handle)
-        # Release the handle after combine operation
-        self.handle = None
-        return hidden_states
-
-    def get_permuted_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        if  self.permute_fusion:
-            self.dispatched_routing_map, self.dispatched_probs = fused_indices_to_multihot(
-                self.dispatched_indices, self.dispatched_probs, self.num_local_experts
-            )
-        else:
-            self.dispatched_routing_map, self.dispatched_probs = self._indices_to_multihot(
-                self.dispatched_indices, self.dispatched_probs
-            )
-        self.hidden_shape_before_permute = hidden_states.shape
-        hidden_states, self.reversed_mapping_for_combine = permute(
-            hidden_states,
-            self.dispatched_routing_map,
-            num_out_tokens=sum(self.tokens_per_expert),
-            fused=self.permute_fusion,
-        )
-        return hidden_states
-
-    def get_restored_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
-        assert self.dispatched_probs.dtype == torch.float32, "DeepEP only supports float32 probs"
-        if self.router_dtype == "fp64":
-            self.dispatched_probs = self.dispatched_probs.to(torch.float64)
-        hidden_states = unpermute(
-            hidden_states,
-            self.reversed_mapping_for_combine,
-            restore_shape=self.hidden_shape_before_permute,
-            routing_map=self.dispatched_routing_map,
-            probs=self.dispatched_probs,
-            fused=self.permute_fusion,
-        )
-        return hidden_states
-
-
-class MoEFlexTokenDispatcher(MoETokenDispatcher):
-    """
-    Flexible token dispatcher for MoE models with Efficient-A2A communication kernels.
-    """
-
-    def __init__(
-        self, num_local_experts: int, local_expert_indices: List[int], config: TransformerConfig
-    ):
-        super().__init__(config)
-
-        self.num_local_experts = num_local_experts
-        self.local_expert_indices = local_expert_indices
-        assert self.tp_size * self.ep_size > 1, "Flex token dispatcher requires TPxEP > 1"
-        assert (
-            self.config.moe_enable_deepep
-        ), "DeepEP is not enabled. Please set --moe-enable-deepep to use DeepEP backend."
-        assert (
-            self.config.moe_pad_expert_input_to_capacity is False
-        ), "Flex token dispatcher does not support --moe-pad-expert-input-to-capacity"
-        self._comm_manager = _DeepepManager(
-            group=self.tp_ep_group,
-            router_topk=self.tp_size * self.config.moe_router_topk,
-            permute_fusion=self.config.moe_permute_fusion,
-            capacity_factor=self.config.moe_expert_capacity_factor,
-            num_experts=self.tp_size * self.config.num_moe_experts,
-            num_local_experts=self.num_local_experts,
-            router_dtype=self.config.moe_router_dtype,
-        )
-
-    def set_shared_experts(self, shared_experts):
-        raise NotImplementedError(
-            "Shared expert overlap is not supported in Flex Token Dispatcher."
-        )
-
-    def _initialize_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor) -> torch.Tensor:
-        """
-        Initialize the routing map and probs to a unified format covering the TPxEP group.
-        This design decouples the communication group from underlying model parallelism groups,
-        such that the communication strategy of tokens can be agnostic of TP size and EP size.
-
-        This function expands the routing_map from shape [num_local_tokens, num_experts] to
-        [num_local_tokens, world_size, num_local_experts]. Each element in the routing_map
-        indicates whether a token should be sent to a specific rank. Specifically, the
-        routing_map is replicated across TP group since each TP ranks in a TP group should
-        receive the same tokens.
-        """
-        num_local_tokens = routing_map.shape[0]
-        world_size = self.tp_size * self.ep_size
-        # Organize routing map and probs to [num_local_tokens, world_size, num_local_experts]
-        routing_map = (
-            routing_map.reshape(num_local_tokens, self.ep_size, 1, self.num_local_experts)
-            .expand(-1, -1, self.tp_size, -1)
-            .reshape(num_local_tokens, world_size, self.num_local_experts)
-        ).contiguous()
-        probs = (
-            probs.reshape(num_local_tokens, self.ep_size, 1, self.num_local_experts)
-            .expand(-1, -1, self.tp_size, -1)
-            .reshape(num_local_tokens, world_size, self.num_local_experts)
-        ).contiguous()
-        return routing_map, probs
-
-    def token_permutation(
-        self, hidden_states: torch.Tensor, probs: torch.Tensor, routing_map: torch.Tensor
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        self.hidden_shape = hidden_states.shape
-        hidden_states = hidden_states.view(-1, self.hidden_shape[-1])
-
-        # Initialize metadata
-        routing_map, probs = self._initialize_metadata(routing_map, probs)
-
-        self._comm_manager.setup_metadata(routing_map, probs)
-        hidden_states = self._comm_manager.dispatch(hidden_states)
-        global_input_tokens = self._comm_manager.get_permuted_hidden_states_by_experts(
-            hidden_states
-        )
-        tokens_per_expert = self._comm_manager.get_number_of_tokens_per_expert()
-
-        return global_input_tokens, tokens_per_expert
-
-    def token_unpermutation(
-        self, hidden_states: torch.Tensor, bias: Optional[torch.Tensor] = None
-    ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
-        assert bias is None, "Bias is not supported in MoEFlexTokenDispatcher"
-        hidden_states = self._comm_manager.get_restored_hidden_states_by_experts(hidden_states)
-        hidden_states = self._comm_manager.combine(hidden_states)
-
-        return hidden_states.view(self.hidden_shape), None
-
-
-class MoEAllGatherOverlapTokenDispatcherSparse(MoEAllGatherTokenDispatcher):
-    """
-    AllGather Based Token dispatcher With Overlap.
-    Note that, in core_r0.10.0, the allgather spans the communication domain of TP*EP:
-    """
-
-    def __init__(self, num_local_experts, local_expert_indices, config):
-        """
-        Initialize the AlltoAllSeq token dispatcher.
-
-        Args:
-            num_local_experts (int): Number of local experts on the current device.
-            local_expert_indices (List[int]): Indices of local experts on the current device.
-            config (TransformerConfig): Configuration for the transformer model.
-        """
-    
-        self.num_local_experts = num_local_experts
-        assert self.num_local_experts > 0, "Expected at least one expert!"
-        self.config = config
-        self.local_expert_indices = local_expert_indices
-        assert len(self.local_expert_indices) > 0, "Expected at least one local expert index!"
-        self.router_topk = config.moe_router_topk
-        self.add_bias = config.add_bias_linear
-
-        # self.local_probs: probs of global token assignment to local experts.
-        self.local_probs = None
-
-        # self.global_local_map: 2D tensor. A mask of mapping between global and local tokens where
-        # each element is True if it's between the local_expert_indices. Only useful when cross
-        # device token permutation is enabled and **AllGahter** is performed.
-        self.global_local_map = None
-
-        super().__init__(config)
-
-    def token_permutation(
-        self, 
-        global_routing_map_tuple: tuple, 
-        global_probs_tuple: tuple, 
-        global_hidden_states_tuple: tuple,
-    ):
-        """
-        Dispatch tokens to local experts using AllGather communication.
-
-        Args:
-            global_routing_map_tuple (tuple): Include routing_map (torch.Tensor) and gr_handle for control async communication.
-                routing_map: 2D tensor [S/TP*B, num_experts], representing token assignment to
-                global experts.
-            global_probs_tuple (tuple): Include global_probs (torch.Tensor) and gp_handle for control async communication.
-                probs: 2D tensor [S/TP*B, num_experts]. Each row of probs contains
-                the probility distribution across `topk` experts for one local token.
-            global_hidden_states_tuple (tuple): Include global_hidden_states (torch.Tensor) and ghs_handle for control async communication.
-                hidden_states: 3D tensor [S/TP, B, H]. Input tokens.
-
-        Returns:
-            Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-                - Permuted token embeddings for local experts.
-                - Number of tokens per expert.
-                - local expert map.
-                - expert tokens reversed map.
-        """
-        global_routing_map, gr_handle = global_routing_map_tuple
-        global_probs, gp_handle = global_probs_tuple
-        global_hidden_states, ghs_handle = global_hidden_states_tuple
-        tokens_per_expert = None
-
-        if (self.config.tensor_model_parallel_size > 1) or (
-                self.config.expert_model_parallel_size > 1
-        ):
-            
-            with (torch.no_grad()):
-
-                gr_handle.wait()
-            
-            gp_handle.wait()
-            # masked_select -> reshape
-        self.local_probs = global_probs[
-            :, self.local_expert_indices[0]:self.local_expert_indices[-1] + 1
-        ].contiguous()
-        self.local_map = global_routing_map[
-            :, self.local_expert_indices[0]:self.local_expert_indices[-1] + 1
-        ].contiguous()
-        tokens_per_expert = self.local_map.sum(dim=0).long().cpu()    
-        ghs_handle.wait()
-        self.hidden_shape_before_permute = global_hidden_states.shape
-
-        (permuted_local_hidden_states, self.reversed_local_input_permutation_mapping) = permute(
-            global_hidden_states, self.local_map,num_out_tokens=tokens_per_expert.sum(),fused=self.config.moe_permute_fusion
-        )
-       
-        return (
-            permuted_local_hidden_states,
-            tokens_per_expert,
-            self.local_map,
-            self.reversed_local_input_permutation_mapping
-        )
-
-
-    def token_unpermutation(
-        self, 
-        hidden_states: torch.Tensor, 
-        bias: torch.Tensor = None, 
-        reversed_local_input_permutation_mapping: torch.Tensor = None
-        ):
-        # Stage1: unpermute the tokens and bias locally respectively.
-        
-        permuted_probs = self.local_probs.T.contiguous().masked_select(
-                self.local_map.T.contiguous()
-            )
-        hidden_states = hidden_states * permuted_probs.unsqueeze(-1)
-        unpermuted_local_hidden = unpermute(
-            hidden_states,
-            reversed_local_input_permutation_mapping,
-            restore_shape=self.hidden_shape_before_permute,
-            routing_map=self.local_map,
-            fused=self.config.moe_permute_fusion
-        )
-        unpermuted_local_bias = None
-        if self.add_bias:
-            assert bias is not None
-            bias = bias * permuted_probs.unsqueeze(-1)
-            unpermuted_local_bias = unpermute(
-                bias,
-                reversed_local_input_permutation_mapping,
-                restore_shape=self.hidden_shape_before_permute,
-                routing_map=self.local_map,
-                fused=self.config.moe_permute_fusion
-            )
-        
-        output_total = unpermuted_local_hidden
-        output_bias_total = unpermuted_local_bias
-        # Unpermute the tokens across expert parallel devices.
-        if (self.tp_size > 1) or (
-                self.ep_size > 1
-        ):
-            output_total = reduce_scatter_to_sequence_parallel_region(
-                    output_total, group=self.tp_ep_group
-                )
-            
-            if self.add_bias:
-                output_bias_total = reduce_scatter_to_sequence_parallel_region(
-                    output_bias_total, group=self.tp_ep_group
-                )
-                output_bias_total = (output_bias_total / self.tp_size)
-        output_total = output_total.view(self.hidden_shape)
-        if self.add_bias:
-            output_bias_total = output_bias_total.view(self.hidden_shape)
-
-        return output_total, output_bias_total
+# class _DispatchManager(ABC):
+#     """
+#     A manager class to handle dispatch and combine processes for MoE models.
+#
+#     DispatcherManager handles token dispatching according to the routing_map of format
+#     [num_local_tokens, world_size, num_instances]. The routing_map is a 3D tensor where each
+#     element indicates whether a token should be sent to a specific rank.
+#
+#     num_instances is the maximum number of tokens instances dispatched into a target rank, it
+#     can be the number of local experts, or the size of sub_group.
+#     """
+#
+#     @abstractmethod
+#     def setup_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor):
+#         """Set up metadata of routing_map and probs."""
+#         pass
+#
+#     @abstractmethod
+#     def dispatch(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         """Dispatch the hidden_states according to the routing_map."""
+#         pass
+#
+#     @abstractmethod
+#     def combine(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         """Combine the hidden_states after expert processing."""
+#         pass
+#
+#     @abstractmethod
+#     def get_dispached_metadata(self) -> torch.Tensor:
+#         """Get the metadata of the dispatched hidden_states."""
+#         pass
+#
+#     @abstractmethod
+#     def get_permuted_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         """Get the permuted hidden states by instances."""
+#         pass
+#
+#     @abstractmethod
+#     def get_restored_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         """Get the restored hidden states by instances."""
+#         pass
+#
+#
+# class _DeepepManager(_DispatchManager):
+#     """
+#     A manager class to handle fused all-to-all communication processes for MoE models using
+#     DeepEP backend. See https://github.com/deepseek-ai/deepep for more details.
+#
+#     The workflow of the DeepEP dispatcher is:
+#     (1) setup_metadata(): Process routing map and probabilities to prepare dispatch metadata
+#     (2) dispatch():
+#         - Use fused kernel to permute tokens and perform all-to-all communication in single step
+#     (3) get_permuted_hidden_states_by_instances():
+#         - Convert routing map and probabilities to multihot format
+#         - Permute tokens using fused kernel
+#     (4) get_restored_hidden_states_by_instances():
+#         - Reverse permutation using fused kernel
+#     (5) combine():
+#         - Reverse process using fused kernel to unpermute and perform all-to-all in single step
+#
+#     This implementation uses fused communication kernels (fused_dispatch/fused_combine) that
+#     combine permutation and communication operations for improved efficiency compared to
+#     separate permute+alltoall steps.
+#     """
+#
+#     def __init__(
+#         self,
+#         group: torch.distributed.ProcessGroup,
+#         router_topk: int,
+#         permute_fusion: bool = False,
+#         capacity_factor: float = None,
+#         num_experts: int = None,
+#         num_local_experts: int = None,
+#         router_dtype: str = None
+#     ):
+#         self.group = group
+#         self.router_topk = router_topk
+#         self.capacity_factor = capacity_factor
+#         self.permute_fusion = permute_fusion
+#         self.num_experts = num_experts
+#         self.num_local_experts = num_local_experts
+#         self.router_dtype = router_dtype
+#
+#         # Metadata
+#         self.token_indices = None
+#         self.token_probs = None
+#         # Handle used for combine operation
+#         self.handle = None
+#
+#         if fused_dispatch is None:
+#             raise ImportError(
+#                 "DeepEP is not installed. Please install DeepEP package from "
+#                 "https://github.com/deepseek-ai/deepep."
+#             )
+#
+#     def setup_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor):
+#         num_tokens = routing_map.shape[0]
+#
+#         routing_map = routing_map.reshape(num_tokens, self.num_experts)
+#         probs = probs.reshape(num_tokens, self.num_experts)
+#         # Convert the format of routing map from multihot to indices.
+#         self.token_probs, self.token_indices = torch.topk(probs, self.router_topk, dim=-1)
+#         # Mask the indices of dropped tokens with -1
+#         if self.capacity_factor is not None:
+#             mask = self.token_probs == 0
+#             self.token_indices = self.token_indices.masked_fill(mask, -1)
+#
+#     def dispatch(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         # DeepEP only supports float32 probs
+#         if self.token_probs.dtype != torch.float32:
+#             if self.token_probs.dtype in [torch.bfloat16, torch.float16]:
+#                 print("DeepEP only supports float32 probs, please set --moe-router-dtype=fp32")
+#             self.token_probs = self.token_probs.float()  # downcast or upcast
+#         hidden_states, dispatched_indices, dispatched_probs, num_tokens_per_expert, handle = (
+#             fused_dispatch(
+#                 hidden_states, self.token_indices, self.token_probs, self.num_experts, self.group
+#             )
+#         )
+#         self.handle = handle
+#         self.tokens_per_expert = num_tokens_per_expert
+#         self.dispatched_indices = dispatched_indices
+#         self.dispatched_probs = dispatched_probs
+#
+#         return hidden_states
+#
+#     def _indices_to_multihot(self, indices, probs):
+#         """
+#         Converts a tensor of indices to a multihot vector.
+#
+#         Args:
+#             indices (torch.Tensor): [num_tokens, topk] token indices, where -1 means masked out.
+#             probs (torch.Tensor): [num_tokens, topk] token probabilities.
+#
+#         Returns:
+#             Tuple[torch.Tensor, torch.Tensor]:
+#                 - routing_map: Multihot vector.
+#                 - probs: Multihot probabilities.
+#         """
+#         batch_size = indices.shape[0]
+#         multihot_routing_map = torch.zeros(
+#             (batch_size, self.num_local_experts), dtype=torch.long, device=indices.device
+#         )
+#
+#         multihot_probs = torch.zeros(
+#             (batch_size, self.num_local_experts), dtype=torch.float, device=indices.device
+#         )
+#
+#         mask = indices != -1
+#         valid_indices = indices[mask]
+#         row_indices = torch.arange(batch_size, device=indices.device).repeat_interleave(
+#             mask.sum(dim=1)
+#         )
+#         multihot_routing_map[row_indices, valid_indices] = 1
+#         multihot_probs[row_indices, valid_indices] = probs[mask]
+#         return multihot_routing_map.bool(), multihot_probs
+#
+#     def get_dispached_metadata(self) -> torch.Tensor:
+#         return self.dispatched_indices, self.dispatched_probs
+#
+#     def get_number_of_tokens_per_expert(self) -> torch.Tensor:
+#         """
+#         Get the number of tokens per expert.
+#         """
+#         return self.tokens_per_expert
+#
+#     def combine(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         hidden_states, event = fused_combine(hidden_states, self.group, self.handle)
+#         # Release the handle after combine operation
+#         self.handle = None
+#         return hidden_states
+#
+#     def get_permuted_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         if  self.permute_fusion:
+#             self.dispatched_routing_map, self.dispatched_probs = fused_indices_to_multihot(
+#                 self.dispatched_indices, self.dispatched_probs, self.num_local_experts
+#             )
+#         else:
+#             self.dispatched_routing_map, self.dispatched_probs = self._indices_to_multihot(
+#                 self.dispatched_indices, self.dispatched_probs
+#             )
+#         self.hidden_shape_before_permute = hidden_states.shape
+#         hidden_states, self.reversed_mapping_for_combine = permute(
+#             hidden_states,
+#             self.dispatched_routing_map,
+#             num_out_tokens=sum(self.tokens_per_expert),
+#             fused=self.permute_fusion,
+#         )
+#         return hidden_states
+#
+#     def get_restored_hidden_states_by_experts(self, hidden_states: torch.Tensor) -> torch.Tensor:
+#         assert self.dispatched_probs.dtype == torch.float32, "DeepEP only supports float32 probs"
+#         if self.router_dtype == "fp64":
+#             self.dispatched_probs = self.dispatched_probs.to(torch.float64)
+#         hidden_states = unpermute(
+#             hidden_states,
+#             self.reversed_mapping_for_combine,
+#             restore_shape=self.hidden_shape_before_permute,
+#             routing_map=self.dispatched_routing_map,
+#             probs=self.dispatched_probs,
+#             fused=self.permute_fusion,
+#         )
+#         return hidden_states
+#
+#
+# class MoEFlexTokenDispatcher(MoETokenDispatcher):
+#     """
+#     Flexible token dispatcher for MoE models with Efficient-A2A communication kernels.
+#     """
+#
+#     def __init__(
+#         self, num_local_experts: int, local_expert_indices: List[int], config: TransformerConfig
+#     ):
+#         super().__init__(config)
+#
+#         self.num_local_experts = num_local_experts
+#         self.local_expert_indices = local_expert_indices
+#         assert self.tp_size * self.ep_size > 1, "Flex token dispatcher requires TPxEP > 1"
+#         assert (
+#             self.config.moe_enable_deepep
+#         ), "DeepEP is not enabled. Please set --moe-enable-deepep to use DeepEP backend."
+#         assert (
+#             self.config.moe_pad_expert_input_to_capacity is False
+#         ), "Flex token dispatcher does not support --moe-pad-expert-input-to-capacity"
+#         self._comm_manager = _DeepepManager(
+#             group=self.tp_ep_group,
+#             router_topk=self.tp_size * self.config.moe_router_topk,
+#             permute_fusion=self.config.moe_permute_fusion,
+#             capacity_factor=self.config.moe_expert_capacity_factor,
+#             num_experts=self.tp_size * self.config.num_moe_experts,
+#             num_local_experts=self.num_local_experts,
+#             router_dtype=self.config.moe_router_dtype,
+#         )
+#
+#     def set_shared_experts(self, shared_experts):
+#         raise NotImplementedError(
+#             "Shared expert overlap is not supported in Flex Token Dispatcher."
+#         )
+#
+#     def _initialize_metadata(self, routing_map: torch.Tensor, probs: torch.Tensor) -> torch.Tensor:
+#         """
+#         Initialize the routing map and probs to a unified format covering the TPxEP group.
+#         This design decouples the communication group from underlying model parallelism groups,
+#         such that the communication strategy of tokens can be agnostic of TP size and EP size.
+#
+#         This function expands the routing_map from shape [num_local_tokens, num_experts] to
+#         [num_local_tokens, world_size, num_local_experts]. Each element in the routing_map
+#         indicates whether a token should be sent to a specific rank. Specifically, the
+#         routing_map is replicated across TP group since each TP ranks in a TP group should
+#         receive the same tokens.
+#         """
+#         num_local_tokens = routing_map.shape[0]
+#         world_size = self.tp_size * self.ep_size
+#         # Organize routing map and probs to [num_local_tokens, world_size, num_local_experts]
+#         routing_map = (
+#             routing_map.reshape(num_local_tokens, self.ep_size, 1, self.num_local_experts)
+#             .expand(-1, -1, self.tp_size, -1)
+#             .reshape(num_local_tokens, world_size, self.num_local_experts)
+#         ).contiguous()
+#         probs = (
+#             probs.reshape(num_local_tokens, self.ep_size, 1, self.num_local_experts)
+#             .expand(-1, -1, self.tp_size, -1)
+#             .reshape(num_local_tokens, world_size, self.num_local_experts)
+#         ).contiguous()
+#         return routing_map, probs
+#
+#     def token_permutation(
+#         self, hidden_states: torch.Tensor, probs: torch.Tensor, routing_map: torch.Tensor
+#     ) -> Tuple[torch.Tensor, torch.Tensor]:
+#         self.hidden_shape = hidden_states.shape
+#         hidden_states = hidden_states.view(-1, self.hidden_shape[-1])
+#
+#         # Initialize metadata
+#         routing_map, probs = self._initialize_metadata(routing_map, probs)
+#
+#         self._comm_manager.setup_metadata(routing_map, probs)
+#         hidden_states = self._comm_manager.dispatch(hidden_states)
+#         global_input_tokens = self._comm_manager.get_permuted_hidden_states_by_experts(
+#             hidden_states
+#         )
+#         tokens_per_expert = self._comm_manager.get_number_of_tokens_per_expert()
+#
+#         return global_input_tokens, tokens_per_expert
+#
+#     def token_unpermutation(
+#         self, hidden_states: torch.Tensor, bias: Optional[torch.Tensor] = None
+#     ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+#         assert bias is None, "Bias is not supported in MoEFlexTokenDispatcher"
+#         hidden_states = self._comm_manager.get_restored_hidden_states_by_experts(hidden_states)
+#         hidden_states = self._comm_manager.combine(hidden_states)
+#
+#         return hidden_states.view(self.hidden_shape), None
+#
+#
+# class MoEAllGatherOverlapTokenDispatcherSparse(MoEAllGatherTokenDispatcher):
+#     """
+#     AllGather Based Token dispatcher With Overlap.
+#     Note that, in core_r0.10.0, the allgather spans the communication domain of TP*EP:
+#     """
+#
+#     def __init__(self, num_local_experts, local_expert_indices, config):
+#         """
+#         Initialize the AlltoAllSeq token dispatcher.
+#
+#         Args:
+#             num_local_experts (int): Number of local experts on the current device.
+#             local_expert_indices (List[int]): Indices of local experts on the current device.
+#             config (TransformerConfig): Configuration for the transformer model.
+#         """
+#     
+#         self.num_local_experts = num_local_experts
+#         assert self.num_local_experts > 0, "Expected at least one expert!"
+#         self.config = config
+#         self.local_expert_indices = local_expert_indices
+#         assert len(self.local_expert_indices) > 0, "Expected at least one local expert index!"
+#         self.router_topk = config.moe_router_topk
+#         self.add_bias = config.add_bias_linear
+#
+#         # self.local_probs: probs of global token assignment to local experts.
+#         self.local_probs = None
+#
+#         # self.global_local_map: 2D tensor. A mask of mapping between global and local tokens where
+#         # each element is True if it's between the local_expert_indices. Only useful when cross
+#         # device token permutation is enabled and **AllGahter** is performed.
+#         self.global_local_map = None
+#
+#         super().__init__(config)
+#
+#     def token_permutation(
+#         self, 
+#         global_routing_map_tuple: tuple, 
+#         global_probs_tuple: tuple, 
+#         global_hidden_states_tuple: tuple,
+#     ):
+#         """
+#         Dispatch tokens to local experts using AllGather communication.
+#
+#         Args:
+#             global_routing_map_tuple (tuple): Include routing_map (torch.Tensor) and gr_handle for control async communication.
+#                 routing_map: 2D tensor [S/TP*B, num_experts], representing token assignment to
+#                 global experts.
+#             global_probs_tuple (tuple): Include global_probs (torch.Tensor) and gp_handle for control async communication.
+#                 probs: 2D tensor [S/TP*B, num_experts]. Each row of probs contains
+#                 the probility distribution across `topk` experts for one local token.
+#             global_hidden_states_tuple (tuple): Include global_hidden_states (torch.Tensor) and ghs_handle for control async communication.
+#                 hidden_states: 3D tensor [S/TP, B, H]. Input tokens.
+#
+#         Returns:
+#             Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+#                 - Permuted token embeddings for local experts.
+#                 - Number of tokens per expert.
+#                 - local expert map.
+#                 - expert tokens reversed map.
+#         """
+#         global_routing_map, gr_handle = global_routing_map_tuple
+#         global_probs, gp_handle = global_probs_tuple
+#         global_hidden_states, ghs_handle = global_hidden_states_tuple
+#         tokens_per_expert = None
+#
+#         if (self.config.tensor_model_parallel_size > 1) or (
+#                 self.config.expert_model_parallel_size > 1
+#         ):
+#             
+#             with (torch.no_grad()):
+#
+#                 gr_handle.wait()
+#             
+#             gp_handle.wait()
+#             # masked_select -> reshape
+#         self.local_probs = global_probs[
+#             :, self.local_expert_indices[0]:self.local_expert_indices[-1] + 1
+#         ].contiguous()
+#         self.local_map = global_routing_map[
+#             :, self.local_expert_indices[0]:self.local_expert_indices[-1] + 1
+#         ].contiguous()
+#         tokens_per_expert = self.local_map.sum(dim=0).long().cpu()    
+#         ghs_handle.wait()
+#         self.hidden_shape_before_permute = global_hidden_states.shape
+#
+#         (permuted_local_hidden_states, self.reversed_local_input_permutation_mapping) = permute(
+#             global_hidden_states, self.local_map,num_out_tokens=tokens_per_expert.sum(),fused=self.config.moe_permute_fusion
+#         )
+#        
+#         return (
+#             permuted_local_hidden_states,
+#             tokens_per_expert,
+#             self.local_map,
+#             self.reversed_local_input_permutation_mapping
+#         )
+#
+#
+#     def token_unpermutation(
+#         self, 
+#         hidden_states: torch.Tensor, 
+#         bias: torch.Tensor = None, 
+#         reversed_local_input_permutation_mapping: torch.Tensor = None
+#         ):
+#         # Stage1: unpermute the tokens and bias locally respectively.
+#         
+#         permuted_probs = self.local_probs.T.contiguous().masked_select(
+#                 self.local_map.T.contiguous()
+#             )
+#         hidden_states = hidden_states * permuted_probs.unsqueeze(-1)
+#         unpermuted_local_hidden = unpermute(
+#             hidden_states,
+#             reversed_local_input_permutation_mapping,
+#             restore_shape=self.hidden_shape_before_permute,
+#             routing_map=self.local_map,
+#             fused=self.config.moe_permute_fusion
+#         )
+#         unpermuted_local_bias = None
+#         if self.add_bias:
+#             assert bias is not None
+#             bias = bias * permuted_probs.unsqueeze(-1)
+#             unpermuted_local_bias = unpermute(
+#                 bias,
+#                 reversed_local_input_permutation_mapping,
+#                 restore_shape=self.hidden_shape_before_permute,
+#                 routing_map=self.local_map,
+#                 fused=self.config.moe_permute_fusion
+#             )
+#         
+#         output_total = unpermuted_local_hidden
+#         output_bias_total = unpermuted_local_bias
+#         # Unpermute the tokens across expert parallel devices.
+#         if (self.tp_size > 1) or (
+#                 self.ep_size > 1
+#         ):
+#             output_total = reduce_scatter_to_sequence_parallel_region(
+#                     output_total, group=self.tp_ep_group
+#                 )
+#             
+#             if self.add_bias:
+#                 output_bias_total = reduce_scatter_to_sequence_parallel_region(
+#                     output_bias_total, group=self.tp_ep_group
+#                 )
+#                 output_bias_total = (output_bias_total / self.tp_size)
+#         output_total = output_total.view(self.hidden_shape)
+#         if self.add_bias:
+#             output_bias_total = output_bias_total.view(self.hidden_shape)
+#
+#         return output_total, output_bias_total

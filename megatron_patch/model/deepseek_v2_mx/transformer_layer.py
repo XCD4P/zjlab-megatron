@@ -165,6 +165,7 @@ class TransformerLayer(MegatronModule, BaseTransformerLayer):
         if self.layer_number > self.config.moe_layer_freq:
             self.mlp = build_module(submodules.mlp, config=self.config)
         else:
+            # print(self.layer_number)
             self.mlp = build_module(submodules.mlp_dense, config=self.config)
         """
         self.mlp = build_module(submodules.mlp, config=self.config)

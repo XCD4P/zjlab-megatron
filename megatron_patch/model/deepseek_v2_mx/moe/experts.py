@@ -28,12 +28,14 @@ from megatron.core.tensor_parallel.layers import (
     _initialize_affine_weight_gpu,
 )
 from megatron.core.tensor_parallel.utils import divide
-from megatron.core.transformer.mlp import MLP, MLPSubmodules, apply_swiglu_sharded_factory
+from ..mlp import MLP, MLPSubmodules, apply_swiglu_sharded_factory
 from megatron.core.transformer.module import MegatronModule
-from megatron.core.transformer.moe import grouped_gemm_util as gg
+from ..moe import grouped_gemm_util as gg
 from megatron.core.transformer.spec_utils import build_module
 from megatron.core.transformer.transformer_config import TransformerConfig
 from megatron.core.transformer.utils import make_sharded_object_for_checkpoint
+from ..transformer_block import whether_recompute_activation
+from .grouped_mlp_overlap_backend import grouped_mlp_with_comp_and_comm_overlap_all2all,grouped_mlp_with_comp_and_comm_overlap_allgather
 
 try:
 
@@ -116,10 +118,6 @@ class GroupedMLP(MegatronModule):
                 def glu(x):
                     x = torch.chunk(x, 2, dim=-1)
                     return self.config.activation_func(x[0]) * x[1]
-            # @jit_fuser
-            # def glu(x):
-            #     x = torch.chunk(x, 2, dim=-1)
-            #     return self.config.activation_func(x[0]) * x[1]
 
             self.activation_func = glu
         else:
@@ -219,7 +217,39 @@ class GroupedMLP(MegatronModule):
 
         self.register_load_state_dict_post_hook(remove_extra_states_check)
 
-    def forward(self, permuted_local_hidden_states: torch.Tensor, tokens_per_expert: torch.Tensor):
+    def set_layer_number(self, layer_number):
+        self.layer_number = layer_number
+
+    def is_recompute_activation(self):
+        if not self.config.granular_recompute_activation_func:
+            return False
+        self.layer_number = getattr(self, "layer_number", None)
+        is_recompute_activation = whether_recompute_activation(self.config, self.layer_number)
+        return is_recompute_activation
+
+    def forward_overlap_all2all(self, permuted_local_hidden_states: torch.Tensor, tokens_per_expert: torch.Tensor, ctx: None):
+        if permuted_local_hidden_states.nelement() != 0:
+            w1 = self.weight1.view(self.num_local_experts, self.config.hidden_size, -1)
+            w2 = self.weight2.view(self.num_local_experts, -1, self.config.hidden_size)
+        else:
+            w1 = self.weight1.view(self.config.hidden_size, -1)
+            w2 = self.weight2.view(-1, self.config.hidden_size)
+        return grouped_mlp_with_comp_and_comm_overlap_all2all(permuted_local_hidden_states, w1, w2, tokens_per_expert, False, self.config,
+                                                              (self.weight1, self.weight2, self.activation_func, self.layer_number),
+                                                              ctx=ctx)
+
+    # def forward_overlap_allgather(self, permuted_local_hidden_states: torch.Tensor, tokens_per_expert: torch.Tensor, ctx: None):
+    #     if permuted_local_hidden_states.nelement() != 0:
+    #         w1 = self.weight1.view(self.num_local_experts, self.config.hidden_size, -1)
+    #         w2 = self.weight2.view(self.num_local_experts, -1, self.config.hidden_size)
+    #     else:
+    #         w1 = self.weight1.view(self.config.hidden_size, -1)
+    #         w2 = self.weight2.view(-1, self.config.hidden_size)
+    #     return grouped_mlp_with_comp_and_comm_overlap_allgather(permuted_local_hidden_states, w1, w2, tokens_per_expert, False, self.config,
+    #                                                           (self.weight1, self.weight2, self.activation_func, self.layer_number),
+    #                                                           ctx=ctx)
+
+    def forward_no_overlap(self, permuted_local_hidden_states: torch.Tensor, tokens_per_expert: torch.Tensor):
         """Forward step of the GroupedMLP."""
         if permuted_local_hidden_states.nelement() != 0:
             # Reshape the weights for the grouped GEMMs.
@@ -247,6 +277,20 @@ class GroupedMLP(MegatronModule):
             fc2_output = h
 
         return fc2_output, None
+
+    def forward(self, permuted_local_hidden_states: torch.Tensor, tokens_per_expert: torch.Tensor, ctx=None):
+        if self.config.moe_token_dispatcher_type == "alltoall" and self.config.moe_alltoall_overlap_comm:
+            if tokens_per_expert.is_cuda:
+                tokens_per_expert = tokens_per_expert.to("cpu")
+            return self.forward_overlap_all2all(permuted_local_hidden_states, tokens_per_expert, ctx = ctx)
+        # elif self.config.moe_token_dispatcher_type == "allgather" and self.config.moe_allgather_overlap_comm:
+        #     if tokens_per_expert.is_cuda:
+        #         tokens_per_expert = tokens_per_expert.to("cpu")
+        #     return self.forward_overlap_allgather(permuted_local_hidden_states, tokens_per_expert, ctx = ctx)
+        # elif self.config.moe_fb_overlap:
+        #     return self.forward_fb_overlap(permuted_local_hidden_states, tokens_per_expert)
+        else:
+            return self.forward_no_overlap(permuted_local_hidden_states, tokens_per_expert)
 
     @expert_dist_ckpt_decorator
     def sharded_state_dict(self, prefix='', sharded_offsets=(), metadata=None):

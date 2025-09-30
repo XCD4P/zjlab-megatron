@@ -20,10 +20,6 @@ export MACA_SMALL_PAGESIZE_ENABLE=1
 export SET_DEVICE_NUMA_PREFERRED=1
 export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
-# export NVTE_FLASH_ATTN=1
-# export NVTE_FUSED_ATTN=0
-# export MCCL_SOCKET_IFNAME=ens20f0np0
-# export GLOO_SOCKET_IFNAME=ens20f0np0
 #
 # solve no nccl timeout in compiling fused kernels wait
 export NCCL_ASYNC_ERROR_HANDLING=3
@@ -32,7 +28,7 @@ export GLOO_SOCKET_IFNAME=bond0
 export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export MACA_DIRECT_DISPATCH=1
-#-------------------------------------------------------------------
+
 # echo `python /mnt/gxnbdrw-2/gxnbdrw-2/m01119/Megatron-LM-0.10.0/examples/get_ip.py`
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -218,42 +214,42 @@ moe_options=" \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
     --moe-router-topk-scaling-factor 2.643"
-# elif [ $MODEL_SIZE = 236B ]; then
-#
-# HIDDEN_SIZE=5120
-# NUM_ATTN_HEADS=128
-# NUM_LAYERS=60
-# INTERMEDIATE_SIZE=12288
-# MOE_INTERMEDIATE_SIZE=1536
-# MAX_POSITION_EMBEDDINGS=4096
-# Q_LORA_RANK=1536
-# KV_LORA_RANK=512
-# QK_NOPE_HEAD_DIM=128
-# QK_ROPE_HEAD_DIM=64
-# V_HEAD_DIM=128
-# ROPE_THETA=10000
-# SCALE_FACTOR=1
-# NUM_EXPERTS=160
-# ROUTER_TOPK=6
-# NUM_SHARED_EXPERTS=2
-# MOE_LAYER_FREQ=1
-# MOE_FIRST_K_DENSE_REPLACE=1
-# RMS_NORM_EPS=1e-6
-#
-# moe_options=" \
-#     --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
-#     --moe-router-topk ${ROUTER_TOPK} \
-#     --num-experts ${NUM_EXPERTS} \
-#     --moe-layer-freq ${MOE_LAYER_FREQ} \
-#     --moe-aux-loss-coeff 0.001 \
-#     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
-#     --expert-model-parallel-size ${EP} \
-#     --q-lora-rank ${Q_LORA_RANK} \
-#     --kv-lora-rank ${KV_LORA_RANK} \
-#     --qk-head-dim ${QK_NOPE_HEAD_DIM} \
-#     --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
-#     --v-head-dim ${V_HEAD_DIM} \
-#     --moe-router-load-balancing-type aux_loss"
+elif [ $MODEL_SIZE = 236B ]; then
+
+HIDDEN_SIZE=5120
+NUM_ATTN_HEADS=128
+NUM_LAYERS=60
+INTERMEDIATE_SIZE=12288
+MOE_INTERMEDIATE_SIZE=1536
+MAX_POSITION_EMBEDDINGS=4096
+Q_LORA_RANK=1536
+KV_LORA_RANK=512
+QK_NOPE_HEAD_DIM=128
+QK_ROPE_HEAD_DIM=64
+V_HEAD_DIM=128
+ROPE_THETA=10000
+SCALE_FACTOR=1
+NUM_EXPERTS=160
+ROUTER_TOPK=6
+NUM_SHARED_EXPERTS=2
+MOE_LAYER_FREQ=1
+MOE_FIRST_K_DENSE_REPLACE=1
+RMS_NORM_EPS=1e-6
+
+moe_options=" \
+    --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
+    --moe-router-topk ${ROUTER_TOPK} \
+    --num-experts ${NUM_EXPERTS} \
+    --moe-layer-freq ${MOE_LAYER_FREQ} \
+    --moe-aux-loss-coeff 0.001 \
+    --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
+    --expert-model-parallel-size ${EP} \
+    --q-lora-rank ${Q_LORA_RANK} \
+    --kv-lora-rank ${KV_LORA_RANK} \
+    --qk-head-dim ${QK_NOPE_HEAD_DIM} \
+    --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
+    --v-head-dim ${V_HEAD_DIM} \
+    --moe-router-load-balancing-type aux_loss"
 fi
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
@@ -270,7 +266,6 @@ else
     virtual_pp_options=""
 fi
 
-# comm_overlap_option=""
 comm_overlap_option="\
     --overlap-grad-reduce \
     --overlap-param-gather"
@@ -280,11 +275,6 @@ if [ -z ${MP_AC_LAYERS} ];then
 fi
 
 if [ $AC = full ]; then
-    # _check=$(( ($NUM_LAYERS / $PP) % ${MP_AC_LAYERS} ))
-    # if [ $_check != 0 ]; then
-    #     echo "the num layers per pp rank must be a multiple of the recompute layers."
-    #     exit -1
-    # fi
     activation_checkpoint_options=" \
             --recompute-method ${RECOMPUTE_METHOD} \
             --recompute-num-layers ${MP_AC_LAYERS} \
@@ -421,12 +411,7 @@ elif [ $TASK = sft ]; then
         --eod-mask-loss "
 fi
 
-# TRAIN_TOKENS=12174728086
-# WARMUP_TOKENS=243494561
-# TRAIN_ITERS=$(( ${TRAIN_TOKENS} / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-# LR_WARMUP_ITERS=$(( ${WARMUP_TOKENS}  / ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-# LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
-TRAIN_ITERS=${TRAIN_ITERS:-10}
+TRAIN_ITERS=${TRAIN_ITERS:-20}
 LR_WARMUP_ITERS=${LR_WARMUP_ITERS:-0}
 EXIT_INTERVAL=${EXIT_INTERVAL:-$TRAIN_ITERS}
 
@@ -452,8 +437,7 @@ if [ $SAVE_CKPT = true ]; then
     save_ckpt_options=" \
         --save ${SAVED_PRETRAIN_CHECKPOINT_PATH} \
         --ckpt-format torch \
-        "
-    # find -L ${TOKENIZED_MODEL} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+      "
 fi
 
 
@@ -509,7 +493,7 @@ megatron_options="  \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --context-parallel-size ${CP} \
-        --num-workers 8 \
+        --num-workers 4 \
         --tokenizer-type HuggingFaceTokenizer \
         --tokenizer-model ${TOKENIZED_MODEL} \
         --swiglu \
@@ -541,9 +525,6 @@ megatron_options="  \
         --no-masked-softmax-fusion \
         --moe-router-force-load-balancing \
         "
-        # --moe-grouped-gemm \
-        # --moe-expert-capacity-factor 1 \
-        # --use-cpu-initialization \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
@@ -569,7 +550,7 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${swa_options} \
  ${save_ckpt_options} \
  2>&1 | tee ${LOG_FILE}
- "
+"
 # ${cpt_continue_options} \
 # ${virtual_pp_options} \
 #
