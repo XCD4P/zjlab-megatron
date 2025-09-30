@@ -18,8 +18,8 @@ import torch
 from einops import rearrange
 from megatron.training import get_args
 from megatron.core import tensor_parallel
-from megatron.core.parallel_state import get_expert_model_parallel_group, get_tensor_model_parallel_world_size, get_expert_tensor_parallel_world_size,get_expert_tensor_and_model_parallel_group
-from megatron.core.transformer.moe.moe_utils import (permute_dense, async_all_to_all, forward_func, 
+from megatron.core.parallel_state import get_expert_model_parallel_group, get_tensor_model_parallel_world_size, get_expert_tensor_parallel_world_size, get_expert_tensor_and_model_parallel_group
+from .moe_utils import (permute_dense, async_all_to_all, forward_func, 
                                                     backward_func, get_gemm_backward_need_tensors,
                                                     set_all2all_experts_output,
                                                     get_ag_tp_hidden_status,
@@ -28,7 +28,7 @@ from megatron.core.transformer.moe.moe_utils import (permute_dense, async_all_to
                                                     set_rs_global_hidden_states_grad_with_handle,
                                                     permute)
 
-from megatron.core.transformer.transformer_block import whether_recompute_activation, only_recompute_activation
+from ..transformer_block import whether_recompute_activation, only_recompute_activation
 try:
     from apex.grouped_gemm import grouped_gemm_cuda
 except:

@@ -644,3 +644,102 @@ class MLATransformerConfig(TransformerConfig):
 
     use_flash_fusion: bool = False
     """Use flash fusion instead of jit fusion"""
+
+    moe_permute_use_dense: bool = False
+    """Moe use dense permute"""
+
+    moe_permute_fusion: bool = False
+    """Use moe alltoall overlap comm"""
+
+    moe_alltoall_overlap_comm: bool = False
+    """Fuse token rearrangement ops during token dispatching"""
+
+    use_sdma_sp_comm: bool = False
+    """Use sdma sp comm"""
+
+    use_sdma_moe_comm: bool = False
+    """use sdma communication for moe compute-comm overlap, choose some comm using sdma in condition of moe_alltoall_overlap_comm"""
+
+    enable_recompute_layers_per_pp_rank: bool = False
+    """If enabled, --recompute-num-layers will mean the number of layers recomputed in each pp rank.
+    Otherwise it means the number of layers recomputed in each vpp rank."""
+
+    granular_recompute_activation_func: bool = False
+    """Granular recompute activation, such as gelu, silu in FFN(MLP)"""
+
+    granular_recompute_activation_func_num_layers: int = None
+    """Can be used together with "--recompute-method block." and "--recompute-num-layers"""
+
+    granular_recompute_activation_func_num_layers_list: list = None
+    """unbalanced granular recompute activation func num layers list, can be used together with norm recompute """
+
+    granular_recompute_norm: bool = False
+    """Granular recompute norm, such as layernorm, rmsnorm"""
+
+    granular_recompute_norm_num_layers: int = None
+    """Granular recompute norm num layers, can be used together with activation func recompute. """
+
+    granular_recompute_norm_num_layers_list: list = None
+    """unbalanced granular recompute norm num layers list, can be used together with activation func recompute. """
+
+    recompute_num_layers_list: List = None
+
+    pipline_num_layers_list: List = None
+    """a list of number of layers for each pipeline rank."""
+
+    empty_layers: Optional[set] = None
+    """Specify the empty layers"""
+
+    moe_reduce_memory: str = "disable"
+    """Save activation memory in moe layer, [level0, level1, disable] in choices"""
+
+    moe_reduce_memory_num_layers: int = 0
+    """the number of layers using moe-reduce-memory level1 in each pp stage"""
+
+    moe_reduce_memory_num_layers_list: list = None
+    """unbalanced moe_reduce_memory_num_layers"""
+
+    moe_router_topk_scaling_factor: float = None
+    """Scaling factor for routing score in top-k selection, only works when moe_router_pre_softmax 
+    enabled. Defaults to None, which means no scaling."""
+
+    moe_router_score_function: str = "softmax"
+    """Score function for MoE routing. Can be "softmax" or "sigmoid"."""
+
+    norm_topk_prob: bool = False
+    """Normalize the topk weight, only affect in softmax score function"""
+
+    moe_router_enable_expert_bias: bool = False
+    """TopK routing with dynamic per-expert bias in the aux-loss-free load balancing strategy.
+    The routing decision is based on the sum of the routing scores and the expert bias.
+    See https://arxiv.org/abs/2408.15664 for details."""
+
+    moe_router_bias_update_rate: float = 1e-3
+    """The expert bias is updated based on the number of assigned tokens to each expert 
+    in a global batch, where the bias is increased for the experts with less assigned tokens
+    and decreased for the experts with more assigned tokens. 
+    The default value 1e-3 is same as that used in DeepSeekV3."""
+
+    moe_router_dtype: Optional[str] = None
+    """Data type for routing and expert output weighted averaging. Using fp32 or fp64 can
+    improve stability especially when the number of experts is large (e.g. finegrained-moe).
+    None means no changes for dtype."""
+
+    moe_router_num_groups: int = None
+    """Number of groups to divide experts into for group-limited routing.
+    When using group-limited routing:
+    1. Experts are divided into 'moe_router_num_groups' equal-sized groups
+    2. For each token, 'moe_router_group_topk' groups are selected based on routing scores
+    (specifically, the sum of top-2 expert scores within each group)
+    3. From these selected groups, 'moe_router_topk' individual experts are chosen
+    Two common use cases:
+    - Device-limited routing: Set 'moe_router_num_groups' equal to expert parallel size (EP)
+    to limit each token to experts on a subset of devices
+    (See DeepSeek-V2: https://arxiv.org/pdf/2405.04434)
+    - Node-limited routing: Set 'moe_router_num_groups' equal to number of nodes in EP group
+    to limit each token to experts on a subset of nodes
+    (See DeepSeek-V3: https://arxiv.org/pdf/2412.19437)
+    """
+
+    moe_router_group_topk: int = None
+    """Number of selected groups for group-limited routing."""

@@ -15,10 +15,10 @@ from megatron.core.packed_seq_params import PackedSeqParams
 from megatron.core.transformer.module import MegatronModule
 from megatron.core.transformer.spec_utils import ModuleSpec, build_module
 from megatron.core.transformer.transformer_config import TransformerConfig
+from .transformer_layer import BaseTransformerLayer
 from megatron.core.transformer.utils import sharded_state_dict_default
 from megatron.core.utils import is_te_min_version, make_viewless_tensor
 
-from .transformer_layer import BaseTransformerLayer
 
 try:
     from megatron.core.extensions.transformer_engine import (
@@ -112,6 +112,118 @@ def get_num_layers_to_build(config: TransformerConfig) -> int:
     return num_layers_to_build
 
 
+def whether_recompute(config: TransformerConfig, layer_number: int, granular_num_recompute: int, granular_num_recompute_list: list) -> bool:
+
+    vpp_rank = parallel_state.get_virtual_pipeline_model_parallel_rank()
+    vpp_size = parallel_state.get_virtual_pipeline_model_parallel_world_size()
+    pp_size = parallel_state.get_pipeline_model_parallel_world_size()
+
+    if vpp_size is not None:
+        layer_per_chunk = config.num_layers // pp_size // vpp_size
+    elif pp_size is not None:
+        layer_per_chunk = config.num_layers // pp_size
+    else:
+        layer_per_chunk = config.num_layers
+
+    if vpp_rank is None or not config.enable_recompute_layers_per_pp_rank:
+        vpp_rank = 0
+    if vpp_size is None or not config.enable_recompute_layers_per_pp_rank:
+        vpp_size = 1
+    recompute_priority = ((layer_number - 1) % layer_per_chunk) * vpp_size + vpp_rank
+
+    recompute_num_layers = config.recompute_num_layers
+    if (not config.enable_recompute_layers_per_pp_rank) and \
+            (parallel_state.get_virtual_pipeline_model_parallel_world_size() is not None):
+        if config.recompute_num_layers_list is not None:
+            recompute_num_layers = \
+                config.recompute_num_layers_list[vpp_rank]
+        if granular_num_recompute_list is not None:
+            granular_num_recompute = granular_num_recompute_list[vpp_rank]
+
+    else:
+        if config.recompute_num_layers_list is not None:
+            recompute_num_layers = \
+                config.recompute_num_layers_list[parallel_state.get_pipeline_model_parallel_rank()]
+        if granular_num_recompute_list is not None:
+            granular_num_recompute = \
+                granular_num_recompute_list[parallel_state.get_pipeline_model_parallel_rank()]
+    full_recompute_layers = recompute_num_layers
+
+    if full_recompute_layers:
+        if recompute_priority < full_recompute_layers:
+            # Do full recomputation
+            return False
+        elif granular_num_recompute is None:
+            return True
+        elif recompute_priority < full_recompute_layers + granular_num_recompute:
+            return True
+        else:
+            return False
+
+    if granular_num_recompute is None:
+        return True
+    else:
+        return recompute_priority < granular_num_recompute
+
+def whether_recompute_norm(config: TransformerConfig, layer_number: int) -> bool:
+    if not config.granular_recompute_norm or layer_number is None:
+        return False
+    return whether_recompute(config, layer_number, config.granular_recompute_norm_num_layers, \
+                                        config.granular_recompute_norm_num_layers_list)
+
+def whether_recompute_activation(config: TransformerConfig, layer_number: int) -> bool:
+    if not config.granular_recompute_activation_func or layer_number is None:
+        return False
+
+    if config.granular_recompute_activation_func_num_layers is not None:
+        if config.granular_recompute_activation_func_num_layers < 0:
+            raise AssertionError('--granular-recompute-activation-func-num-layers cannot be less than 0.')
+        elif config.granular_recompute_activation_func_num_layers > config.num_layers:
+            raise AssertionError('--granular-recompute-activation-func-num-layers cannot be greater than the number of layers.')
+    return whether_recompute(config, layer_number, config.granular_recompute_activation_func_num_layers, \
+                                    config.granular_recompute_activation_func_num_layers_list)
+
+def only_recompute_activation(config: TransformerConfig, layer_number: int) -> bool:
+    vpp_rank = parallel_state.get_virtual_pipeline_model_parallel_rank()
+    vpp_size = parallel_state.get_virtual_pipeline_model_parallel_world_size()
+    pp_size = parallel_state.get_pipeline_model_parallel_world_size()
+
+    if vpp_size is not None:
+        layer_per_chunk = config.num_layers // pp_size // vpp_size
+    elif pp_size is not None:
+        layer_per_chunk = config.num_layers // pp_size
+    else:
+        layer_per_chunk = config.num_layers
+
+    if vpp_rank is None or not config.enable_recompute_layers_per_pp_rank:
+        vpp_rank = 0
+    if vpp_size is None or not config.enable_recompute_layers_per_pp_rank:
+        vpp_size = 1
+    recompute_priority = ((layer_number - 1) % layer_per_chunk) * vpp_size + vpp_rank
+
+    moe_reduce_memory_num_layers = config.moe_reduce_memory_num_layers
+    if (not config.enable_recompute_layers_per_pp_rank) and \
+            (parallel_state.get_virtual_pipeline_model_parallel_world_size() is not None):
+        if config.moe_reduce_memory_num_layers_list is not None:
+            moe_reduce_memory_num_layers = \
+                config.moe_reduce_memory_num_layers_list[parallel_state.get_virtual_pipeline_model_parallel_rank()]
+
+    else:
+        if config.moe_reduce_memory_num_layers_list is not None:
+            moe_reduce_memory_num_layers = \
+                config.moe_reduce_memory_num_layers_list[parallel_state.get_pipeline_model_parallel_rank()]
+
+    full_recompute_layers = moe_reduce_memory_num_layers
+
+    if full_recompute_layers:
+        if recompute_priority < full_recompute_layers:
+            # Do level1 recomputation
+            return False
+        else:
+            return True
+    else:
+        return False
+
 @dataclass
 class TransformerBlockSubmodules:
     """
@@ -168,6 +280,24 @@ def _get_block_submodules(
     else:
         raise Exception(f"specialize for {type(spec).__name__}.")
 
+class NoopTransformerLayer(MegatronModule):
+    def __init__(self, layer_number):
+        super().__init__(None)
+        self.layer_number = layer_number
+
+    def forward(self,
+        hidden_states,
+        attention_mask=None,
+        context=None,
+        context_mask=None,
+        rotary_pos_emb=None,
+        rotary_pos_cos=None,
+        rotary_pos_sin=None,
+        attention_bias=None,
+        inference_params=None,
+        packed_seq_params=None,
+        sequence_len_offset=None,):
+        return hidden_states.clone(), context
 
 class TransformerBlock(MegatronModule):
     """Transformer class."""
@@ -186,6 +316,7 @@ class TransformerBlock(MegatronModule):
         self.post_layer_norm = post_layer_norm
         self.pre_process = pre_process
         self.post_process = post_process
+        self.recompute_num_layers_list = config.recompute_num_layers_list
         # Dictionary to store CUDA graphs. Number of items in the dictionary = len(self.layers).
         # Item `i` in the dictionary is a list of `N` CUDA graphs for layer 'i' where N is the
         # number of microbatches. Multiple CUDA graphs per layer is required to support
@@ -225,6 +356,30 @@ class TransformerBlock(MegatronModule):
         self.num_layers_per_pipeline_rank = len(self.layers)
         self.tp_only_amax_red = config.tp_only_amax_red
 
+    def _get_layer_offset(self):
+        num_layers = self.config.num_layers
+        pipeline_rank = parallel_state.get_pipeline_model_parallel_rank()
+
+        num_layers_per_pipeline_rank = (
+            num_layers // parallel_state.get_pipeline_model_parallel_world_size()
+        )
+
+        if parallel_state.get_virtual_pipeline_model_parallel_world_size() is not None:
+            vp_rank = parallel_state.get_virtual_pipeline_model_parallel_rank()
+            vp_size = parallel_state.get_virtual_pipeline_model_parallel_world_size()
+
+            total_num_layers = num_layers
+            num_layers_per_virtual_rank = num_layers_per_pipeline_rank // vp_size
+            total_virtual_chunks = total_num_layers // vp_size
+            offset = vp_rank * total_virtual_chunks + (pipeline_rank * num_layers_per_virtual_rank)
+
+        else:
+            # Each stage gets a contiguous set of layers.
+            if parallel_state.get_pipeline_model_parallel_world_size() > 1:
+                offset = pipeline_rank * num_layers_per_pipeline_rank
+            else:
+                offset = 0
+        return offset
     def _build_layers(self):
         # Transformer layers.
         # @jcasper can we improve how we deal with layer_number?
@@ -233,6 +388,10 @@ class TransformerBlock(MegatronModule):
         #     coeff = self.layer_number
         #     self.norm_factor *= coeff
         def build_layer(layer_spec, layer_number):
+            global_layer_number = self._get_layer_offset() + layer_number
+            if (isinstance(self.config.empty_layers, set)
+                    and global_layer_number - 1 in self.config.empty_layers):
+                return NoopTransformerLayer(global_layer_number)
             return build_module(layer_spec, config=self.config, layer_number=layer_number)
 
         # offset is implicit in TransformerLayer
@@ -256,6 +415,11 @@ class TransformerBlock(MegatronModule):
         else:
             self.final_layernorm = None  # Either this or nn.Identity
 
+        for layer in self.layers:
+            if isinstance(layer, NoopTransformerLayer):
+                continue
+            if whether_recompute_norm(self.config, layer.layer_number):
+                layer.forward = types.MethodType(norm_recompute_forward, layer)
     def _get_layer(self, layer_number: int):
         return self.layers[layer_number]
 

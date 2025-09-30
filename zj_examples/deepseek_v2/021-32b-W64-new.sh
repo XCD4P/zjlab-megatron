@@ -180,8 +180,8 @@ moe_options=" \
     --v-head-dim ${V_HEAD_DIM} \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
+    --moe-router-topk-scaling-factor 2.643 \
     "
-    # --moe-router-topk-scaling-factor 2.643
 
 elif [ $MODEL_SIZE = MINI ]; then
 HIDDEN_SIZE=2048
@@ -507,6 +507,8 @@ megatron_options="  \
         --tensorboard-queue-size 1 \
         --log-timers-to-tensorboard \
         --log-validation-ppl-to-tensorboard \
+        --log-mfu \
+        --mfu-base-value 280 \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
         --num-workers 8 \
@@ -535,16 +537,20 @@ megatron_options="  \
         --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
+        "
+
+optimized_options="
         --moe-router-force-load-balancing \
         --use-flash-fusion \
         --moe-grouped-gemm \
         --moe-grouped-gemm-local \
+        --moe-permute-use-dense \
+        --moe-permute-fusion \
+        --moe-alltoall-overlap-comm \
         "
         # --max-padding-length ${PAD_LEN} \
         # --moe-expert-capacity-factor 1 \
         # --context-parallel-size ${CP} \
-        # --log-mfu \
-        # --mfu-base-value 280 \
         # --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         # --use-cpu-initialization \
         # --no-bias-dropout-fusion \
@@ -572,6 +578,7 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_mx.py
  ${swa_options} \
  ${save_ckpt_options} \
  ${dataset_type_options} \
+ ${optimized_options} \
  2>&1 | tee ${LOG_FILE}
  "
 # ${cpt_continue_options} \

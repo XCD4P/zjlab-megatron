@@ -954,6 +954,9 @@ def _add_network_size_args(parser):
     group.add_argument('--use-rotary-position-embeddings', action='store_true',
                        help='Use rotary positional embeddings or not. '
                        'Deprecated: use --position-embedding-type')
+    group.add_argument('--use-rotary-emb-implement', type=str, default='apex',
+                       choices=['apex', 'flash_attn'],
+                       help='Position embedding implement.')
     group.add_argument('--rotary-base', type=int, default=10000,
                        help='Base to use for rotary positional embeddings, default 10000')
     group.add_argument('--rotary-percent', type=float, default=1.0,
@@ -1131,6 +1134,10 @@ def _add_logging_args(parser):
                        help='Path to save the wandb results locally.')
     group.add_argument('--logging-level', type=int, default=None,
                        help='Set default logging level')
+    group.add_argument('--log-mfu', action='store_true',
+                       help='Set default logging level')
+    group.add_argument('--mfu-base-value', type=int, default=280,
+                       help='Set default logging level')
     return parser
 
 
@@ -1237,6 +1244,32 @@ def _add_training_args(parser):
                        'uniformly divided recompute unit, '
                        '2) block: the number of individual Transformer layers '
                        'to recompute within each pipeline stage.')
+    """pipeline num layers and recompute num layers list definition"""
+    group.add_argument('--pipline-num-layers-list', type=moe_freq_type, default=None,
+                       help='a list of number of layers for each pipeline rank.')
+    group.add_argument('--recompute-num-layers-list', type=moe_freq_type, default=None,
+                       help='a list of recompute number of layers for each pipeline rank.')
+    group.add_argument('--enable-recompute-layers-per-pp-rank',
+                       action='store_true', default=False,
+                       help='If enabled, --recompute-num-layers will mean the number of '
+                       'layers recomputed in each pp rank. Otherwise it means the number '
+                       'of layers recomputed in each vpp rank. Only affect in Mcore')
+    group.add_argument('--granular-recompute-activation-func', action='store_true',
+                       help='Granular recompute the activation func. in FFN layers.')
+    group.add_argument('--granular-recompute-activation-func-num-layers', type=int, default=None,
+                       help='Can be used together with "--recompute-method block." '
+                       'and "--recompute-num-layers". ')
+    group.add_argument('--granular-recompute-activation-func-num-layers-list', nargs='+', type=int, default=None,
+                       help='Unbalanced granular recompute activation func num layers, can be used together with norm recompute.')
+    group.add_argument('--granular-recompute-norm', action='store_true',
+                       help='Granular recompute norm in Transformer Layers, if setting this args without'
+                       'setting granular-recompute-norm-num-layers, it will recompute norm in all'
+                       'transformer layers')
+    group.add_argument('--granular-recompute-norm-num-layers', type=int, default=None,
+                       help='Granular recompute norm num layers, can be used together with activation func recompute. ')
+    group.add_argument('--granular-recompute-norm-num-layers-list', nargs='+', type=int, default=None,
+                       help='Unbalanced granular recompute norm num layers, can be used together with activation func recompute. ')
+
     group.add_argument('--no-clone-scatter-output-in-embedding', action='store_false',
                        help='If not set, clone the output of the scatter in embedding layer to GC original tensor.',
                        dest='clone_scatter_output_in_embedding')
@@ -1340,6 +1373,9 @@ def _add_training_args(parser):
                        help='Disable bias and swiglu fusion, the fusion is '
                        'available only when using megatron-core.',
                        dest='bias_swiglu_fusion')
+    group.add_argument('--use-flash-fusion', action='store_true',
+                       help='use flash fusion instead of jit fusion, Only '
+                       ' effect when fusion is open.')
     group.add_argument('--no-bias-dropout-fusion', action='store_false',
                        help='Disable bias and dropout fusion.',
                        dest='bias_dropout_fusion')
@@ -1410,8 +1446,6 @@ def _add_training_args(parser):
     group.add_argument('--disable-tp-comm-split-rs', action='store_false',
                        help='Disables the Reduce-Scatter overlap with fprop GEMM.',
                        dest='tp_comm_split_rs')
-    group.add_argument('--use-flash-fusion', action='store_true',
-                       help='Use flash fusion instead of jit fusion')
     return parser
 
 
@@ -2081,18 +2115,47 @@ def _add_moe_args(parser):
                        help='Enable overlapping between shared expert computations and dispatcher communications. '
                        'Without this, the shared epxerts execute after the routed experts. '
                        'Only effective when moe-shared-expert-intermediate-size is set.')
-    group.add_argument('--moe-router-load-balancing-type', type=str,
-                       choices=['aux_loss', 'sinkhorn', 'none'],
-                       default='aux_loss',
-                       help='Determines the load balancing strategy for the router. "aux_loss" corresponds to the load balancing loss used in GShard and SwitchTransformer, "sinkhorn" corresponds to the balancing algorithm used in S-BASE, and "none" implies no load balancing. The default is "aux_loss".')
-    group.add_argument('--moe-router-topk', type=int, default=2,
-                       help='Number of experts to route to for each token. The default is 2.')
-    group.add_argument('--moe-router-pre-softmax', action='store_true',
-                       help='Enable pre-softmax routing for MoE, which means softmax is before the top-k selection. By default, softmax is done after top-k.')
     group.add_argument('--moe-grouped-gemm', action='store_true',
                        help='When there are multiple experts per rank, launch multiple local GEMM kernels in multiple streams to improve the utilization and performance with GroupedLinear in TransformerEngine.')
     group.add_argument('--moe-grouped-gemm-local', action='store_true',
                        help='When it is applied, use GroupedMLP instead of TEGroupedMLP')
+    group.add_argument('--moe-router-load-balancing-type', type=str,
+                       choices=['aux_loss', 'sinkhorn', 'none'],
+                       default='aux_loss',
+                       help='Determines the load balancing strategy for the router. "aux_loss" corresponds to the load balancing loss used in GShard and SwitchTransformer, "sinkhorn" corresponds to the balancing algorithm used in S-BASE, and "none" implies no load balancing. The default is "aux_loss".')
+    group.add_argument('--moe-router-dtype', type=str, 
+                       choices=['fp32', 'fp64'], 
+                       default=None,
+                       help='Data type for routing computation and expert output weighted averaging. '
+                            'Fp32/fp64 enhances numerical stability, especially with numerous experts. '
+                            'The perf impact should be negligible when used with permute fusion. '
+                            'None means no changes for dtype.')
+    group.add_argument('--moe-router-score-function', type=str,
+                       choices=['softmax', 'sigmoid'],
+                       default='softmax',
+                       help='Score function for MoE TopK routing. Can be "softmax" or "sigmoid".')
+    group.add_argument('--moe-router-topk', type=int, default=2,
+                       help='Number of experts to route to for each token. The default is 2.')
+    group.add_argument('--moe-router-pre-softmax', action='store_true',
+                       help='Enable pre-softmax routing for MoE, which means softmax is before the top-k selection. By default, softmax is done after top-k.')
+    group.add_argument('--moe-router-num-groups', type=int, default=None,
+                       help='Number of groups to divide experts into for group-limited routing. When using group-limited routing: 1) Experts are divided into equal-sized groups, 2) For each token, a subset of groups are selected based on routing scores (sum of top-2 expert scores within each group), 3) From these selected groups, moe_router_topk experts are chosen.'
+                       'Two common use cases: 1) Device-limited routing: Set equal to expert parallel size (EP) to limit each token to experts on a subset of devices (See DeepSeek-V2: https://arxiv.org/pdf/2405.04434) 2) Node-limited routing: Set equal to number of nodes in EP group to limit each token to experts on a subset of nodes (See DeepSeek-V3: https://arxiv.org/pdf/2412.19437)')
+    group.add_argument('--moe-router-group-topk', type=int, default=None,
+                       help='Number of selected groups for group-limited routing.')
+    group.add_argument('--moe-router-topk-scaling-factor', type=float, default=None,
+                       help='Scaling factor for routing score in top-k selection, only works when --moe-router-pre-softmax enabled. Defaults to None, which means no scaling.')
+    group.add_argument('--moe-router-enable-expert-bias', action='store_true',
+                       help='TopK routing with dynamic expert bias in the aux-loss-free load balancing strategy. '
+                       'The routing decision is based on the sum of the routing scores and the expert bias. '
+                       'See https://arxiv.org/abs/2408.15664 for details.')
+    group.add_argument('--moe-router-bias-update-rate', type=float, default=1e-3,
+                       help='Expert bias update rate in the aux-loss-free load balancing strategy. '
+                       'The expert bias is updated based on the number of assigned tokens to each expert in a global batch, '
+                       'where the bias is increased for the experts with less assigned tokens and decreased for the experts with more assigned tokens. '
+                       'The default value 1e-3 is same as that used in DeepSeekV3.')
+    group.add_argument('--moe-router-force-load-balancing', action='store_true',
+                       help='[Experimental] Force override routing to balance token distribution using random logits for MoE routers, supporting naive top-k and group-limited top-k. This experimental feature is for benchmarking purposes only!')
     group.add_argument('--moe-aux-loss-coeff', type=float, default=0.0,
                        help='Scaling coefficient for the aux loss: a starting value of 1e-2 is recommended.')
     group.add_argument('--moe-z-loss-coeff', type=float, default=None,
@@ -2103,6 +2166,8 @@ def _add_moe_args(parser):
                        choices=['allgather', 'alltoall', 'alltoall_seq'],
                        default='allgather',
                        help="The type of token dispatcher to use. The default is 'allgather'. Options are 'allgather', 'alltoall' and 'alltoall_seq'. We recommend using 'alltoall' when applying expert parallelism. For more information, please refer to the documentation in core/moe/README.")
+    group.add_argument('--moe-alltoall-overlap-comm', action='store_true',
+                       help='Use moe alltoall overlap comm.')
     group.add_argument('--moe-per-layer-logging', action='store_true',
                        help='Enable per-layer logging for MoE, currently supports auxiliary loss and z loss.')
     # Token dropping arguments
@@ -2119,9 +2184,27 @@ def _add_moe_args(parser):
     group.add_argument('--moe-use-upcycling', action='store_true',
                        help='Load a checkpoint of a dense model, convert it into an MoE model, and save the converted model to the path specified by --save. '
                        'Upcycling is implemented on the top of distributed checkpointing, so it supports parallel modes different from the dense model.')
-    group.add_argument('--moe-router-force-load-balancing', action='store_true',
-                       help='Force load balance in moe router, only for test use')
-
+    group.add_argument('--moe-permute-fusion', action='store_true',
+                       help='Fuse token rearrangement ops during token dispatching.')
+    group.add_argument('--moe-permute-use-dense', action='store_true',
+                       help='moe use dense permute')
+    group.add_argument('--moe-router-fusion', action='store_true',
+                       help='moe use fuse router')
+    group.add_argument('--norm-topk-prob', action='store_true',
+                       help='Normalize the topk weight, only affect in softmax score function') 
+    group.add_argument("--moe-reduce-memory", type=str, default='disable',
+                       choices=['disable', 'level0', 'level1'],
+                       help="Save activation memory in moe layer.")
+    group.add_argument('--moe-reduce-memory-num-layers', type=int, default=None,
+                       help='the number of layers using moe-reduce-memory level1'
+                            'in each pp stage.')
+    group.add_argument('--moe-reduce-memory-num_layers-list', nargs='+', type=int, default=None,
+                       help='Unbalanced numbers of layers using moe-reduce-memory level1'
+                            'in each pp stage.')
+    group.add_argument('--moe-adaptive-recompute', action='store_true',
+                       help='adaptive recompute layers in moe by moe adaptive recompute scale')
+    group.add_argument('--moe-adaptive-recompute-scale', type=float, default=2.0,
+                       help='moe adaptive recompute scale, if sum of tokens of local experts is larger than the scale, will enable recompute')               
     return parser
 
 def _add_mla_args(parser):

@@ -9,7 +9,7 @@ import torch
 from megatron.core import parallel_state
 from megatron.core.tensor_parallel import gather_from_sequence_parallel_region
 from megatron.core.transformer.module import MegatronModule
-from megatron.core.transformer.moe.moe_utils import (
+from .moe_utils import (
     MoEAuxLossAutoScaler,
     apply_random_logits,
     save_to_aux_losses_tracker,

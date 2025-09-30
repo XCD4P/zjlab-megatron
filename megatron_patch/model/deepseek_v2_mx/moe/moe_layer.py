@@ -9,20 +9,17 @@ import torch
 from megatron.core import parallel_state, tensor_parallel
 from megatron.core.transformer.module import MegatronModule
 from megatron.core.transformer.moe.legacy_a2a_token_dispatcher import MoEAlltoAllSEQTokenDispatcher
-from megatron.core.transformer.moe.router import TopKRouter
-from megatron.core.transformer.moe.token_dispatcher import (
+from .router import TopKRouter
+from .token_dispatcher import (
     MoEAllGatherTokenDispatcher,
     MoEAlltoAllTokenDispatcher,
 )
-# from megatron.core.transformer.mlp import MLPSubmodules
-# from megatron.core.transformer.moe.experts import GroupedMLP, SequentialMLP, TEGroupedMLP
-# from megatron.core.transformer.moe.shared_experts import SharedExpertMLP
 from megatron.core.transformer.spec_utils import ModuleSpec
 from megatron.core.transformer.transformer_config import TransformerConfig
 
 from .experts import GroupedMLP, SequentialMLP, TEGroupedMLP
 from .shared_experts import SharedExpertMLP
-from ..mlp import MLPSubmodules
+from ..mlp import MLPSubmodules, MLP
 
 @dataclass
 class MoESubmodules:
@@ -45,15 +42,11 @@ class BaseMoELayer(MegatronModule, ABC):
         self.expert_parallel_size = parallel_state.get_expert_model_parallel_world_size()
         assert self.expert_parallel_size > 0, "Expected non-negative expert parallel size"
 
-        if self.config.moe_extended_tp:
-            self.num_local_experts = self.config.num_moe_experts
-            local_expert_indices_offset = 0
-        else:
-            assert self.config.num_moe_experts % self.expert_parallel_size == 0
-            self.num_local_experts = self.config.num_moe_experts // self.expert_parallel_size
-            local_expert_indices_offset = (
-                parallel_state.get_expert_model_parallel_rank() * self.num_local_experts
-            )
+        assert self.config.num_moe_experts % self.expert_parallel_size == 0
+        self.num_local_experts = self.config.num_moe_experts // self.expert_parallel_size
+        local_expert_indices_offset = (
+            parallel_state.get_expert_model_parallel_rank() * self.num_local_experts
+        )
 
         self.use_shared_expert = self.config.moe_shared_expert_intermediate_size is not None
         self.shared_expert_overlap = self.config.moe_shared_expert_overlap
@@ -77,6 +70,7 @@ class BaseMoELayer(MegatronModule, ABC):
         """Set the layer number for the MoE layer."""
         self.layer_number = layer_number
         self.router.set_layer_number(layer_number)
+        self.experts.set_layer_number(layer_number)
 
 
 class MoELayer(BaseMoELayer):
@@ -98,12 +92,9 @@ class MoELayer(BaseMoELayer):
 
         # Initialize experts
         if self.config.moe_grouped_gemm:
-            # print(self.submodules.experts)
             if isinstance(self.submodules.experts, MLPSubmodules) and (not self.config.moe_grouped_gemm_local): 
-                # print("Moe grouped gemm applied, using TEGroupedMLP")
                 self.experts = TEGroupedMLP(self.num_local_experts, self.config, self.submodules.experts)
             else:
-                # print("Moe grouped gemm applied, using local GroupedMLP")
                 self.experts = GroupedMLP(self.num_local_experts, self.config)
         else:
             assert isinstance(self.submodules.experts, MLPSubmodules)
@@ -131,11 +122,17 @@ class MoELayer(BaseMoELayer):
 
         # Initialize shared experts
         if self.use_shared_expert:
-            self.shared_experts = SharedExpertMLP(self.config, self.submodules.shared_experts)
-            if self.shared_expert_overlap:
-                self.token_dispatcher.set_shared_experts(self.shared_experts)
+            if not self.config.moe_alltoall_overlap_comm:
+                self.shared_experts = SharedExpertMLP(self.config, self.submodules.shared_experts)
+                if self.shared_expert_overlap:
+                    self.token_dispatcher.set_shared_experts(self.shared_experts)
+            else:
+                # should see into mx moe.layers
+                from .layers import ColumnParallelLinear, RowParallelLinear
+                self.shared_experts = MLP(config, MLPSubmodules(linear_fc1=ColumnParallelLinear,
+                                                linear_fc2=RowParallelLinear,), shared_expert=True)
 
-    def forward(self, hidden_states: torch.Tensor):
+    def forward_ori(self, hidden_states: torch.Tensor):
         if (
             self.training
             and self.config.tensor_model_parallel_size > 1
@@ -166,3 +163,17 @@ class MoELayer(BaseMoELayer):
             output, mlp_bias = custom_forward(hidden_states)
 
         return output, mlp_bias
+
+    def forward_overlap_alltoall(self, hidden_states: torch.Tensor):
+        from .moe_layer_overlap import MoELayerOverlapAll2All
+        if self.shared_experts is not None: 
+            self.shared_experts.set_layer_number(self.layer_number)
+        if self.config.moe_alltoall_overlap_comm:
+            return MoELayerOverlapAll2All.apply(hidden_states, self)
+        else:
+            raise ValueError("Only alltoall is supported")
+    def forward(self, hidden_states: torch.Tensor):
+        if self.config.moe_alltoall_overlap_comm:
+            return self.forward_overlap_alltoall(hidden_states)
+        else:
+            return self.forward_ori(hidden_states)

@@ -30,6 +30,8 @@ try:
 except:
     swiglu_apex = None
 
+from .transformer_block import whether_recompute_activation, only_recompute_activation
+# from megatron.core.tensor_parallel.random import CheckpointWithoutOutput
 
 @dataclass
 class MLPSubmodules:
@@ -60,6 +62,7 @@ class MLP(MegatronModule):
         submodules: MLPSubmodules,
         is_expert: bool = False,
         input_size: int = None,
+        shared_expert=False,
     ):
         super().__init__(config=config)
 
@@ -67,48 +70,81 @@ class MLP(MegatronModule):
 
         self.input_size = input_size if input_size != None else self.config.hidden_size
 
-        # If this is a gated linear unit we double the output width see https://arxiv.org/pdf/2002.05202.pdf
-        # ffn_hidden_size = self.config.ffn_hidden_size
-        if is_expert is True:
+        # If this is a gated linear unit we double the output width 
+        # see https://arxiv.org/pdf/2002.05202.pdf
+        if shared_expert: 
+            ffn_hidden_size = self.config.moe_shared_expert_intermediate_size
+        elif is_expert and self.config.moe_ffn_hidden_size != None:
+            # Experts read ffn_hidden_size from config.moe_ffn_hidden_size
             ffn_hidden_size = self.config.moe_ffn_hidden_size
         else:
+            # Normal MLPs read ffn_hidden_size from config.ffn_hidden_size
             ffn_hidden_size = self.config.ffn_hidden_size
         if self.config.gated_linear_unit:
             ffn_hidden_size *= 2
 
-        self.linear_fc1 = build_module(
-            submodules.linear_fc1,
-            self.input_size,
-            ffn_hidden_size,
-            config=self.config,
-            init_method=self.config.init_method,
-            gather_output=False,
-            bias=self.config.add_bias_linear,
-            skip_bias_add=True,
-            is_expert=is_expert,
-            tp_comm_buffer_name='fc1',
-        )
+        if shared_expert:
+            self.linear_fc1 = build_module(
+                submodules.linear_fc1,
+                self.input_size,
+                ffn_hidden_size,
+                config=self.config,
+                init_method=self.config.init_method,
+                gather_output=False,
+                bias=self.config.add_bias_linear,
+                skip_bias_add=True,
+                is_expert=is_expert,
+                tp_comm_buffer_name='fc1',
+                shared_expert=shared_expert
+            )
+        else:
+            self.linear_fc1 = build_module(
+                submodules.linear_fc1,
+                self.input_size,
+                ffn_hidden_size,
+                config=self.config,
+                init_method=self.config.init_method,
+                gather_output=False,
+                bias=self.config.add_bias_linear,
+                skip_bias_add=True,
+                is_expert=is_expert,
+                tp_comm_buffer_name='fc1',
+            )
 
         self.activation_func = self.config.activation_func
 
-        self.linear_fc2 = build_module(
-            submodules.linear_fc2,
-            self.config.ffn_hidden_size,
-            self.config.hidden_size,
-            config=self.config,
-            init_method=self.config.output_layer_init_method,
-            bias=self.config.add_bias_linear,
-            input_is_parallel=True,
-            skip_bias_add=True,
-            is_expert=is_expert,
-            tp_comm_buffer_name='fc2',
-        )
+        if shared_expert:
+            self.linear_fc2 = build_module(
+                submodules.linear_fc2,
+                self.config.moe_shared_expert_intermediate_size,
+                self.config.hidden_size,
+                config=self.config,
+                init_method=self.config.output_layer_init_method,
+                bias=self.config.add_bias_linear,
+                input_is_parallel=True,
+                skip_bias_add=True,
+                is_expert=is_expert,
+                tp_comm_buffer_name='fc2',
+                shared_expert=shared_expert
+            )
+        else:
+            self.linear_fc2 = build_module(
+                submodules.linear_fc2,
+                self.config.ffn_hidden_size,
+                self.config.hidden_size,
+                config=self.config,
+                init_method=self.config.output_layer_init_method,
+                bias=self.config.add_bias_linear,
+                input_is_parallel=True,
+                skip_bias_add=True,
+                is_expert=is_expert,
+                tp_comm_buffer_name='fc2',
+            )
+        self.shared_expert = shared_expert
 
-    def forward(self, hidden_states):
-        """Perform the forward pass through the MLP block."""
-        # [s, b, 4 * h/p]
-        intermediate_parallel, bias_parallel = self.linear_fc1(hidden_states)
+    def activation_function(self, *function_args):
 
+        intermediate_parallel, bias_parallel = function_args
         if self.config.bias_activation_fusion:
             if self.activation_func == F.gelu:
                 if self.config.gated_linear_unit:
@@ -132,6 +168,7 @@ class MLP(MegatronModule):
                     )
             else:
                 raise ValueError("Only support fusion of gelu and swiglu")
+
         else:
             if bias_parallel is not None:
                 intermediate_parallel = intermediate_parallel + bias_parallel
@@ -145,10 +182,62 @@ class MLP(MegatronModule):
             else:
                 intermediate_parallel = self.activation_func(intermediate_parallel)
 
+        return intermediate_parallel
+
+    def set_layer_number(self, layer_number):
+        self.layer_number = layer_number
+
+    def forward_ori(self, hidden_states):
+        # [s, b, 4 * h/p]
+        intermediate_parallel, bias_parallel = self.linear_fc1(hidden_states)
+        intermediate_parallel = self.activation_function(intermediate_parallel, bias_parallel)
         # [s, b, h]
         output, output_bias = self.linear_fc2(intermediate_parallel)
-
         return output, output_bias
+
+    def forward(self, hidden_states, moe_ctx=None):
+        self.layer_number = getattr(self, "layer_number", None)
+        # is_recompute_activation = whether_recompute_activation(self.config, self.layer_number)
+        #
+        # if not (is_recompute_activation or self.config.moe_reduce_memory != "disable"):
+        return self.forward_ori(hidden_states)
+
+        # elif self.config.moe_reduce_memory == "level1" and not only_recompute_activation(self.config, self.layer_number):
+        #     if self.shared_expert:
+        #         fc1_out_parallel, bias_parallel = self.linear_fc1(hidden_states)
+        #         act_out_parallel = self.activation_function(fc1_out_parallel, bias_parallel)
+        #         output, output_bias = self.linear_fc2(act_out_parallel)
+        #         fc1_out_parallel.untyped_storage().resize_(0)
+        #         act_out_parallel.untyped_storage().resize_(0)
+        #         moe_ctx.shared_fc1_out = fc1_out_parallel
+        #         moe_ctx.shared_act_out = act_out_parallel
+        #     else:
+        #         return self.forward_ori(hidden_states)
+        # else:
+        #     # [s, b, 4 * h/p]
+        #     intermediate_parallel, bias_parallel = self.linear_fc1(hidden_states)
+        #     if not is_recompute_activation:
+        #         intermediate_parallel = self.activation_function(intermediate_parallel, bias_parallel)
+        #     else:
+        #         self.activation_checkpoint_manager = CheckpointWithoutOutput()
+        #         intermediate_parallel = self.activation_checkpoint_manager.checkpoint(self.activation_function,
+        #                                                                             False,
+        #                                                                             intermediate_parallel,
+        #                                                                             bias_parallel)
+        #         output, output_bias = self.linear_fc2(intermediate_parallel)
+        #         # discard the output of the activation function,
+        #         # which will be restored by recomputation during backward.
+        #         self.activation_checkpoint_manager.discard_output()
+        #
+        #         # when backward to output of dense_4h_to_h,
+        #         # recompute and restore the output of activation function.
+        #         if output.requires_grad:
+        #             output.register_hook(self.activation_checkpoint_manager.recompute)
+        #         return output, output_bias                
+        #     # [s, b, h]
+        #     output, output_bias = self.linear_fc2(intermediate_parallel)
+        #
+        # return output, output_bias
 
     def sharded_state_dict(
         self, prefix: str = '', sharded_offsets: tuple = (), metadata: Optional[dict] = None

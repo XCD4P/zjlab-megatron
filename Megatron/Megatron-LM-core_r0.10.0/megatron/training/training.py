@@ -1137,12 +1137,12 @@ def training_log(loss_dict, total_loss_dict, learning_rate, decoupled_learning_r
                     wandb_writer.log({'throughput': throughput}, iteration)
                     wandb_writer.log({'token_throughput': token_throughput}, iteration)
 
-        mfu_base_value = 280
-        mfu = throughput / mfu_base_value * 100
-        log_string += f' mfu (TFLOPs/{mfu_base_value}): {mfu:.1f} |'
-        # if args.log_mfu:
+        mfu = throughput / args.mfu_base_value * 100
+        if args.log_mfu:
+            log_string += f' mfu (TFLOPs/{args.mfu_base_value}): {mfu:.2f} |'
         # if writer and args.log_mfu_to_tensorboard:
-        #     writer.add_scalar(f'mfu (TFLOPs/{args.mfu_base_value})', mfu, iteration)
+        if writer:
+            writer.add_scalar(f'mfu (TFLOPs/{args.mfu_base_value})', mfu, iteration)
 
         assert learning_rate is not None
         # Decoupled_learning_rate should be not None only on first and last pipeline stage.

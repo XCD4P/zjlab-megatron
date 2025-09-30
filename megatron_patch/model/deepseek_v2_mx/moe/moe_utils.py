@@ -1034,7 +1034,7 @@ def track_moe_metrics(
     clear_aux_losses_tracker()
 
 
-def permute_dense(tokens, indices, num_out_tokens: int = None, padded_mode: bool = False,moe_permute_use_fused=False):
+def permute_dense(tokens, indices, num_out_tokens: int = None, padded_mode: bool = False, moe_permute_use_fused=False):
     """Permute the tokens based on the indices. Token with the same index will be grouped together.
        The input indices shape is [tokens, top_k], it indicates which experts were selected by each token separately.
     Args:
