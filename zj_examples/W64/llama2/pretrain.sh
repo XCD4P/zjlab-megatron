@@ -54,7 +54,7 @@ cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
 # export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.10:${MEGATRON_PATH}/megatron_patch/megatron_patch_730
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.10:${MEGATRON_PATH}/megatron_patch/megatron_patch_nh
 MODEL_SIZE=${MODEL_SIZE:-7B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-2048}

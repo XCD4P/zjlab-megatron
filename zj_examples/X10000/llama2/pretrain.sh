@@ -56,7 +56,7 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.12:${MEGATRON_PATH}/megatron_patch/megatron_patch_730:$PYTHONPATH
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.12:${MEGATRON_PATH}/megatron_patch/megatron_patch_nh:$PYTHONPATH
 
 MODEL_SIZE=${MODEL_SIZE:-7B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
