@@ -73,6 +73,7 @@ class Encoder(object):
                 assert t1 == t2, "The user input_ids are not a prefix of the full input_ids!"
 
             y_ids = [-100] * (len(input_ids) - 1) + all_ids[len(input_ids):] + [-100]
+            all_ids[-1] = - 1 - all_ids[-1]
 
             if sum(sentence_lens) + len(all_ids) > self.seq_length:
                 if self.seq_length > sum(sentence_lens):
@@ -238,7 +239,8 @@ def get_args():
         '--patch-tokenizer-type',
         type=str,
         required=True,
-        choices=['Qwen2Tokenizer', 'LLamaTokenizer', 'DeepSeekV2Tokenizer', 'LLama3Tokenizer'],
+        # choices=['Qwen2Tokenizer', 'LLamaTokenizer', 'DeepSeekV2Tokenizer', 'LLama3Tokenizer'],
+        choices=['Qwen2Tokenizer', 'Qwen3Tokenizer', 'LLamaTokenizer', 'DeepSeekV2Tokenizer', 'LLama3Tokenizer'],
         help='What type of tokenizer to use.',
     )
     group.add_argument('--load',

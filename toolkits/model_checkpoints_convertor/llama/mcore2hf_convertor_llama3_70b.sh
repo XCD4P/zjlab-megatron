@@ -8,16 +8,25 @@ echo ${conda_cmd}
 eval ${conda_cmd} 
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../../.. #zj-megatron
+ROOT_DIR=${ROOT_DIR}/../../..
 
-source_cmd="source ${ROOT_DIR}/zj-megatron/zj_examples/xpu_env.sh"
+TRANSFORMERS_DIR=${ROOT_DIR}/transformers_4.42.3
+# 如果 transformers 没安装，就安装到目标目录
+if [ ! -d "$TRANSFORMERS_DIR" ]; then
+    echo "Installing transformers==4.42.3 to $TRANSFORMERS_DIR ..."
+    pip install transformers==4.42.3 --target="$TRANSFORMERS_DIR"
+fi
+
+export PYTHONPATH="$TRANSFORMERS_DIR"
+
+source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
 
 MODEL_SIZE=70B
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/zj-megatron:${MEGATRON_PATH}/zj-megatron/Megatron
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 TP=${TP:-8}
