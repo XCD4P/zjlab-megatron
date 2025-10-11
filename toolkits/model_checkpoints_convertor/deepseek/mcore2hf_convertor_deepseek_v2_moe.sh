@@ -1,5 +1,5 @@
 #!/bin/bash
-set -ex
+set -e
 START_TIME=$SECONDS
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
@@ -7,7 +7,7 @@ echo ${conda_cmd}
 eval ${conda_cmd} 
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../../../
+ROOT_DIR=${ROOT_DIR}/../../..
 
 source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 echo ${source_cmd}
@@ -16,19 +16,20 @@ unset USE_FAST_BF16_FC
 
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-MP_PP0_LAYERS=13
+
+MP_PP0_LAYERS=${MP_PP0_LAYERS:-}
 TP=${TP:-1}
-PP=${PP:-2}
+PP=${PP:-1}
 EP=${EP:-4}
 
 MODEL_SIZE=A2.4B
 HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+SOURCE_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-hf
 
 PR=bf16
 TE=true
-MG2HF=false
+MG2HF=true
 
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
