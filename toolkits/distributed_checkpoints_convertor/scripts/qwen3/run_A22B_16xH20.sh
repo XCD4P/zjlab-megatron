@@ -29,7 +29,7 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=true # for PyTorch >= 2.6
 echo "PYTHONPATH: ${PYTHONPATH}"
 
-source ${ROOT_DIR}/zj_examples/xpu_env.sh
+source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh
 
 NUM_NODES=${WORLD_SIZE:-1}
 NODE_RANK=${RANK:-0}
