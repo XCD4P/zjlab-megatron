@@ -12,7 +12,7 @@ MASTER_PORT=${MASTER_PORT:-8899}
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=${ROOT_DIR}/../../..
 
-source_cmd="source ${ROOT_DIR}/zj_examples/xpu_env.sh"
+source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
