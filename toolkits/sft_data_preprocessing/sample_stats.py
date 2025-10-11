@@ -24,5 +24,3 @@ for jdict in fin:
 
 pd = pandas.Series(samples).map(len)
 print(pd.describe())
-
-
