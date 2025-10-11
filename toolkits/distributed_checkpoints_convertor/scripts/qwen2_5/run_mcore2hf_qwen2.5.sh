@@ -288,7 +288,7 @@ CONVERT_ARGS=(
     --logging-level 1
 )
  
-cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl/convert.py \ 
+cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl/convert.py \
     ${GPT_MODEL_ARGS[@]} \
     ${TRAINING_ARGS[@]} \
     ${MODEL_PARALLEL_ARGS[@]} \

@@ -112,10 +112,10 @@ if [ -z ${MASTER_PORT} ]; then
 fi
  
 DISTRIBUTED_ARGS=(
-    --nproc_per_node $GPUS_PER_NODE 
-    --nnodes $NUM_NODES 
+    --nproc_per_node $GPUS_PER_NODE
+    --nnodes $NUM_NODES
     --node_rank $NODE_RANK
-    --master_addr $MASTER_ADDR 
+    --master_addr $MASTER_ADDR
     --master_port $MASTER_PORT
 )
  
@@ -294,7 +294,7 @@ cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoint
     ${MODEL_PARALLEL_ARGS[@]} \
     ${EVAL_AND_LOGGING_ARGS[@]} \
     ${CONVERT_ARGS[@]} \
-    ${OTHER_ARGS[@]}" \
+    ${OTHER_ARGS[@]}"
     # --target-ckpt-format torch
     # distributed_backend
  
