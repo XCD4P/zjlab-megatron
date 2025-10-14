@@ -11,6 +11,8 @@ echo ${conda_cmd}
 eval ${conda_cmd} 
 source ../xpu_env.sh
 
+# fc autotune config
+export XBLAS_FC_AUTOTUNE_FILE="./fc_config/qwen3-32b-sft.tune"
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
