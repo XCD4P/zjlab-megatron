@@ -56,7 +56,7 @@ if [ $MODEL_SIZE = 32B ]; then
     EP=${EP:-4}
 elif [ $MODEL_SIZE = 236B ]; then
     GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-9600}
-    LR=${LR:0.00024}
+    LR=${LR:-0.00024}
     MIN_LR=${MIN_LR:-2.4e-05}
     PP=${PP:-16}
     EP=${EP:-8}
@@ -513,6 +513,7 @@ megatron_options="  \
         --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
+        --moe-router-force-load-balancing \
         "
         # --moe-expert-capacity-factor 1  \
         # --accumulate-bf16 \
@@ -523,8 +524,8 @@ fi
 
 if [ "${MODEL_SIZE}" = "236B" ]; then
     megatron_options="${megatron_options} \
-        --decoder-last-pipeline-num-layers 2 \
-        --decoder-first-pipeline-num-layers 2 \
+        --decoder-last-pipeline-num-layers 6 \
+        --decoder-first-pipeline-num-layers 6 \
     "
     echo "MODEL_SIZE is 236B, add --decoder-last-pipeline-num-layers 2 and --decoder-first-pipeline-num-layers 2"
 fi
