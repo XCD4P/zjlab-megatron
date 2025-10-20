@@ -2,6 +2,7 @@ import sys
 import os
 import re
 import json
+import logging
 import torch
 from functools import partial
 import copy
@@ -598,8 +599,36 @@ def save_mgmodel(mgmodel, args):
 def save_hfmodel(args, model):
     output_state_dict = model.state_dict()
     max_shard_size = "10GB"
-    from transformers.modeling_utils import WEIGHTS_INDEX_NAME, WEIGHTS_NAME, shard_checkpoint
-    shards, index = shard_checkpoint(output_state_dict, max_shard_size=max_shard_size)
+    from transformers.modeling_utils import WEIGHTS_INDEX_NAME, WEIGHTS_NAME
+    try:
+        from transformers.modeling_utils import shard_checkpoint
+        USE_TRANSFORMERS_SAVE = True
+    except:
+        from huggingface_hub.constants import (
+            SAFETENSORS_WEIGHTS_FILE_PATTERN,
+            SAFETENSORS_INDEX_FILE,
+        )
+        from huggingface_hub import split_torch_state_dict_into_shards
+        USE_TRANSFORMERS_SAVE = False
+    
+    if USE_TRANSFORMERS_SAVE:
+        shards, index = shard_checkpoint(output_state_dict, max_shard_size=max_shard_size)
+    else:
+        if not args.save_safetensors:
+            logging.warning("Since Transformer v4.47.0, the HF ckpt can only be saved with safetensors in the scripts.")
+        weight_file = SAFETENSORS_WEIGHTS_FILE_PATTERN
+        index_file = SAFETENSORS_INDEX_FILE
+        state_dict_split = split_torch_state_dict_into_shards(output_state_dict, max_shard_size=max_shard_size, 
+                                                              filename_pattern=weight_file)
+        shards = {}
+        for filename, tensors in state_dict_split.filename_to_tensors.items():
+            shards[filename] = {tensor: output_state_dict[tensor] for tensor in tensors}
+        if state_dict_split.is_sharded:
+            index = {
+                "metadata": state_dict_split.metadata,
+                "weight_map": state_dict_split.tensor_to_filename,
+            }
+            
     os.makedirs(args.save, exist_ok=True)
     for shard_file, shard in shards.items():
         if args.save_safetensors:
