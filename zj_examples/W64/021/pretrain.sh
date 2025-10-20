@@ -445,6 +445,7 @@ fi
 
         # --train-samples ${TOTAL_SAMPLES} \
         # --lr-warmup-samples ${LR_WARMUP_SAMPLES} \
+        # --lr-warmup-iters ${LR_WARMUP_ITERS} \
 LR_WARMUP_SAMPLES=${LR_WARMUP_SAMPLES:-8192000}
 TOTAL_SAMPLES=${TOTAL_SAMPLES:-24414062}
 megatron_options="  \
@@ -459,7 +460,6 @@ megatron_options="  \
         --init-method-std 0.006 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --lr-warmup-iters ${LR_WARMUP_ITERS} \
         --train-iters ${TRAIN_ITERS} \
         --exit-interval ${EXIT_INTERVAL} \
         --micro-batch-size ${MICRO_BATCH_SIZE} \
@@ -523,11 +523,15 @@ if [[ -z ${LOG_FILE} ]];then
 fi  
 
 if [ "${MODEL_SIZE}" = "236B" ]; then
+    # 移除 --train-iters ${TRAIN_ITERS} \
+    megatron_options=$(echo "${megatron_options}" | sed 's/--train-iters ${TRAIN_ITERS} \\/ /')
     megatron_options="${megatron_options} \
+        --train-samples ${TOTAL_SAMPLES} \
+        --lr-warmup-samples ${LR_WARMUP_SAMPLES} \
         --decoder-last-pipeline-num-layers 6 \
         --decoder-first-pipeline-num-layers 6 \
     "
-    echo "MODEL_SIZE is 236B, add --decoder-last-pipeline-num-layers 2 and --decoder-first-pipeline-num-layers 2"
+    echo "MODEL_SIZE is 236B, replaced --train-iters with --train-samples and --lr-warmup-samples, and added decoder pipeline layer settings"
 fi
 
 run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/021/pretrain_deepseek_021.py
