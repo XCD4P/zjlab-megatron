@@ -59,6 +59,9 @@ elif [ "${MODEL_SIZE}" = "A22B" ]; then
         MP_PP0_LAYERS=${MP_PP0_LAYERS:-6}
         MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-4}
     fi
+elif [ "${MODEL_SIZE}" = "8B" ]; then
+    RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
+    MP_AC_LAYERS=${MP_AC_LAYERS:-32}
 fi
 ### PARALLEL / BOOL OPTION ###
 
