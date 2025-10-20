@@ -460,7 +460,6 @@ megatron_options="  \
         --init-method-std 0.006 \
         --attention-dropout 0.0 \
         --hidden-dropout 0.0 \
-        --train-iters ${TRAIN_ITERS} \
         --exit-interval ${EXIT_INTERVAL} \
         --micro-batch-size ${MICRO_BATCH_SIZE} \
         --global-batch-size ${GLOBAL_BATCH_SIZE} \
@@ -523,8 +522,6 @@ if [[ -z ${LOG_FILE} ]];then
 fi  
 
 if [ "${MODEL_SIZE}" = "236B" ]; then
-    # 移除 --train-iters ${TRAIN_ITERS} \
-    megatron_options=$(echo "${megatron_options}" | sed 's/--train-iters ${TRAIN_ITERS} \\/ /')
     megatron_options="${megatron_options} \
         --train-samples ${TOTAL_SAMPLES} \
         --lr-warmup-samples ${LR_WARMUP_SAMPLES} \
@@ -533,6 +530,11 @@ if [ "${MODEL_SIZE}" = "236B" ]; then
     "
     echo "MODEL_SIZE is 236B, replaced --train-iters with --train-samples and --lr-warmup-samples, and added decoder pipeline layer settings"
     echo $megatron_options
+elif [ "${MODEL_SIZE}" = "32B" ]; then
+    megatron_options="${megatron_options} \
+        --train-iters ${TRAIN_ITERS} \
+    "
+    echo "Using --train-iters ${TRAIN_ITERS}"
 fi
 
 run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/021/pretrain_deepseek_021.py
