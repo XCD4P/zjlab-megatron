@@ -17,7 +17,7 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
-
+export XTE_DISABLE_EXTRA_STATE=1
 
 ### BASE CONFIG ###
 MODEL_SIZE=A3B

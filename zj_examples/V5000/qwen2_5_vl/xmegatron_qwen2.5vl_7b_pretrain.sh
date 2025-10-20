@@ -17,6 +17,7 @@ source ../xpu_env.sh
 
 export XME_USE_LOCAL_TE=false
 export XME_USE_TE_VERSION=1.13.0
+export XTE_DISABLE_EXTRA_STATE=1
 
 
 ENV=dsw
