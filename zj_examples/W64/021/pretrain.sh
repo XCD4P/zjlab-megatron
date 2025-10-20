@@ -532,6 +532,7 @@ if [ "${MODEL_SIZE}" = "236B" ]; then
         --decoder-first-pipeline-num-layers 6 \
     "
     echo "MODEL_SIZE is 236B, replaced --train-iters with --train-samples and --lr-warmup-samples, and added decoder pipeline layer settings"
+    echo $megatron_options
 fi
 
 run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/021/pretrain_deepseek_021.py
