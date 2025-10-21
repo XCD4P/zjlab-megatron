@@ -56,6 +56,7 @@ def parse_args(extra_args_provider=None, ignore_unknown_args=False):
     parser = _add_ft_package_args(parser)
     parser = _add_config_logger_args(parser)
     parser = _add_rerun_machine_args(parser)
+    parser = _add_sdma_comm_args(parser)
 
     # Custom arguments.
     if extra_args_provider is not None:
@@ -281,6 +282,22 @@ def validate_args(args, defaults={}):
         args.recompute_granularity = 'selective'
     del args.recompute_activations
 
+    if args.granular_recompute_norm_num_layers_list is not None:
+        if (not args.enable_recompute_layers_per_pp_rank) and (args.num_layers_per_virtual_pipeline_stage is not None):
+            vpp_size = args.num_layers // args.pipeline_model_parallel_size // args.num_layers_per_virtual_pipeline_stage
+            assert len(args.granular_recompute_norm_num_layers_list) == vpp_size, \
+                'granular_recompute_norm_num_layers_list should equal to vpp chunk size'
+        else:
+            assert len(args.granular_recompute_norm_num_layers_list) == args.pipeline_model_parallel_size, \
+                'granular_recompute_norm_num_layers_list should equal to pp model size'
+    if args.granular_recompute_activation_func_num_layers_list is not None:
+        if (not args.enable_recompute_layers_per_pp_rank) and (args.num_layers_per_virtual_pipeline_stage is not None):
+            vpp_size = args.num_layers // args.pipeline_model_parallel_size // args.num_layers_per_virtual_pipeline_stage
+            assert len(args.granular_recompute_activation_func_num_layers_list) == vpp_size, \
+                'granular_recompute_activation_func_num_layers_list should equal to vpp chunk size'
+        else:
+            assert len(args.granular_recompute_activation_func_num_layers_list) == args.pipeline_model_parallel_size, \
+                'granular_recompute_activation_func_num_layers_list should equal to pp model size'
     # Set input defaults.
     for key in defaults:
         # For default to be valid, it should not be provided in the
@@ -329,8 +346,9 @@ def validate_args(args, defaults={}):
         # Divisibility check not applicable for T5 models which specify encoder_num_layers
         # and decoder_num_layers.
         if args.num_layers is not None:
-            assert args.num_layers % args.transformer_pipeline_model_parallel_size == 0, \
-                'Number of layers should be divisible by the pipeline-model-parallel size'
+            if args.pipline_num_layers_list is None:
+                assert args.num_layers % args.transformer_pipeline_model_parallel_size == 0, \
+                    'Number of layers should be divisible by the pipeline-model-parallel size'
     if args.num_layers_per_virtual_pipeline_stage is not None:
         if args.overlap_p2p_comm:
             assert args.pipeline_model_parallel_size > 1, \
@@ -589,6 +607,11 @@ def validate_args(args, defaults={}):
     if args.tp_comm_overlap:
         assert args.sequence_parallel == True, 'Tensor parallel communication/GEMM overlap can happen only when sequence parallelism is enabled'
 
+    if args.moe_alltoall_overlap_comm:
+        assert args.moe_permute_use_dense == True, 'moe_alltoall_overlap_comm only support dense dispatcher'
+        assert args.expert_tensor_parallel_size is None or args.expert_tensor_parallel_size == args.tensor_model_parallel_size or args.expert_tensor_parallel_size == 1, \
+                'moe_alltoall_overlap_comm not support moe-tp with etp > 1'
+
     # disable async_tensor_model_parallel_allreduce when
     # model parallel memory optimization is enabled
     if args.sequence_parallel:
@@ -716,6 +739,26 @@ def validate_args(args, defaults={}):
         print('Warning: With non-parallel ckpt save and DistributedOptimizer,'
               ' it will be impossible to resume training with different parallelism.'
               ' Consider removing flag --no-ckpt-fully-parallel-save.')
+
+    if args.pipline_num_layers_list:
+        if args.pipeline_model_parallel_size == 1:
+            raise RuntimeError("--pipline-num-layers-list must use with pp > 1.")
+        if sum(args.pipline_num_layers_list) != args.num_layers:
+            raise RuntimeError("sum of pipeline_num_layers must equal num_layers")
+        if args.pipeline_model_parallel_size != len(args.pipline_num_layers_list):
+            raise RuntimeError("pipeline_model_parallel_size should be equal to the length of pipline_num_layers_list")
+
+    if args.recompute_num_layers_list:
+        if args.pipline_num_layers_list is None:
+            args.pipline_num_layers_list=[args.num_layers//args.pipeline_model_parallel_size for _ in range(args.pipeline_model_parallel_size)]
+        if args.pipeline_model_parallel_size != len(args.recompute_num_layers_list):
+            if args.enable_recompute_layers_per_pp_rank or args.num_layers_per_virtual_pipeline_stage is None:
+                raise RuntimeError("pipeline_model_parallel_size should be equal to the length of recompute_num_layers_list") 
+
+        for i, (p_size, r_size) in enumerate(zip(args.pipline_num_layers_list, args.recompute_num_layers_list)):
+            if r_size > p_size:
+                raise ValueError(f"the recompute size {r_size} must <= pipline size {p_size} ")
+
     if args.use_dist_ckpt_deprecated and args.rank == 0:
         print('--use-dist-ckpt is deprecated and has no effect.'
               ' Use --ckpt-format to select the checkpoint format.')
@@ -738,6 +781,45 @@ def validate_args(args, defaults={}):
             args.no_load_rng = True
             print('Warning: disabling --no-load-rng for upcycling.')
 
+    if args.moe_router_fusion:
+        assert args.use_flash_fusion, "moe router fusion depends on flash fusion"
+        assert not args.moe_router_pre_softmax,  "moe router fusion not support router pre softmax"
+        assert args.moe_permute_use_dense, "moe_router_fusion only support moe_router_fusion"
+        assert not args.moe_expert_capacity_factor, "moe_router_fusion not support droptoken"
+
+
+    if args.moe_reduce_memory_num_layers is not None:
+        num_layers_per_pipeline_stage = args.num_layers // args.pipeline_model_parallel_size
+        if args.moe_reduce_memory_num_layers < 0 or args.moe_reduce_memory_num_layers > num_layers_per_pipeline_stage:
+            raise AssertionError('`--moe-reduce-memory-num-layers` must be between 0 and num layers per pipeline stage')
+        if args.moe_reduce_memory == "disable":
+            raise AssertionError('`--moe-reduce-memory` must be enabled when using `--moe-reduce-memory-num-layers`')
+    if args.moe_reduce_memory_num_layers_list is not None:
+        if (not args.enable_recompute_layers_per_pp_rank) and (args.num_layers_per_virtual_pipeline_stage is not None):
+            vpp_size = args.num_layers // args.pipeline_model_parallel_size // args.num_layers_per_virtual_pipeline_stage
+            assert len(args.moe_reduce_memory_num_layers_list) == vpp_size, \
+                'moe_reduce_memory_num_layers_list should equal to vpp chunk size'
+        else:
+            assert len(args.moe_reduce_memory_num_layers_list) == args.pipeline_model_parallel_size, \
+                'moe_reduce_memory_num_layers_list should equal to pp model size'
+
+    # sdma comm
+    args.use_sdma_sp_comm = False
+    args.use_sdma_tp_comm = False
+    if args.use_sdma_comm:
+        args.use_sdma_dp_comm = True
+        args.use_sdma_grad_comm = True
+        args.use_sdma_pp_comm = True
+        args.use_sdma_moe_comm = True
+
+    if args.use_sdma_dp_comm:
+        args.use_sdma_dp_rs_comm = True
+        args.use_sdma_dp_ag_comm = True
+        args.use_sdma_dp_ar_comm = True
+
+    if args.use_sdma_grad_comm:
+        args.use_sdma_sp_comm = True
+        args.use_sdma_tp_comm = True
     # Print arguments.
     _print_args("arguments", args)
 
@@ -1383,6 +1465,9 @@ def _add_training_args(parser):
                        help='Disable rope fusion, the fusion is available '
                        'only when using megatron-core.',
                        dest='apply_rope_fusion')
+    group.add_argument('--yarn-rope-fusion', action='store_true',
+                       help='Enabled fusion of yarn rope fuision.',
+                       dest='yarn_rope_fusion')
     group.add_argument('--cross-entropy-loss-fusion', action='store_true',
                        help='Enabled fusion of cross entropy loss calculation.',
                        dest='cross_entropy_loss_fusion')
@@ -2221,6 +2306,16 @@ def _add_mla_args(parser):
                        help="Dimension of the head in the V projection.")
     group.add_argument('--rotary-scaling-factor', type=float, default=1.0,
                        help="Rotary scaling factor for the rotary embeddings.")
+    group.add_argument('--yarn-max-position-embeddings', type=float, default=32,
+                       help="Maximum position embeddings for the original model in yarn.")
+    group.add_argument('--beta-fast', type=float, default=32,
+                       help="Beta fast for YaRN RoPE.")
+    group.add_argument('--beta-slow', type=float, default=1,
+                       help="Beta slow for YaRN RoPE.")
+    group.add_argument('--mscale', type=float, default=1.0,
+                       help="Mscale for YaRN RoPE in multi-latent attention.")
+    group.add_argument('--mscale-all-dim', type=float, default=1.0,
+                       help="Mscale all dimensions for YaRN RoPE in multi-latent attention.")
 
     return parser
 
@@ -2250,4 +2345,24 @@ def _add_experimental_args(parser):
                        'the overidden pattern')
     group.add_argument('--yaml-cfg', type=str, default=None,
                        help = 'Config file to add additional arguments')
+    return parser
+
+def _add_sdma_comm_args(parser):
+    group = parser.add_argument_group(title='sdma comm')
+    group.add_argument('--use-sdma-comm', action='store_true',
+                       help='use sdma communication for compute-comm overlap')
+    group.add_argument('--use-sdma-dp-comm', action='store_true',
+                       help='use sdma communication for dp compute-comm overlap')
+    group.add_argument('--use-sdma-dp-rs-comm', action='store_true',
+                       help='use sdma communication for dp reduce scatter compute-comm overlap')
+    group.add_argument('--use-sdma-dp-ag-comm', action='store_true',
+                       help='use sdma communication for dp all gather compute-comm overlap')
+    group.add_argument('--use-sdma-dp-ar-comm', action='store_true',
+                       help='use sdma communication for dp all reduce compute-comm overlap')
+    group.add_argument('--use-sdma-grad-comm', action='store_true',
+                       help='use sdma communication for grad compute-comm overlap, dgrad and wgrad overlap when sequence parallel is open, only dgrad when sequence parallel is close')
+    group.add_argument('--use-sdma-pp-comm', action='store_true',
+                       help='use sdma communication for pp compute-comm overlap')
+    group.add_argument('--use-sdma-moe-comm', action='store_true',
+                       help='use sdma communication for moe compute-comm overlap')
     return parser

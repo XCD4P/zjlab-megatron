@@ -34,15 +34,16 @@ except ImportError:
     HAVE_TE = False
     get_cpu_offload_context = None
 
-    try:
-        import apex  # pylint: disable=unused-import
+    #try:
+    #    import apex  # pylint: disable=unused-import
 
-        LayerNormImpl = FusedLayerNorm
-
-    except ImportError:
-        from megatron.core.transformer.torch_layer_norm import WrappedTorchLayerNorm
-
-        LayerNormImpl = WrappedTorchLayerNorm
+    #
+    #     LayerNormImpl = FusedLayerNorm
+    #
+    # except ImportError:
+    #     from megatron.core.transformer.torch_layer_norm import WrappedTorchLayerNorm
+    #
+    #     LayerNormImpl = WrappedTorchLayerNorm
 
 
 def get_num_layers_to_build(config: TransformerConfig) -> int:
@@ -107,7 +108,11 @@ def get_num_layers_to_build(config: TransformerConfig) -> int:
         # Non-interleaved pipeline parallelism:
         # Each stage gets a contiguous set of layers.
 
-        num_layers_to_build = num_layers_per_pipeline_rank
+        # num_layers_to_build = num_layers_per_pipeline_rank
+        if config.pipline_num_layers_list is not None:
+            num_layers_to_build = config.pipline_num_layers_list[parallel_state.get_pipeline_model_parallel_rank()]
+        else:
+            num_layers_to_build = num_layers_per_pipeline_rank
 
     return num_layers_to_build
 
@@ -136,9 +141,9 @@ def whether_recompute(config: TransformerConfig, layer_number: int, granular_num
             (parallel_state.get_virtual_pipeline_model_parallel_world_size() is not None):
         if config.recompute_num_layers_list is not None:
             recompute_num_layers = \
-                config.recompute_num_layers_list[vpp_rank]
+                config.recompute_num_layers_list[parallel_state.get_virtual_pipeline_model_parallel_rank()]
         if granular_num_recompute_list is not None:
-            granular_num_recompute = granular_num_recompute_list[vpp_rank]
+            granular_num_recompute = granular_num_recompute_list[parallel_state.get_virtual_pipeline_model_parallel_rank()]
 
     else:
         if config.recompute_num_layers_list is not None:
@@ -478,33 +483,78 @@ class TransformerBlock(MegatronModule):
                     rotary_pos_emb,
                 )
 
+        def is_rank_in_attention_offload_group():
+            if not self.config.attention_offload:
+                return False
+            if self.config.granular_attention_offload_num_stage is not None:
+                if self.config.granular_attention_offload_num_stage ==-1:
+                    return not parallel_state.is_pipeline_last_stage()
+                else:
+                    return  parallel_state.get_pipeline_model_parallel_rank()<self.config.granular_attention_offload_num_stage
+            return True
+
         if self.config.recompute_method == 'uniform':
             # Uniformly divide the total number of Transformer layers and checkpoint
             # the input activation of each divided chunk.
             # A method to further reduce memory usage reducing checkpoints.
-            layer_idx = 0
-            while layer_idx < self.num_layers_per_pipeline_rank:
-                hidden_states, context = checkpoint_handler(
-                    custom(layer_idx, layer_idx + self.config.recompute_num_layers)
-                )
+            if not is_rank_in_attention_offload_group():
+                layer_idx = 0
+                while layer_idx < self.num_layers_per_pipeline_rank:
+                    hidden_states, context = checkpoint_handler(
+                        custom(layer_idx, layer_idx + self.config.recompute_num_layers)
+                    )
 
-                layer_idx += self.config.recompute_num_layers
+                    layer_idx += self.config.recompute_num_layers
+            else:
+                for layer_idx in range(self.num_layers_per_pipeline_rank):
+                    hidden_states, context = custom(layer_idx, layer_idx + 1)(
+                        hidden_states,
+                        attention_mask,
+                        context,
+                        context_mask,
+                        rotary_pos_emb,
+                    )
 
         elif self.config.recompute_method == 'block':
             # Checkpoint the input activation of only a set number of individual
             # Transformer layers and skip the rest.
             # A method fully use the device memory removing redundant re-computation.
+
+            vpp_rank = parallel_state.get_virtual_pipeline_model_parallel_rank()
+            vpp_size = parallel_state.get_virtual_pipeline_model_parallel_world_size()
+            if vpp_rank is None or not self.config.enable_recompute_layers_per_pp_rank:
+                vpp_rank = 0
+            if vpp_size is None or not self.config.enable_recompute_layers_per_pp_rank:
+                vpp_size = 1
+
+            if self.recompute_num_layers_list is not None:
+                if (not self.config.enable_recompute_layers_per_pp_rank) and \
+                        (parallel_state.get_virtual_pipeline_model_parallel_world_size() is not None):
+                    self.config.recompute_num_layers = \
+                        self.recompute_num_layers_list[parallel_state.get_virtual_pipeline_model_parallel_rank()]
+                else:
+                    self.config.recompute_num_layers = \
+                        self.recompute_num_layers_list[parallel_state.get_pipeline_model_parallel_rank()]
+
             recompute_skip_num_layers = 0
             for layer_idx in range(self.num_layers_per_pipeline_rank):
                 # Skip recomputation when input grad computation is not needed.
                 # Need to have at least one input tensor with gradient computation
                 # for re-enterant autograd engine.
+                # Consideration of virtual pp rank. Below are examples:
+                # we try to balance the number of recomputed layers in each model chunk.
+                # e.g. with 8 layers, 2 stages, and 2 virtual stages, the assignment of
+                # layers to stages like (each list is a model chunk):
+                # Stage 0: [0, 1]   [4, 5]
+                # Stage 1: [2, 3]   [6, 7]
+                # With self.recompute_num_layers = 2, we will recompute layers 0,4 for stage 0, and 2,6 for stage 1.
+                # With self.recompute_num_layers = 3, we will recompute layers 0,1,4 for stage 0, and 2,3,6 for stage 1.
                 if self.config.fp8 and not hidden_states.requires_grad:
                     recompute_skip_num_layers += 1
                 if (
-                    layer_idx >= recompute_skip_num_layers
-                    and layer_idx < self.config.recompute_num_layers + recompute_skip_num_layers
-                ):
+                    (layer_idx * vpp_size + vpp_rank) >= recompute_skip_num_layers
+                    and (layer_idx * vpp_size + vpp_rank) < self.config.recompute_num_layers + recompute_skip_num_layers
+                ) and not is_rank_in_attention_offload_group():
                     hidden_states, context = checkpoint_handler(custom(layer_idx, layer_idx + 1))
                 else:
                     hidden_states, context = custom(layer_idx, layer_idx + 1)(
@@ -731,6 +781,12 @@ class TransformerBlock(MegatronModule):
         non_homogeneous_layers = metadata is not None and metadata.get(
             'non_homogeneous_layers', False
         )
+        if isinstance(self.config.moe_layer_freq, int):
+            if self.config.moe_layer_freq > 1:
+                non_homogeneous_layers = True
+        elif isinstance(self.config.moe_layer_freq, list):
+            non_homogeneous_layers = True
+
         sharded_state_dict = {}
 
         layer_prefix = f'{prefix}layers.'
