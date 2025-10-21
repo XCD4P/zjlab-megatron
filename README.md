@@ -91,21 +91,32 @@ cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/
 MODEL_SIZE=72B bash run_mcore2hf_qwen2.5.sh
 ```
 
-Qwen3系列模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
+Qwen3-30B(A3B) HuggingFace转Megatron-core-Dense，启动命令示例如下：
 ```bash
-cd toolkits/distributed_checkpoints_convertor/
-MODEL_PARALLEL_ARGS="--tensor-model-parallel-size 4 --pipeline-model-parallel-size 2"  \
-bash scripts/qwen3/run_8xH20.sh 8B /mnt/v5000-megatron/v5000-megatron/model/Qwen3-8B  \
-/mnt/v5000-megatron/v5000-megatron/model/Qwen3-8B-TP4-PP2-test  false true bf16
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+bash run_8xP800.sh A3B /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
 ```
 
-Qwen3系列模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
+Qwen3-30B(A3B) Megatron-core-Dense转HuggingFace，启动命令示例如下：
 ```bash
-cd toolkits/distributed_checkpoints_convertor/
-bash scripts/qwen3/run_8xH20.sh 8B /mnt/qwen-ckpts/Qwen3-8B-to-mcore /mnt/qwen-ckpts/Qwen3-8B-mcore-to-hf  \
-true true bf16 mnt/qwen-ckpts/Qwen3-30B-A3B
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+bash run_8xP800.sh A3B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore-hf true true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
 ```
 
+Qwen3-235B(A22B) HuggingFace转Megatron-core-Dense，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xP800.sh A22B /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
+```
+
+Qwen3-235B(A22B) Megatron-core-Dense转HuggingFace，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xP800.sh A22B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore \ 
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore-hf true false bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
 
 
 
