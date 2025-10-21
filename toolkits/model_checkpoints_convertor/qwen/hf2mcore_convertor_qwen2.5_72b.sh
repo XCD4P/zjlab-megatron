@@ -24,9 +24,14 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 TP=${TP:-8}
 PP=${PP:-8}
 
-HF_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}
+# HF_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}
+
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/Qwen2.5-72B
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/Qwen2.5-72B
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}-convert
+
 
 PR=bf16
 TE=true
