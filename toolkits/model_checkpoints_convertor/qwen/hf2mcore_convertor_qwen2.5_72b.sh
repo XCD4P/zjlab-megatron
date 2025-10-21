@@ -11,6 +11,14 @@ MASTER_PORT=${MASTER_PORT:-9988}
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=${ROOT_DIR}/../../..
+TRANSFORMERS_DIR=${ROOT_DIR}/transformers_4.42.3
+# 如果 transformers 没安装，就安装到目标目录
+if [ ! -d "$TRANSFORMERS_DIR" ]; then
+    echo "Installing transformers==4.42.3 to $TRANSFORMERS_DIR ..."
+    pip install transformers==4.42.3 --target="$TRANSFORMERS_DIR"
+fi
+
+export PYTHONPATH="$TRANSFORMERS_DIR"
 
 source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 echo ${source_cmd}
