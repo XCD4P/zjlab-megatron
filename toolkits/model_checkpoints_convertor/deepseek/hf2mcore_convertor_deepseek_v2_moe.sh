@@ -23,9 +23,12 @@ PP=${PP:-2}
 EP=${EP:-4}
 
 MODEL_SIZE=A2.4B
-HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+# HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/mcore-deepseek-v2-A2.4B-pretrain-TP1-PP1-convert
 
 PR=bf16
 TE=true
