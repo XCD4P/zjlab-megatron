@@ -117,8 +117,7 @@ Qwen3-235B(A22B) Megatron-core-Dense转HuggingFace，启动命令示例如下(tp
 cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
 NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xP800.sh A22B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore \ 
 /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore-hf true false bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
-
-
+```
 
 ### 启动训练--支持两种方式
 #### 方式1 ：使用train_LLM.sh脚本启动训练
