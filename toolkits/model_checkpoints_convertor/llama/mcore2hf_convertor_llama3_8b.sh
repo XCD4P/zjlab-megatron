@@ -36,7 +36,7 @@ PP=${PP:-1}
 # SOURCE_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
 # TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-hf
 HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/Meta-Llama-3-8B
-SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/mcore-llama3-8B-TP-1-PP-1-convert
 TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/Meta-Llama-3-8B-hf-convert
 
 PR=bf16
