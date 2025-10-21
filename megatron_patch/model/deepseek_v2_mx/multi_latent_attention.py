@@ -4,6 +4,7 @@
 import math
 from dataclasses import dataclass
 from typing import Union
+from einops import rearrange
 
 import torch
 
@@ -12,6 +13,11 @@ from megatron.core.models.common.embeddings import (
     YarnRotaryEmbedding,
     _yarn_get_mscale,
     apply_rotary_pos_emb,
+)
+from .yarn_rotary_pos_embedding_pai import (
+    YarnRotaryEmbeddingFuse,
+    yarn_get_mscale,
+    apply_rotary_pos_emb_fuse,
 )
 from megatron.core.transformer.attention import Attention
 from megatron.core.transformer.enums import AttnMaskType
@@ -68,19 +74,40 @@ class MultiLatentAttention(Attention):
 
         self.q_head_dim = self.config.qk_head_dim + self.config.qk_pos_emb_head_dim
 
-        mscale = _yarn_get_mscale(self.config.rotary_scaling_factor, self.config.mscale)
-        self.softmax_scale = mscale * mscale / math.sqrt(self.q_head_dim)
+        # Overwrite the base class kv shape to support MLA inference
+        self.key_hidden_size = self.q_head_dim
+        self.val_hidden_size = self.config.v_head_dim
 
-        self.rotary_pos_emb = YarnRotaryEmbedding(
-            self.config.qk_pos_emb_head_dim,
-            rotary_base=self.config.rotary_base,
-            scaling_factor=self.config.rotary_scaling_factor,
-            original_max_position_embeddings=self.config.max_position_embeddings,
-            beta_fast=self.config.beta_fast,
-            beta_slow=self.config.beta_slow,
-            mscale=self.config.mscale,
-            mscale_all_dim=self.config.mscale_all_dim,
-        )
+        if not self.config.yarn_rope_fusion:
+
+            mscale = _yarn_get_mscale(self.config.rotary_scaling_factor, self.config.mscale)
+            self.rotary_pos_emb = YarnRotaryEmbedding(
+                self.config.qk_pos_emb_head_dim,
+                rotary_base=self.config.rotary_base,
+                scaling_factor=self.config.rotary_scaling_factor,
+                original_max_position_embeddings=self.config.yarn_max_position_embeddings,
+                beta_fast=self.config.beta_fast,
+                beta_slow=self.config.beta_slow,
+                mscale=self.config.mscale,
+                mscale_all_dim=self.config.mscale_all_dim,
+            )
+        
+        else:
+            mscale = yarn_get_mscale(self.config.rotary_scaling_factor, self.config.mscale)
+
+            self.rotary_pos_emb = YarnRotaryEmbeddingFuse(
+                self.config.qk_pos_emb_head_dim,
+                max_position_embeddings = self.config.max_position_embeddings,
+                base = self.config.rotary_base,
+                scaling_factor = self.config.rotary_scaling_factor,
+                original_max_position_embeddings = self.config.yarn_max_position_embeddings,
+                beta_fast=self.config.beta_fast,
+                beta_slow=self.config.beta_slow,
+                mscale=self.config.mscale,
+                mscale_all_dim=self.config.mscale_all_dim,
+            )
+
+        self.softmax_scale = mscale * mscale / math.sqrt(self.q_head_dim)
 
         self.core_attention = build_module(
             submodules.core_attention,
@@ -230,9 +257,9 @@ class MLASelfAttention(MultiLatentAttention):
                 self.config.q_lora_rank,
                 config=self.config,
                 init_method=self.config.init_method,
-                gather_output=False,
                 bias=False,
                 skip_bias_add=False,
+                gather_output=False,
                 is_expert=False,
             )
 
@@ -254,9 +281,9 @@ class MLASelfAttention(MultiLatentAttention):
             self.config.kv_lora_rank + self.config.qk_pos_emb_head_dim,
             config=self.config,
             init_method=self.config.init_method,
-            gather_output=False,
             bias=False,
             skip_bias_add=False,
+            gather_output=False,
             is_expert=False,
         )
 
@@ -343,12 +370,19 @@ class MLASelfAttention(MultiLatentAttention):
         # k_no_pe: [s, b, n, 128], value: [s, b, n, 128]
         k_no_pe, value = torch.split(kv, [self.config.qk_head_dim, self.config.v_head_dim], dim=-1)
 
-        # rotary_pos_emb:[s, b, 1, 64]
-        rotary_pos_emb = self.rotary_pos_emb(max_seq_len=self.config.max_position_embeddings)
+        if not self.config.yarn_rope_fusion:
+            # rotary_pos_emb:[s, b, 1, 64]
+            rotary_pos_emb = self.rotary_pos_emb(max_seq_len=self.config.max_position_embeddings)
+        else:
+            kv_seq_len = value.shape[0] #[s, b, n, 128]
+            rotary_pos_emb = self.rotary_pos_emb(value, seq_len=kv_seq_len)
+            cos, sin = rotary_pos_emb
 
         if len(rotary_pos_emb) == 2:
             mscale = rotary_pos_emb[1]
             rotary_pos_emb = rotary_pos_emb[0]
+        else:
+            mscale = 1.0
 
         if inference_params is not None:
             # add offset to the sequence start for inference
@@ -356,8 +390,6 @@ class MLASelfAttention(MultiLatentAttention):
             sequence_end = sequence_start + q_len
             rotary_pos_emb = rotary_pos_emb[sequence_start:sequence_end]
 
-        # [s, b, 64] -> [s, b, 1, 64]
-        k_pos_emb = torch.unsqueeze(k_pos_emb, 2)
 
         if packed_seq_params is not None:
             cu_seqlens_q = packed_seq_params.cu_seqlens_q
@@ -365,13 +397,29 @@ class MLASelfAttention(MultiLatentAttention):
         else:
             cu_seqlens_q = cu_seqlens_kv = None
 
-        # q_pos_emb: [s, b, n, 64], k_pos_emb:[s, b, 1, 64]
-        q_pos_emb = apply_rotary_pos_emb(
-            q_pos_emb, rotary_pos_emb, config=self.config, cu_seqlens=cu_seqlens_q, mscale=mscale
-        )
-        k_pos_emb = apply_rotary_pos_emb(
-            k_pos_emb, rotary_pos_emb, config=self.config, cu_seqlens=cu_seqlens_kv, mscale=mscale
-        )
+        # [s, b, 64] -> [s, b, 1, 64]
+        k_pos_emb = torch.unsqueeze(k_pos_emb, 2)
+
+        if not self.config.yarn_rope_fusion:
+            # [s, b, 64] -> [s, b, 1, 64]
+            # q_pos_emb: [s, b, n, 64], k_pos_emb:[s, b, 1, 64]
+            # when cu_seqlens is not none, te fuse_rope only support thd format
+            if self.config.apply_rope_fusion and cu_seqlens_q is not None:
+                q_pos_emb = rearrange(q_pos_emb, 's b h d -> (s b) h d')
+                k_pos_emb = rearrange(k_pos_emb, 's b h d -> (s b) h d')
+            q_pos_emb = apply_rotary_pos_emb(
+                q_pos_emb, rotary_pos_emb, config=self.config, cu_seqlens=cu_seqlens_q, mscale=mscale
+            )
+            k_pos_emb = apply_rotary_pos_emb(
+                k_pos_emb, rotary_pos_emb, config=self.config, cu_seqlens=cu_seqlens_kv, mscale=mscale
+            )
+            # when cu_seqlens is not none, te fuse_rope only support thd format
+            if self.config.apply_rope_fusion and cu_seqlens_q is not None:
+                q_pos_emb = rearrange(q_pos_emb, '(s b) h d -> s b h d', b=1)
+                k_pos_emb = rearrange(k_pos_emb, '(s b) h d -> s b h d', b=1)
+        else:
+            # Megatron-ori: input:  q_pos_emb: [s, b, n, 64], k_pos_emb:[s, b, 1, 64]
+            q_pos_emb, k_pos_emb = apply_rotary_pos_emb_fuse(q_pos_emb, k_pos_emb, cos, sin, position_ids)
 
         # query: [s, b, n, 192]
         query = torch.cat([q_no_pe, q_pos_emb], dim=-1)

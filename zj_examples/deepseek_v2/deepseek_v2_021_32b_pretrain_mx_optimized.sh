@@ -1,4 +1,5 @@
 #!/bin/bash
+#unset PROBING
 set -eo pipefail
 # pip install tensorboard
 
@@ -153,6 +154,7 @@ NUM_LAYERS=40
 INTERMEDIATE_SIZE=12288
 MOE_INTERMEDIATE_SIZE=1536
 MAX_POSITION_EMBEDDINGS=4096
+YARN_MAX_POSITION_EMBEDDING=4096
 Q_LORA_RANK=1536
 KV_LORA_RANK=512
 QK_NOPE_HEAD_DIM=128
@@ -181,6 +183,7 @@ moe_options=" \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
     --moe-router-topk-scaling-factor 2.643 \
+    --yarn-max-position-embeddings ${YARN_MAX_POSITION_EMBEDDING} \
     "
 
 elif [ $MODEL_SIZE = MINI ]; then
@@ -547,6 +550,7 @@ optimized_options="
         --moe-permute-use-dense \
         --moe-permute-fusion \
         --moe-alltoall-overlap-comm \
+        --yarn-rope-fusion \
         "
         # --max-padding-length ${PAD_LEN} \
         # --moe-expert-capacity-factor 1 \
