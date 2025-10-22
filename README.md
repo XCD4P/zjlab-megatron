@@ -201,7 +201,7 @@ bash xmegatron_qwen2.5_72b_pretrain.sh
 Qwen2.5-72B SFT启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen2_5
-bash xmegatron_qwen2.5_72b_sft_tulu3.sh
+bash xmegatron_qwen2.5_72b_sft_32k.sh
 ```
 
 QWen2.5 VL-7B预训练启动脚本示例如下：
@@ -213,13 +213,13 @@ bash xmegatron_qwen2.5vl_7b_pretrain.sh
 Qwen3-32B预训练启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen3
-bash xmegatron_qwen3_32b_cpt_32k.sh
+bash xmegatron_qwen3_32b_dense_pretrain_32k.sh
 ```
 
 Qwen3-32B SFT启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen3
-bash xmegatron_qwen3_32b_sft_32k.sh
+bash xmegatron_qwen3_32b_dense_sft_32k.sh
 ```
 
 QWen3 MoE-30B预训练启动脚本示例如下：
