@@ -32,9 +32,13 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 TP=${TP:-1}
 PP=${PP:-1}
 
-HF_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
+# HF_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/Meta-Llama-3-8B
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/Meta-Llama-3-8B
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/mcore-llama3-8B-TP-${TP}-PP-${PP}-convert
+
 
 PR=bf16
 TE=true

@@ -1,8 +1,11 @@
 ## 介绍
 Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之间搭建高效桥梁，极大提升大模型分布式预训练与有监督指令微调（SFT）的易用性与灵活性。项目兼容多版本 Megatron和pai-megatron-patch，满足多样化的训练需求。目前已支持的主流大模型包括LLama、Qwen2.5、Qwen3、DeepseekV2等，持续扩展更多模型与硬件平台的适配能力。
+当前Nh-megatron支持在V5000，W64和X10000平台上进行大模型训练，满足多模型多平台的适配。
 
 
 ## 该版本支持模型
+
+### V5000平台
 
 - [X] QWen2.5-7B
 - [X] QWen2.5-72B
@@ -13,15 +16,44 @@ Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之�
 - [X] QWen3 MoE-235B
 - [X] Llama3 8B
 - [X] Llama3 70B
+- [X] deepseek_V2 16B
+- [X] deepseek_V2 236B
+- [X] Llama2 7B
+- [X] Llama2 70B
+- [X] 021 32B
+- [X] 021 236B
+
+### W64平台
+
+- [X] Llama2 7B
+- [X] Llama2 70B
+- [X] 021 32B
+- [X] 021 236B
+
 
 ## 环境准备
 
 ```bash
-docker pull 10.200.53.208/public/xmegatron:1.6.0 # 拉取镜像
+V5000平台：
+deepseek_v2,Qwen2.5,Qwen2.5_vl,Qwen3,Llama3模型训练使用镜像：
+    10.200.53.208/public/xmegatron:1.7.1
+Qwen2.5_vl多模态模型需要使用镜像：
+    10.200.53.208/public/xmegatron:1.5.0-vl
+llama2，021模型使用镜像（klx厂商软件栈）：
+    10.200.53.208/cd/nhtrainenv:v0.1.3-rc1.V
+llama2，021模型使用镜像（南湖软件栈）：
+    10.200.53.208/cd/nhllmtrainenv:v0.1.3-rc1.V-nhTorch-2.5.1.1.1-rc1.V-nhLLMOps-1.2.0.V-ZCCL-1.0.1-rc5.V-20250829.2
+
+W64平台：
+llama2，021模型使用镜像（klx厂商软件栈）：
+    10.200.53.208/cd/nhllmtrainenv:v0.3.0-rc1.W
+llama2，021模型使用镜像（南湖软件栈）：
+    10.200.53.208/cd/nhllmtrainenv:v0.3.0-rc1.W-nhTorch-2.4.0.3.0-rc1.W-nhLLMOps-1.2.0.W-ZCCL-1.3.0-rc1.W-20250929.2
+
 bash docker_start.sh  # 创建容器，文件映射参数根据实际情况修改
 ```
 
-多模态模型需要更改指定镜像：10.200.53.208/public/xmegatron:1.5.0-vl
+
 
 ## 训练案例
 
@@ -50,6 +82,20 @@ bash run_build_idxmap_sft_dataset.sh $INPUT_DATA_PATH $TOKENIZER_TYPE $SEQ_LEN $
 ### 模型准备
 
 nh-megatorn提供了HuggingFace模型和Megatron-core模型之间互转的脚本。
+
+LLama3-8B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
+
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash hf2mcore_convertor_llama3_8b.sh
+```
+
+LLama3-8B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
+
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash mcore2hf_convertor_llama3_8b.sh
+```
 
 LLama3-70B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
 
@@ -81,32 +127,60 @@ bash mcore2hf_qwen2.5_vl_convertor.sh
 
 Qwen2.5-72B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
 ```bash
-cd toolkits/model_checkpoints_convertor/qwen
-cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/
-TP=8 PP=1 MODEL_SIZE=72B bash run_hf2mcore_qwen2.5.sh
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/ && bash run_hf2mcore_qwen2.5.sh
 ```
 
 Qwen2.5-72B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
 ```bash
-cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/
-MODEL_SIZE=72B bash run_mcore2hf_qwen2.5.sh
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/ && bash run_mcore2hf_qwen2.5.sh
 ```
 
-Qwen3系列模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
+Qwen3-30B(A3B) HuggingFace转Megatron-core-Dense，启动命令示例如下：
 ```bash
-MODEL_PARALLEL_ARGS="--tensor-model-parallel-size 4 --pipeline-model-parallel-size 2"  \
-bash scripts/qwen3/run_8xH20.sh 8B /mnt/v5000-megatron/v5000-megatron/model/Qwen3-8B  \
-/mnt/v5000-megatron/v5000-megatron/model/Qwen3-8B-TP4-PP2-test  false true bf16
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+bash run_8xP800.sh A3B /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
 ```
 
-Qwen3系列模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
+Qwen3-30B(A3B) Megatron-core-Dense转HuggingFace，启动命令示例如下：
 ```bash
-bash scripts/qwen3/run_8xH20.sh 8B /mnt/qwen-ckpts/Qwen3-8B-to-mcore /mnt/qwen-ckpts/Qwen3-8B-mcore-to-hf  \
-true true bf16 mnt/qwen-ckpts/Qwen3-30B-A3B
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+bash run_8xP800.sh A3B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore-hf true true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
 ```
 
+Qwen3-235B(A22B) HuggingFace转Megatron-core-Dense，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xP800.sh A22B /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
+```
 
+Qwen3-235B(A22B) Megatron-core-Dense转HuggingFace，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xP800.sh A22B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore \ 
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore-hf true false bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
+```
+deepseek_v2(16B) Megatron-core转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash mcore2hf_convertor_deepseek_v2_moe.sh
+```
 
+deepseek_v2(16B) HuggingFace转Megatron-core，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash hf2mcore_convertor_deepseek_v2_moe.sh
+```
+
+deepseek_v2(236B) Megatron-core转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash mcore2hf_convertor_deepseek_v2_moe_236b.sh
+```
+
+deepseek_v2(236B) HuggingFace转Megatron-core，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash hf2mcore_convertor_deepseek_v2_moe_236b.sh
+```
 
 ### 启动训练--支持两种方式
 #### 方式1 ：使用train_LLM.sh脚本启动训练
@@ -114,7 +188,7 @@ true true bf16 mnt/qwen-ckpts/Qwen3-30B-A3B
 
 平台作业启动命令示例如下：
 ```
-cd zj_examples/V5000 &&
+cd zj_examples &&
 bash train_LLM.sh
 ```
 #### 方式2 ：使用单独脚本启动训练
@@ -127,7 +201,7 @@ bash xmegatron_qwen2.5_72b_pretrain.sh
 Qwen2.5-72B SFT启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen2_5
-bash xmegatron_qwen2.5_72b_sft_tulu3.sh
+bash xmegatron_qwen2.5_72b_sft_32k.sh
 ```
 
 QWen2.5 VL-7B预训练启动脚本示例如下：
@@ -139,13 +213,13 @@ bash xmegatron_qwen2.5vl_7b_pretrain.sh
 Qwen3-32B预训练启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen3
-bash xmegatron_qwen3_32b_cpt_32k.sh
+bash xmegatron_qwen3_32b_dense_pretrain_32k.sh
 ```
 
 Qwen3-32B SFT启动脚本示例如下：
 ```
 cd zj_examples/V5000/qwen3
-bash xmegatron_qwen3_32b_sft_32k.sh
+bash xmegatron_qwen3_32b_dense_sft_32k.sh
 ```
 
 QWen3 MoE-30B预训练启动脚本示例如下：
@@ -159,6 +233,19 @@ QWen3 MoE-30B SFT启动脚本示例如下：
 cd zj_examples/V5000/qwen3
 bash xmegatron_qwen3_30b_moe_sft_32k.sh
 ```
+
+Deepseek V2 16B 预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/deepseek_v2
+bash xmegatron_deepseek_v2_16b_pretrain.sh
+```
+
+Deepseek V2 236B 预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/deepseek_v2
+bash xmegatron_deepseek_v2_236b_pretrain.sh
+```
+
 ## 其他功能支持
 
 ### 添加监控机器人

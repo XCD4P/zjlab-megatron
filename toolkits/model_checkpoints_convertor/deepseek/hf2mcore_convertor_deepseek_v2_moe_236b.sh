@@ -22,10 +22,12 @@ PP=${PP:-8}
 EP=${EP:-8}
 
 MODEL_SIZE=A21B
-HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-mcore-TP-${TP}-PP-${PP}-EP-${EP}
-
+# HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/ckpt/DeepSeek-V2-mcore-A21B-convert
 PR=bf16
 TE=true
 MG2HF=false
