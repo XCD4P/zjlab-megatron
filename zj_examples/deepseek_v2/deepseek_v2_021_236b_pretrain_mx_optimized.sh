@@ -15,12 +15,14 @@ export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
 export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
+export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/ompi/lib:$LD_LIBRARY_PATH
+
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export MACA_SMALL_PAGESIZE_ENABLE=1
 export SET_DEVICE_NUMA_PREFERRED=1
 export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
-# export NVTE_FLASH_ATTN=1
+# export NVTE_FLASH_ATTN=0
 # export NVTE_FUSED_ATTN=0
 # export MCCL_SOCKET_IFNAME=ens20f0np0
 # export GLOO_SOCKET_IFNAME=ens20f0np0
@@ -32,6 +34,8 @@ export GLOO_SOCKET_IFNAME=bond0
 export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export MACA_DIRECT_DISPATCH=1
+
+export MCCL_MAX_NCHANNELS=16
 #-------------------------------------------------------------------
 # echo `python /mnt/gxnbdrw-2/gxnbdrw-2/m01119/Megatron-LM-0.10.0/examples/get_ip.py`
 ENV=dsw
@@ -42,8 +46,8 @@ echo $ROOT_DIR
 cat "${ROOT_DIR}/version.txt"
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-0.10
-MODEL_SIZE=${MODEL_SIZE:-32B}
+export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron/Megatron-LM-core_r0.10.0
+MODEL_SIZE=${MODEL_SIZE:-236B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-4096}
 LR=3.2e-4
@@ -54,24 +58,23 @@ LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
-PP=${PP:-4}
+PP=${PP:-8}
 CP=${CP:-1}
-EP=${EP:-4}
-AC=${AC:-none}
+EP=${EP:-8}
+AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-50}
-
 # DATA_DIR=/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data
 # DATASET_PATH="${DATA_DIR}/math-starcode-10B_text_document \
 # 	${DATA_DIR}/math_code_text_document \
 # 	${DATA_DIR}/math_web_text_document"
 # TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
 
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/tokenizer}
-DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/021-moe-data/data/math-starcode-10B_text_document}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/math-starcode-10B_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
 
 OUTPUT_BASEPATH=${OUTPUT_DIR}
@@ -130,7 +133,7 @@ else
             "
 fi
 data_cache_options=" \
-        --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-32b/data_cache"
+    --data-cache-path $OUTPUT_BASEPATH/deepseek-v2-021-32b/data_cache"
 
 
 if [ $DATASET_TYPE = mmap ]; then
@@ -218,42 +221,50 @@ moe_options=" \
     --moe-router-load-balancing-type aux_loss \
     --moe-router-pre-softmax \
     --moe-router-topk-scaling-factor 2.643"
-# elif [ $MODEL_SIZE = 236B ]; then
-#
-# HIDDEN_SIZE=5120
-# NUM_ATTN_HEADS=128
-# NUM_LAYERS=60
-# INTERMEDIATE_SIZE=12288
-# MOE_INTERMEDIATE_SIZE=1536
-# MAX_POSITION_EMBEDDINGS=4096
-# Q_LORA_RANK=1536
-# KV_LORA_RANK=512
-# QK_NOPE_HEAD_DIM=128
-# QK_ROPE_HEAD_DIM=64
-# V_HEAD_DIM=128
-# ROPE_THETA=10000
-# SCALE_FACTOR=1
-# NUM_EXPERTS=160
-# ROUTER_TOPK=6
-# NUM_SHARED_EXPERTS=2
-# MOE_LAYER_FREQ=1
-# MOE_FIRST_K_DENSE_REPLACE=1
-# RMS_NORM_EPS=1e-6
-#
-# moe_options=" \
-#     --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
-#     --moe-router-topk ${ROUTER_TOPK} \
-#     --num-experts ${NUM_EXPERTS} \
-#     --moe-layer-freq ${MOE_LAYER_FREQ} \
-#     --moe-aux-loss-coeff 0.001 \
-#     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
-#     --expert-model-parallel-size ${EP} \
-#     --q-lora-rank ${Q_LORA_RANK} \
-#     --kv-lora-rank ${KV_LORA_RANK} \
-#     --qk-head-dim ${QK_NOPE_HEAD_DIM} \
-#     --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
-#     --v-head-dim ${V_HEAD_DIM} \
-#     --moe-router-load-balancing-type aux_loss"
+
+elif [ $MODEL_SIZE = 236B ]; then
+
+HIDDEN_SIZE=5120
+NUM_ATTN_HEADS=128
+NUM_LAYERS=60
+INTERMEDIATE_SIZE=12288
+MOE_INTERMEDIATE_SIZE=1536
+MAX_POSITION_EMBEDDINGS=4096
+YARN_MAX_POSITION_EMBEDDING=4096
+Q_LORA_RANK=1536
+KV_LORA_RANK=512
+QK_NOPE_HEAD_DIM=128
+QK_ROPE_HEAD_DIM=64
+V_HEAD_DIM=128
+ROPE_THETA=10000
+SCALE_FACTOR=1
+NUM_EXPERTS=160
+ROUTER_TOPK=6
+NUM_SHARED_EXPERTS=2
+MOE_LAYER_FREQ=1
+MOE_FIRST_K_DENSE_REPLACE=1
+RMS_NORM_EPS=1e-6
+
+moe_options=" \
+    --moe-ffn-hidden-size ${MOE_INTERMEDIATE_SIZE} \
+    --moe-router-topk ${ROUTER_TOPK} \
+    --num-experts ${NUM_EXPERTS} \
+    --moe-layer-freq ${MOE_LAYER_FREQ} \
+    --moe-aux-loss-coeff 0.001 \
+    --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} )) \
+    --expert-model-parallel-size ${EP} \
+    --q-lora-rank ${Q_LORA_RANK} \
+    --kv-lora-rank ${KV_LORA_RANK} \
+    --qk-head-dim ${QK_NOPE_HEAD_DIM} \
+    --qk-pos-emb-head-dim ${QK_ROPE_HEAD_DIM} \
+    --v-head-dim ${V_HEAD_DIM} \
+    --moe-router-load-balancing-type aux_loss \
+    --pipline-num-layers-list \"([7]*4+[8]*4) \"
+    --recompute-num-layers-list \"([6]*3+[5]*1+[6]*1+[5]*1+[3]*1+[0]*1) \"
+    --yarn-max-position-embeddings ${YARN_MAX_POSITION_EMBEDDING} \
+    "
+    # pp16 recompute layers config
+    # --recompute-num-layers-list \"([1]*1+[2]*2+[3]*5+[2]*7+[0]*1) \"
 fi
 
 if [ ${PP} -gt 1 ] && [ ${USE_VIRTUAL_PP} = true ]; then
@@ -273,7 +284,8 @@ fi
 # comm_overlap_option=""
 comm_overlap_option="\
     --overlap-grad-reduce \
-    --overlap-param-gather"
+    "
+    # --overlap-param-gather"
 
 if [ -z ${MP_AC_LAYERS} ];then
     MP_AC_LAYERS=1
@@ -297,8 +309,8 @@ elif [ $AC = none ]; then
     "
 elif [ $AC = offload ]; then
     activation_checkpoint_options=" \
-                    --cpu-offloading \
-                    --cpu-offloading-num-layers ${MP_AC_LAYERS}"
+              --cpu-offloading \
+              --cpu-offloading-num-layers ${MP_AC_LAYERS}"
     if [ $TP_COMM_OVERLAP -eq 1 ]; then
         echo "Disable --overlap-grad-reduce and --overlap-param-gather when cpu offloading is on..."
         comm_overlap_option="\
@@ -312,9 +324,9 @@ fi
 if [ $PR = fp16 ]; then
             # --loss-scale 16384 \
     pr_options=" \
-            --initial-loss-scale 16384 \
-            --fp16 \
-            --apply-query-key-layer-scaling"
+          --initial-loss-scale 16384 \
+          --fp16 \
+          --apply-query-key-layer-scaling"
     export NVTE_APPLY_QK_LAYER_SCALING=1
 elif [ $PR = bf16 ]; then
     pr_options=" \
@@ -334,7 +346,7 @@ fi
 
 if [ $DO = true ]; then
     do_options=" \
-                    --use-distributed-optimizer"
+       --use-distributed-optimizer"
 
 elif [ $DO = false ]; then
     do_options=" \
@@ -368,7 +380,7 @@ fi
 
 if [ $SP = true ] && [ $TP -gt 1 ]; then
     sp_options=" \
-                    --sequence-parallel"
+        --sequence-parallel"
 
 elif [ $SP = false ]; then
     sp_options=" \
@@ -469,8 +481,8 @@ fi
 CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$SAVED_PRETRAIN_CHECKPOINT_PATH}
 if [ $CHECKPOINT_LOAD_PATH != none ]; then
     load_options=" \
-            --load $CHECKPOINT_LOAD_PATH \
-            --auto-detect-ckpt-format"
+        --load $CHECKPOINT_LOAD_PATH \
+        --auto-detect-ckpt-format"
 fi
 
 megatron_options="  \
@@ -495,8 +507,6 @@ megatron_options="  \
         --num-attention-heads ${NUM_ATTN_HEADS} \
         --ffn-hidden-size ${INTERMEDIATE_SIZE} \
         --seq-length ${SEQ_LEN} \
-        --max-position-embeddings ${MAX_POSITION_EMBEDDINGS} \
-        --max-padding-length ${PAD_LEN} \
         --log-interval 1 \
         --log-throughput \
         --eval-interval 10000 \
@@ -506,9 +516,10 @@ megatron_options="  \
         --tensorboard-queue-size 1 \
         --log-timers-to-tensorboard \
         --log-validation-ppl-to-tensorboard \
+        --log-mfu \
+        --mfu-base-value 280 \
         --tensor-model-parallel-size ${TP} \
         --pipeline-model-parallel-size ${PP} \
-        --context-parallel-size ${CP} \
         --num-workers 8 \
         --tokenizer-type HuggingFaceTokenizer \
         --tokenizer-model ${TOKENIZED_MODEL} \
@@ -517,6 +528,7 @@ megatron_options="  \
         --norm-epsilon ${RMS_NORM_EPS} \
         --use-rotary-position-embeddings \
         --position-embedding-type rope \
+        --max-position-embeddings ${MAX_POSITION_EMBEDDINGS} \
         --untie-embeddings-and-output-weights \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
@@ -527,29 +539,46 @@ megatron_options="  \
         --seed 42 \
         --distributed-timeout-minutes 60 \
         --qk-layernorm \
-        --log-mfu \
-        --mfu-base-value 280 \
         --min-loss-scale 1.0 \
         --moe-token-dispatcher-type alltoall \
         --distributed-backend ${DIST_BACKEND} \
-        --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         --no-rope-fusion \
         --use-mcore-models \
-        --no-bias-dropout-fusion \
         --initial-loss-scale 65536 \
         --attention-softmax-in-fp32 \
         --no-masked-softmax-fusion \
         --moe-router-force-load-balancing \
+        --use-flash-fusion \
+        --moe-grouped-gemm \
+        --moe-grouped-gemm-local \
+        --moe-permute-use-dense \
+        --moe-permute-fusion \
+        --moe-alltoall-overlap-comm \
         "
-        # --moe-grouped-gemm \
+
+optimized_options="
+        --moe-router-force-load-balancing \
+        --use-flash-fusion \
+        --moe-grouped-gemm \
+        --moe-grouped-gemm-local \
+        --moe-permute-use-dense \
+        --moe-permute-fusion \
+        --moe-alltoall-overlap-comm \
+        --yarn-rope-fusion \
+        "
+        # --max-padding-length ${PAD_LEN} \
         # --moe-expert-capacity-factor 1 \
+        # --context-parallel-size ${CP} \
+        # --extra-vocab-size ${EXTRA_VOCAB_SIZE} \
         # --use-cpu-initialization \
+        # --no-bias-dropout-fusion \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
 fi        
 
-run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
+# run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_gpt_10.py
+run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_mx.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \
@@ -560,18 +589,19 @@ run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${async_save_options} \
  ${sp_options} \
  ${moe_options} \
- ${dataset_type_options} \
  ${offload_option} \
  ${comm_overlap_option} \
- ${task_options} \
  ${packing_options} \
  ${data_cache_options} \
  ${swa_options} \
  ${save_ckpt_options} \
+ ${dataset_type_options} \
+ ${optimized_options} \
  2>&1 | tee ${LOG_FILE}
  "
 # ${cpt_continue_options} \
 # ${virtual_pp_options} \
+# ${task_options} \
 #
 echo ${run_cmd}
 eval ${run_cmd}

@@ -113,6 +113,11 @@ class TransformerConfig(ModelParallelConfig):
     multi_latent_attention: bool = False
     """Whether to use multi-latent attention."""
 
+    use_rotary_emb_implement: str = 'apex'
+    """Position embedding implement."""
+
+    transformer_impl: str = "transformer_engine"
+    """Which Transformer implementation to use."""
     ####################
     # initialization
     ####################
@@ -165,6 +170,8 @@ class TransformerConfig(ModelParallelConfig):
     apply_rope_fusion: bool = False
     """If True, use fused RoPE kernel."""
 
+    yarn_rope_fusion: bool = False
+    """If True, use fused Yarn RoPE kernel""" 
     ####################
     # activation recomputation
     ####################
@@ -194,6 +201,11 @@ class TransformerConfig(ModelParallelConfig):
 
     distribute_saved_activations: bool = None
     """If True, distribute recomputed activations across the model parallel group."""
+
+    attention_offload: bool = False
+    """If True,swap activation when forward and backward"""
+    granular_attention_offload_num_stage: int = None
+    """Granular attention offload num layers. """
 
     ####################
     # fp8 related
@@ -622,6 +634,9 @@ class MLATransformerConfig(TransformerConfig):
     """Default normalization layer for MLA models is RMSNorm."""
 
     max_position_embeddings: int = 163840
+    """Maximum position embeddings for the original model."""
+
+    yarn_max_position_embeddings: int = 163840
     """Maximum position embeddings for the original model."""
 
     beta_fast: float = 32

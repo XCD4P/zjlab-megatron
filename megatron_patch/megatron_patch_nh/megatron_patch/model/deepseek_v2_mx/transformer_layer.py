@@ -165,7 +165,6 @@ class TransformerLayer(MegatronModule, BaseTransformerLayer):
         if self.layer_number > self.config.moe_layer_freq:
             self.mlp = build_module(submodules.mlp, config=self.config)
         else:
-            # print(self.layer_number)
             self.mlp = build_module(submodules.mlp_dense, config=self.config)
         """
         self.mlp = build_module(submodules.mlp, config=self.config)
@@ -258,7 +257,12 @@ class TransformerLayer(MegatronModule, BaseTransformerLayer):
                             middle_pipeline_rank * num_layers_per_pipeline_rank
                         ) + first_pipeline_offset
                 else:
-                    offset = pipeline_rank * num_layers_per_pipeline_rank
+                    # offset = pipeline_rank * num_layers_per_pipeline_rank
+                    if self.config.pipline_num_layers_list is not None:
+                        #offset = sum(args.pipline_num_layers_list[:mpu.get_pipeline_model_parallel_rank()])
+                        offset = sum(self.config.pipline_num_layers_list[:parallel_state.get_pipeline_model_parallel_rank()])
+                    else:
+                        offset = pipeline_rank * num_layers_per_pipeline_rank
             else:
                 offset = 0
 
