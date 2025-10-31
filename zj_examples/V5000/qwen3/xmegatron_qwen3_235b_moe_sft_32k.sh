@@ -1,10 +1,10 @@
 #!/bin/bash
-set -eox pipefail 
+set -eox pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -18,6 +18,8 @@ echo $ROOT_DIR
 WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
 export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
+# 兼容旧版本权重加载
+export XME_LOAD_CKPT_UNSTRICT=1
 
 ### BASE CONFIG ###
 MODEL_SIZE=A22B
@@ -122,7 +124,7 @@ if [ $MODEL_SIZE = 0.6B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 1.7B ]; then
@@ -138,7 +140,7 @@ elif [ $MODEL_SIZE = 1.7B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 4B ]; then
@@ -154,7 +156,7 @@ elif [ $MODEL_SIZE = 4B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 8B ]; then
@@ -170,12 +172,12 @@ elif [ $MODEL_SIZE = 8B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
     moe_options=""
-elif [ $MODEL_SIZE = 14B ]; then 
+elif [ $MODEL_SIZE = 14B ]; then
     NUM_LAYERS=40
     HIDDEN_SIZE=5120
     NUM_ATTENTION_HEADS=40
@@ -188,7 +190,7 @@ elif [ $MODEL_SIZE = 14B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -207,7 +209,7 @@ elif [ $MODEL_SIZE = 32B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -227,7 +229,7 @@ elif [ $MODEL_SIZE = A3B ]; then
     ROUTER_TOPK=8
     RMS_NORM_EPS=1e-6
 
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -263,7 +265,7 @@ elif [ $MODEL_SIZE = A22B ]; then
     RMS_NORM_EPS=1e-6
 
         #--moe-grouped-gemm \
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -445,7 +447,7 @@ if [ ${MP_DATASET_TYPE} = "raw" ]; then
         --valid-data-path ${VALID_DATASET_PATH} \
         --dataloader-type cyclic \
         --dataset JSON-SFT "
-else 
+else
     dataset_options=" \
         --data-path ${DATASET_PATH} \
         --dataset MMAP \
@@ -604,7 +606,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
 env | tee -a ${LOG_FILE}
 python -m torch_xmlir --doctor | tee -a ${LOG_FILE}
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
