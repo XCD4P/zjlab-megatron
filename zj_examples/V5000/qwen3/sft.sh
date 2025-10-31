@@ -571,7 +571,6 @@ megatron_options="  \
         --position-embedding-type rope \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
-        --no-save-optim \
         --no-rope-fusion \
         --transformer-impl transformer_engine \
         --cross-entropy-loss-fusion \
