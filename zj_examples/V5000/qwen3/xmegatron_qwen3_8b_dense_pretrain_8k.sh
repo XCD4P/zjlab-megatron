@@ -58,6 +58,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=false
 CPT_CONTINUE=${CPT_CONTINUE:-false}
+SAVE_CKPT=${SAVE_CKPT:-true}
 ###############################
 
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -65,7 +66,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-SAVE_CKPT=true
 
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then

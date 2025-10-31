@@ -1,11 +1,11 @@
 #!/bin/bash
 ulimit -l unlimited
-set -exo pipefail 
+set -exo pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -254,7 +254,7 @@ if [ $FL = true ]; then
     "
 elif [ $FL = false ]; then
     export NVTE_FLASH_ATTN=0 NVTE_FUSED_ATTN=1
-fi 
+fi
 if [ $TE = true ]; then
     te_options=" \
 		    --transformer-impl transformer_engine"
@@ -385,7 +385,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
-    PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -485,8 +487,9 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_llama.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
+
 

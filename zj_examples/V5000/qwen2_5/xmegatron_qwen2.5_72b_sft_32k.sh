@@ -1,11 +1,11 @@
 #!/bin/bash
 ulimit -l unlimited
-set -eox pipefail 
+set -eox pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -533,7 +533,7 @@ fi
 
 # 记录环境和版本信息
 env | tee -a ${LOG_FILE}
-python -m torch_xmlir --doctor | tee -a ${LOG_FILE} 
+python -m torch_xmlir --doctor | tee -a ${LOG_FILE}
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  ${megatron_options} \
@@ -561,8 +561,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  2>&1 | tee -a ${LOG_FILE}
  "
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
-

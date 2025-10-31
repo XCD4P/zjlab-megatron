@@ -64,7 +64,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=false
 CPT_CONTINUE=${CPT_CONTINUE:-false}
-
+SAVE_CKPT=${SAVE_CKPT:-true}
 ###############################
 
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -72,7 +72,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-SAVE_CKPT=true
 
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -413,12 +412,6 @@ else
     echo "uneven pipeline split must be used when PP > 1"
 fi
 
-if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
-    load_options=" \
-            --load $PRETRAIN_CHECKPOINT_PATH \
-            --auto-detect-ckpt-format"
-fi
-
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \
         --optimizer adam \
@@ -511,7 +504,11 @@ else
     cp -v -f ${PRETRAIN_CHECKPOINT_PATH}/merges.txt ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
-#--lr-decay-iters ${LR_DECAY_ITERS} \
+if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
+    load_options=" \
+            --load $PRETRAIN_CHECKPOINT_PATH \
+            --auto-detect-ckpt-format"
+fi
 
 megatron_options="  \
         --lr ${LR} \

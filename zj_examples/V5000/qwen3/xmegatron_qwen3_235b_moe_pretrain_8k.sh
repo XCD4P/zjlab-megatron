@@ -59,6 +59,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=false
 CPT_CONTINUE=${CPT_CONTINUE:-false}
+SAVE_CKPT=${SAVE_CKPT:-true}
 
 # the following two values will not be used when SFT is true
 TRAIN_TOKENS=10000000000
@@ -70,7 +71,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-SAVE_CKPT=true
 
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -406,12 +406,6 @@ else
     exit -1
 fi
 
-if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
-    load_options=" \
-            --load $PRETRAIN_CHECKPOINT_PATH \
-            --auto-detect-ckpt-format"
-fi
-
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \
         --optimizer adam \
@@ -503,6 +497,12 @@ else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
     cp -v -f ${PRETRAIN_CHECKPOINT_PATH}/merges.txt ${SAVED_PRETRAIN_CHECKPOINT_PATH}
+fi
+
+if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
+    load_options=" \
+            --load $PRETRAIN_CHECKPOINT_PATH \
+            --auto-detect-ckpt-format"
 fi
 
 megatron_options="  \

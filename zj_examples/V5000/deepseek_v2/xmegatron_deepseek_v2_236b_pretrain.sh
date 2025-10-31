@@ -1,10 +1,10 @@
 #!/bin/bash
-set -exo pipefail 
+set -exo pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -412,7 +412,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
-    PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -422,7 +424,7 @@ fi
 #not need --auto-detect-ckpt-format
 if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
     load_options=" \
-            --load $PRETRAIN_CHECKPOINT_PATH" 
+            --load $PRETRAIN_CHECKPOINT_PATH"
 fi
 
 megatron_options="  \
@@ -486,10 +488,10 @@ megatron_options="  \
         --log-memory-to-tensorboard \
         --log-token-throughput \
         "
-        
+
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
-fi        
+fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_deepseek.py
  ${megatron_options} \
@@ -516,7 +518,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_deepseek.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status

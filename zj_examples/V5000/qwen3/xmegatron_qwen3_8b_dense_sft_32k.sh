@@ -53,6 +53,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=true
 CPT_CONTINUE=${CPT_CONTINUE:-false}
+SAVE_CKPT=${SAVE_CKPT:-true}
 
 ###############################
 
@@ -61,7 +62,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-SAVE_CKPT=true
 
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -468,8 +468,6 @@ if [ $SAVE_CKPT = true ]; then
         --save-interval ${SAVE_INTERVAL} \
         --ckpt-format torch_dist "
 fi
-
-
 
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
