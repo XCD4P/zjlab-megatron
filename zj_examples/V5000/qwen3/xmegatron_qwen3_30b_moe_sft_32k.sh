@@ -564,6 +564,7 @@ megatron_options="  \
 if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
+        --moe-use-legacy-grouped-gemm \
         ${moe_options} \
     "
 fi
