@@ -23,8 +23,6 @@ export MAX_JOBS=20
 export PYTORCH_ENABLE_SAME_RAND_A100=1
 # reduce the MCCL GPU memory use, default 32
 export MCCL_MAX_NCHANNELS=16
-# export NVTE_FLASH_ATTN=1
-# export NVTE_FUSED_ATTN=0
 # export MCCL_SOCKET_IFNAME=ens20f0np0
 # export GLOO_SOCKET_IFNAME=ens20f0np0
 #
@@ -43,8 +41,9 @@ echo $ROOT_DIR
 
 cat "${ROOT_DIR}/version.txt"
 
-MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.10:${MEGATRON_PATH}/megatron_patch/megatron_patch_nh
+MEGATRON_PATCH_PATH=${ROOT_DIR}/megatron_patch/megatron_patch_nh
+MEGATRON_PATH=${ROOT_DIR}/Megatron-LM/W64/Megatron-LM-0.10.0-release
+export PYTHONPATH=${MEGATRON_PATCH_PATH}:${MEGATRON_PATH}:$PYTHONPATH
 
 MODEL_SIZE=${MODEL_SIZE:-32B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
@@ -68,15 +67,16 @@ WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
 TP=${TP:-1}
 CP=${CP:-1}
-AC=${AC:-full}
+AC=${AC:-none}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
 MP_AC_LAYERS=${MP_AC_LAYERS:-0}
 TASK=${TASK:-pretrain} # pretrain/sft
 DATASET_TYPE=${DATASET_TYPE:-mmap} # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-100}
-TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/lhycpfs/lhy/model/model/DeepSeek-V2-Lite}
-DATASET_PATH=${DATASET_PATH:-/mnt/lhycpfs/lhy/dataset/deepseek-v2/mmap_deepseekv2_datasets_text_document}
+TOKENIZED_MODEL=${TOKENIZED_MODEL:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/tokenizer}
+DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/jingdu/data/code2_text_document}
 VALID_DATASET_PATH=${DATASET_PATH}
+DIST_BACKEND=${DIST_BACKEND:-nccl}
 if [[ -z ${OUTPUT_DIR} ]];then
     OUTPUT_BASEPATH=${ROOT_DIR}/output
 else
@@ -537,7 +537,7 @@ elif [ "${MODEL_SIZE}" = "32B" ]; then
     echo "Using --train-iters ${TRAIN_ITERS}"
 fi
 
-run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/021/pretrain_deepseek_021.py
+run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_deepseek_021.py
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \

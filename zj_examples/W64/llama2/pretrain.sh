@@ -14,11 +14,7 @@ export DEVINFO_ROOT=${MACA_PATH}
 export CUCC_PATH=${MACA_PATH}/tools/cu-bridge
 export CUDA_PATH=${CUCC_PATH}
 export PATH=${CUCC_PATH}:${MACA_PATH}/bin:${MACA_CLANG}/bin:${PATH}
-#export UCX_NET_DEVICES=mlx5_bond_2:1
-#export ZCCL_BIND_NICS=mlx5_bond_2:1@0#mlx5_bond_2:1@1#mlx5_bond_3:1@2#mlx5_bond_3:1@3#mlx5_bond_4:1@4#mlx5_bond_4:1@5#mlx5_bond_5:1@6#mlx5_bond_5:1@7
 export LD_LIBRARY_PATH=${MACA_PATH}/lib:${MACA_PATH}/mxgpu_llvm/lib:${LD_LIBRARY_PATH}
-# llama2-70b 脚本中把下面的环境变量打开
-# export MHA_USE_BLAS=ON
 export MHA_BWD_NO_ATOMIC_F64=1
 export SET_DEVICE_NUMA_PREFERRED=1
 
@@ -27,37 +23,36 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 export MACA_SMALL_PAGESIZE_ENABLE=1
 export MCPYTORCH_DISABLE_PRINT=1
 export PYTORCH_ENABLE_SAME_RAND_A100=1
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
 
 export MCCL_NET_GDR_LEVEL=7
-#ENV MCCL_MIN_NCHANNELS=16
 export MCCL_MAX_NCHANNELS=18
 export MCCL_P2P_LEVEL=SYS
 export MCCL_LIMIT_RING_LL_THREADTHRESHOLDS=1
 export FORCE_ACTIVATE_WAIT=1
-
 export MALLOC_THRESHOLD=99
-# llama2 70b要打开下面的注释
-# export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama3_blas_kernel_selection.yaml
-
 
 #-------------------------------------------------------------------
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-# ROOT_DIR=${ROOT_DIR}/../../.. #v5000_megatron
 ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
 echo $ROOT_DIR
+MEGATRON_PATCH_PATH=${ROOT_DIR}/megatron_patch/megatron_patch_nh
+MEGATRON_PATH=${ROOT_DIR}/Megatron-LM/W64/Megatron-LM-0.10.0-release
+MEGATRON_PATH=${ROOT_DIR}/Megatron-LM/V5000/Megatron-LM-0.10
+echo $MEGATRON_PATCH_PATH
+echo $MEGATRON_PATH
 
 
 cat "${ROOT_DIR}/version.txt"
 
-MEGATRON_PATH=${ROOT_DIR}
-# export PYTHONPATH=${MEGATRON_PATH}/v5000_megatron:${MEGATRON_PATH}/v5000_megatron/KLX-Megatron
-export PYTHONPATH=${MEGATRON_PATH}/:${MEGATRON_PATH}/Megatron-LM/Megatron-LM-0.10:${MEGATRON_PATH}/megatron_patch/megatron_patch_nh
+export PYTHONPATH=${MEGATRON_PATCH_PATH}:${MEGATRON_PATH}:$PYTHONPATH
 MODEL_SIZE=${MODEL_SIZE:-7B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
-GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-2048}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
 LR=${LR:-5e-5}
 MIN_LR=${MIN_LR:-5e-6}
 SEQ_LEN=${SEQ_LEN:-4096}
@@ -72,9 +67,6 @@ AC=${AC:-none}
 TASK=${TASK:-pretrain} # pretrain/sft
 DATASET_TYPE=${DATASET_TYPE:-mmap} # mmap/raw
 SAVE_INTERVAL=${SAVE_INTERVAL:-500}
-PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-/mnt/lhycpfs/lhy/model/Meta-Llama-2-7B}
-# PRETRAIN_CHECKPOINT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}
-# DATASET_PATH=${ROOT_DIR}/../dataset/pile-llama/pile-llama_text_document
 DATASET_PATH=${DATASET_PATH:-/mnt/gxnbdrw-2/gxnbdrw-2/jianglinnan/llama2-data/data/pile-llama_text_document}
 TOKENIZER_PATH=${TOKENIZER_PATH:-${ROOT_DIR}/zj_examples/W64/llama2/tokenizer.model}
 
@@ -97,7 +89,7 @@ SP=true
 TE=false
 OPTIMIZER_OFFLOAD=false
 MOE=false
-SAVE_CKPT=false
+SAVE_CKPT=${SAVE_CKPT:-false}
 RMS_NORM_EPS=1e-5
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
@@ -182,6 +174,9 @@ ROPE_THETA=10000
 gqa_options=""
 
 elif [ $MODEL_SIZE = 70B ]; then
+
+export MHA_USE_BLAS=ON
+export MCBLAS_CUSTOMIZED_CONFIG_PATH=./llama2_70B_cicd.yaml
 
 NUM_LAYERS=80
 HIDDEN_SIZE=8192
@@ -411,8 +406,6 @@ if [ $SAVE_CKPT = true ]; then
         --ckpt-format torch "
 fi
 
-# find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
-
 if [ -z ${CPT_CONTINUE} ] || [ ${CPT_CONTINUE} = false ]; then
     cpt_continue_options="\
      --no-load-optim \
@@ -491,7 +484,7 @@ if [[ -z ${LOG_FILE} ]];then
 fi
 
 #  ${comm_overlap_option} \
-run_cmd="torchrun $DISTRIBUTED_ARGS ./W64/llama2/pretrain_llama_w64.py
+run_cmd="torchrun $DISTRIBUTED_ARGS pretrain_llama_w64.py \
  ${megatron_options} \
  ${save_ckpt_options} \
  ${pr_options} \
