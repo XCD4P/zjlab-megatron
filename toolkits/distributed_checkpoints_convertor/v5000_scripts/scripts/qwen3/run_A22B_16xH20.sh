@@ -23,7 +23,7 @@ source activate && conda activate python310_torch25_cuda
 # eval "${conda_cmd}"
 
 
-ROOT_DIR=$(realpath ../../../../)
+ROOT_DIR=$(realpath ../../../../../)
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=true # for PyTorch >= 2.6

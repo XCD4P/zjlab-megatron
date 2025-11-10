@@ -1,7 +1,7 @@
 #!/bin/bash
 # transformers需要升级到 4.52.1
 set -ex
-ROOT_DIR=$(realpath ../../../../)
+ROOT_DIR=$(realpath ../../../../../)
 export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
 echo "PYTHONPATH: ${PYTHONPATH}"
  
