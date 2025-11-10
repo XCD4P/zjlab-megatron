@@ -14,7 +14,7 @@ echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
 
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 MP_PP0_LAYERS=${MP_PP0_LAYERS:-}
