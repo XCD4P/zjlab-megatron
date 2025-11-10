@@ -14,7 +14,7 @@ echo ${conda_cmd}
 eval ${conda_cmd} 
 
 ROOT_DIR=$(realpath ../../../../../)
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/v5000_scripts/impl 
 echo "PYTHONPATH: ${PYTHONPATH}"
  
 source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
@@ -288,7 +288,7 @@ CONVERT_ARGS=(
     --logging-level 1
 )
  
-cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl/convert.py \
+cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/v5000_scripts/impl/convert.py \
     ${GPT_MODEL_ARGS[@]} \
     ${TRAINING_ARGS[@]} \
     ${MODEL_PARALLEL_ARGS[@]} \
