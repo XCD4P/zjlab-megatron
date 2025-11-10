@@ -42,9 +42,9 @@ from megatron_patch.data.utils import get_batch_on_this_tp_rank_original, get_ba
 
 
 from megatron_patch.arguments import core_transformer_config_from_args
-from megatron_patch.model.deepseek_v2.transformer_config import DeepSeekV2TransformerConfig
-from megatron_patch.model.deepseek_v2.model import GPTModel
-from megatron_patch.model.deepseek_v2.layer_specs import (
+from megatron_patch.model.deepseek_v2_mx.transformer_config import DeepSeekV2TransformerConfig
+from megatron_patch.model.deepseek_v2_mx.model import GPTModel
+from megatron_patch.model.deepseek_v2_mx.layer_specs import (
     get_gpt_layer_with_transformer_engine_spec,
 )
 
@@ -58,11 +58,15 @@ def model_provider(
     build_tokenizer(args)
     config = core_transformer_config_from_args(args, DeepSeekV2TransformerConfig)
     use_te = args.transformer_impl == "transformer_engine"
+    moe_shared_expert_use_mlp = True if args.moe_alltoall_overlap_comm else False
 
     if use_te:
         print_rank_0("building deepseek_v2 model in TE...")
         transformer_layer_spec = get_gpt_layer_with_transformer_engine_spec(
-            args.num_experts, args.moe_grouped_gemm, args.qk_layernorm, multi_latent_attention=True, fp8=args.fp8
+            args.num_experts, args.moe_grouped_gemm, args.qk_layernorm,
+            multi_latent_attention=True, fp8=args.fp8,
+            moe_grouped_gemm_local=args.moe_grouped_gemm_local,
+            moe_shared_expert_use_mlp=moe_shared_expert_use_mlp
         )
     else:
         raise ValueError("Current only support TE")
