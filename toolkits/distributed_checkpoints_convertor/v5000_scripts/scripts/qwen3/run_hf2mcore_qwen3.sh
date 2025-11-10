@@ -2,7 +2,7 @@
 # transformers需要升级到 4.52.1
 set -ex
 ROOT_DIR=$(realpath ../../../../../)
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/v5000_scripts/impl 
 echo "PYTHONPATH: ${PYTHONPATH}"
  
 conda_cmd="source activate && conda activate python310_torch25_cuda"
@@ -270,7 +270,7 @@ MODEL_PARALLEL_ARGS=(
     --pipeline-model-parallel-size ${PP}
 )
 
-cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl/convert.py \
+cmd="torchrun ${DISTRIBUTED_ARGS[@]} ${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/v5000_scripts/impl/convert.py \
     ${GPT_MODEL_ARGS[@]} \
     ${TRAINING_ARGS[@]} \
     ${MODEL_PARALLEL_ARGS[@]} \
