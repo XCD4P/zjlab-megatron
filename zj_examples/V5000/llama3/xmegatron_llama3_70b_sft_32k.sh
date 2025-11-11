@@ -183,7 +183,7 @@ comm_overlap_option="\
     --overlap-param-gather"
 
 if [ -z ${MP_AC_LAYERS} ];then
-    MP_AC_LAYERS=1
+    MP_AC_LAYERS=80
 fi
 
 if [ $AC = full ]; then
