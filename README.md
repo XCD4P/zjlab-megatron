@@ -29,6 +29,7 @@ Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之�
 - [X] Llama2 70B
 - [X] 021 32B
 - [X] 021 236B
+- [X] QWen3
 
 
 ## 环境准备
