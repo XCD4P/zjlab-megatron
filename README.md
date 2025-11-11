@@ -260,6 +260,11 @@ bash xmegatron_deepseek_v2_236b_pretrain.sh
 ```
 </details>
 
+<details>
+<summary>W64平台启动训练的示例</summary>
+ TO BE COMPLETE
+</details>
+
 ## 其他功能支持
 
 ### 添加监控机器人
