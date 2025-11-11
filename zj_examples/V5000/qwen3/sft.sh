@@ -16,9 +16,9 @@ ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
-
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
-
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
 ### BASE CONFIG ###
 MODEL_SIZE=${MODEL_SIZE:-8B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
@@ -571,7 +571,6 @@ megatron_options="  \
         --position-embedding-type rope \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
-        --no-save-optim \
         --no-rope-fusion \
         --transformer-impl transformer_engine \
         --cross-entropy-loss-fusion \
@@ -587,6 +586,7 @@ megatron_options="  \
 if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
+        --moe-use-legacy-grouped-gemm \
         ${moe_options} \
     "
 fi

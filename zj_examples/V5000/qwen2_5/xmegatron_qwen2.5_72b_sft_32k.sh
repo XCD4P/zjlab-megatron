@@ -1,11 +1,11 @@
 #!/bin/bash
 ulimit -l unlimited
-set -eox pipefail 
+set -eox pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -18,7 +18,10 @@ ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
+
 MODEL_SIZE=72B
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-256}
@@ -530,7 +533,7 @@ fi
 
 # 记录环境和版本信息
 env | tee -a ${LOG_FILE}
-python -m torch_xmlir --doctor | tee -a ${LOG_FILE} 
+python -m torch_xmlir --doctor | tee -a ${LOG_FILE}
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  ${megatron_options} \
@@ -558,8 +561,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  2>&1 | tee -a ${LOG_FILE}
  "
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
-

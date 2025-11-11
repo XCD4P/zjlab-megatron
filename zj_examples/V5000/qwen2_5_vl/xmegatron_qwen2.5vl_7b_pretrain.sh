@@ -17,6 +17,7 @@ source ../xpu_env.sh
 
 export XME_USE_LOCAL_TE=false
 export XME_USE_TE_VERSION=1.13.0
+export XTE_DISABLE_EXTRA_STATE=1
 
 
 ENV=dsw
@@ -24,8 +25,9 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
-export XMLIR_CUDNN_ENABLED=1
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+epxort XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
 
 MODEL_SIZE=7B
 BATCH_SIZE=1

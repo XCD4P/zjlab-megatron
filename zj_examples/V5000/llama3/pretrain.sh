@@ -17,8 +17,9 @@ ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
-
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
 MODEL_SIZE=${MODEL_SIZE:-8B}
 MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-1024}
@@ -386,7 +387,9 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
+    if [ ${CPT_CONTINUE} = true ];  then
     PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}

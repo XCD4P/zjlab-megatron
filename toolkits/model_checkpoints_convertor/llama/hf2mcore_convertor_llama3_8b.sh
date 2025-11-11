@@ -26,15 +26,19 @@ unset USE_FAST_BF16_FC
 
 MODEL_SIZE=8B
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 TP=${TP:-1}
 PP=${PP:-1}
 
-HF_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
+# HF_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/Meta-Llama-3-8B
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Meta-Llama-3-8B-mcore-TP-${TP}-PP-${PP}
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/Meta-Llama-3-8B
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/Meta-Llama-3-8B
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/mcore-llama3-8B-TP-${TP}-PP-${PP}-convert
+
 
 PR=bf16
 TE=true

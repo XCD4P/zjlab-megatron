@@ -11,6 +11,14 @@ MASTER_PORT=${MASTER_PORT:-9988}
 
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=${ROOT_DIR}/../../..
+TRANSFORMERS_DIR=${ROOT_DIR}/transformers_4.42.3
+# 如果 transformers 没安装，就安装到目标目录
+if [ ! -d "$TRANSFORMERS_DIR" ]; then
+    echo "Installing transformers==4.42.3 to $TRANSFORMERS_DIR ..."
+    pip install transformers==4.42.3 --target="$TRANSFORMERS_DIR"
+fi
+
+export PYTHONPATH="$TRANSFORMERS_DIR"
 
 source_cmd="source ${ROOT_DIR}/zj_examples/V5000/xpu_env.sh"
 echo ${source_cmd}
@@ -18,15 +26,19 @@ eval ${source_cmd}
 unset USE_FAST_BF16_FC
 
 MODEL_SIZE=72B
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 TP=${TP:-1}
 PP=${PP:-1}
 
-HF_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
-SOURCE_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-hf
+# HF_CKPT_PATH=${ROOT_DIR}/../model/Qwen2.5-72B
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/Qwen2.5-72B-hf
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/Qwen2.5-72B
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/ckpt/Qwen2.5-72B-mcore-TP-${TP}-PP-${PP}
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/Qwen2.5-72B-hf-convert
+
 
 PR=bf16
 TE=true

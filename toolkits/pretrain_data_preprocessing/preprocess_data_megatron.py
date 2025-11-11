@@ -244,7 +244,6 @@ def get_args():
         required=True,
         # choices=['Qwen2Tokenizer', 'LLamaTokenizer', 'DeepSeekV2Tokenizer', 'LLama3Tokenizer', 'LLama2Tokenizer'],
         choices=['Qwen2Tokenizer', 'Qwen3Tokenizer', 'LLamaTokenizer', 'DeepSeekV2Tokenizer', 'LLama3Tokenizer', 'LLama2Tokenizer'],
-
         help='What type of tokenizer to use.',
     )
     group.add_argument('--load',

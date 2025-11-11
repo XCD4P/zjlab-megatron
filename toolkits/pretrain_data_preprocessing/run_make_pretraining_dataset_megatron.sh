@@ -6,8 +6,7 @@ START_TIME=$SECONDS
 # export PYTHONPATH=$PYTHONPATH:${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM-240405
 
 ROOT_DIR=$(realpath ../../)
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
-
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
 source activate python310_torch25_cuda
 
 input_data_dir=$1
@@ -76,7 +75,7 @@ elif [ $tokenizer = "LLama3Tokenizer" ]; then
   --partitions 1 \
   --keep-sequential-samples \
   --append-eod
-
+  
 elif [ $tokenizer = "Qwen3Tokenizer" ]; then
   python preprocess_data_megatron.py \
   --input ${INPUT} \

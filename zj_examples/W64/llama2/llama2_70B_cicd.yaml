@@ -1,0 +1,26 @@
+# ************* Model parameters *************
+MODEL_SIZE: 7B                         # 模型结构参数量级
+SEQ_LEN: 4096                           # 序列长度
+TASK: pretrain                          # 任务类型：pretrain，sft
+# *********** Precision parameter ************
+LR: 5e-5                                # 学习率
+MIN_LR: 5e-6                            # 最小学习率
+LR_DECAY_STYLE: linear                  # 学习率衰减方式：linear，cosine
+WEIGHT_DECAY: 0.1                       # 权重衰减：0.1 
+DIST_BACKEND: nccl                      # 通讯库选择
+# ******* Train performance parameter ********
+MICRO_BATCH_SIZE: 1                           # micro batch size
+GLOBAL_BATCH_SIZE: 1024                 # global batch size
+TP: 1                                   # 模型并行度    注：训练总卡数需为TP*PP*CP的倍数
+PP: 1                                  # 流水线并行度
+CP: 1                                   # 文本并行度
+AC: none                                 # 激活检查点模式: sel, full, none
+SAVE_INTERVAL: 500                        # 保存ckpt的迭代次数间隔
+TRAIN_ITERS: 20                         # 总训练迭代次数
+ASYNC_SAVE: true                        # 是否使用异步保存       注：使用异步保存时训练过程中保存的断点无法转换成hf模型结构
+USE_VIRTUAL_PP: false                   # 是否设置虚拟流水线并行
+USE_SWA: false                          # 是否使用Sliding Window Attention
+USE_FP8: false                          # 是否使用fp8精度
+CPT_CONTINUE: false                     # 是否正在进行断点续训
+DATASET_PATH: /mnt/lhycpfs/lhy/dataset/pile-llama/pile-llama_text_document   # 预训练数据路径
+PRETRAIN_CHECKPOINT_PATH: /mnt/lhycpfs/lhy/model/Meta-Llama-2-7B   # 预训练模型

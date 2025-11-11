@@ -1,15 +1,35 @@
 #!/bin/bash
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
 set -exo pipefail 
+=======
+set -exo pipefail
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
 eval ${conda_cmd}
 
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
+source ./V5000/xpu_env.sh
+ENV=dsw
+ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
+ROOT_DIR=$(realpath ${ROOT_DIR}/../../..)
+echo $ROOT_DIR
+
+MEGATRON_PATH=${ROOT_DIR}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0_klx}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+
+MODEL_SIZE=${MODEL_SIZE:-A2.4B}
+MICRO_BATCH_SIZE=${MICRO_BATCH_SIZE:-1}
+GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-128}
+LR=${LR:-1e-4}
+MIN_LR=${MIN_LR:-1e-5}
+=======
 source ../xpu_env.sh
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -17,25 +37,38 @@ ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
 
 MEGATRON_PATH=${ROOT_DIR}
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
 
 MODEL_SIZE=A2.4B
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-128}
 LR=1e-4
 MIN_LR=1e-5
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 SEQ_LEN=${SEQ_LEN:-4096}
 PAD_LEN=${SEQ_LEN}
 LR_DECAY_STYLE=cosine
 WEIGHT_DECAY=0.1
 EXTRA_VOCAB_SIZE=2400
+if [ "${MODEL_SIZE}" = "A21B" ]; then
+    MP_PP0_LAYERS=${MP_PP0_LAYERS:-4}
+fi
 TP=${TP:-1}
 PP=${PP:-1}
 EP=${EP:-8}
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
+CP=${CP:-1}
+AC=${AC:-none}
+TASK=${TASK:-pretrain} # pretrain/sft
+DATASET_TYPE=${DATASET_TYPE:-mmap}  # mmap /raw
+=======
 CP=1
 AC=${AC:-none}
 TASK=pretrain # pretrain/sft
 DATASET_TYPE=mmap  # mmap /raw
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
 STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
 PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-"${STORAGE_PATH}/model/DeepSeek-V2-Lite"}
@@ -375,7 +408,11 @@ LR_DECAY_ITERS=$(( ${TRAIN_TOKENS} /  ${GLOBAL_BATCH_SIZE} / ${SEQ_LEN} ))
 
 TASK_NAME="mcore-deepseek-v2-${MODEL_SIZE}-${TASK}"
 CURRENT_TIME=$(date +"%m-%d-%H-%M")
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
+DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${MICRO_BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}/${CURRENT_TIME}"
+=======
 DETAIL_TASK_NAME="${TASK_NAME}-lr-${LR}-minlr-${MIN_LR}-bs-${BATCH_SIZE}-gbs-${GLOBAL_BATCH_SIZE}-seqlen-${SEQ_LEN}-pr-${PR}-tp-${TP}-pp-${PP}-cp-${CP}-virtual_pp-${VIRTUAL_PP}-ac-${AC}-do-${DO}-sp-${SP}-ep-${EP}/${CURRENT_TIME}"
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 
 SAVED_PRETRAIN_CHECKPOINT_PATH="${OUTPUT_BASEPATH}/checkpoint/${TASK_NAME}-TP${TP}-PP${PP}"
 LOG_DIR=${OUTPUT_BASEPATH}/${DETAIL_TASK_NAME}
@@ -407,7 +444,13 @@ fi
 
 if [ -e  ${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt ]; then
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH}/latest_checkpointed_iteration.txt 文件存在"
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
     PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+=======
+    if [ ${CPT_CONTINUE} = true ];  then
+        PRETRAIN_CHECKPOINT_PATH=${SAVED_PRETRAIN_CHECKPOINT_PATH}
+    fi
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 else
     echo "${SAVED_PRETRAIN_CHECKPOINT_PATH} :文件夹为空"
     find -L ${PRETRAIN_CHECKPOINT_PATH} -maxdepth 1 -type f -name "*.json" -print0 | xargs -0 cp -v -f -t ${SAVED_PRETRAIN_CHECKPOINT_PATH}
@@ -482,9 +525,20 @@ megatron_options="  \
 
 if [[ -z ${LOG_FILE} ]];then
   LOG_FILE=${LOG_DIR}/${LOG_NAME}
-fi        
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
+fi      
+if [ "${MODEL_SIZE}" = "A21B" ]; then
+    megatron_options="${megatron_options} \
+        --use-distributed-optimizer \
+    "
+fi  
+
+run_cmd="env;torchrun $DISTRIBUTED_ARGS ./V5000/deepseek_v2/pretrain_deepseek.py
+=======
+fi
 
 run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_deepseek.py
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
  ${megatron_options} \
  ${pr_options} \
  ${load_options} \
@@ -509,7 +563,11 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_deepseek.py
  2>&1 | tee ${LOG_FILE}
  "
 echo ${run_cmd}
+<<<<<<< HEAD:zj_examples/V5000/deepseek_v2/pretrain.sh
 eval ${run_cmd} 
+=======
+eval ${run_cmd}
+>>>>>>> 930release:zj_examples/V5000/deepseek_v2/xmegatron_deepseek_v2_16b_pretrain.sh
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status

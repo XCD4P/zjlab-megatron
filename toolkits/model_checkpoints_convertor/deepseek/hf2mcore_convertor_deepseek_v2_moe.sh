@@ -14,7 +14,7 @@ echo ${source_cmd}
 eval ${source_cmd} 
 unset USE_FAST_BF16_FC
 
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 MP_PP0_LAYERS=${MP_PP0_LAYERS:-13}
@@ -23,9 +23,12 @@ PP=${PP:-2}
 EP=${EP:-4}
 
 MODEL_SIZE=A2.4B
-HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
-TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+# HF_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
+# SOURCE_CKPT_PATH=${ROOT_DIR}/../model/DeepSeek-V2-Lite
+# TARGET_CKPT_PATH=${ROOT_DIR}/../ckpt/DeepSeek-V2-Lite-mcore-TP-${TP}-PP-${PP}-EP-${EP}
+HF_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite
+SOURCE_CKPT_PATH=/mnt/lhycpfs/lhy/model/DeepSeek-V2-Lite
+TARGET_CKPT_PATH=/mnt/lhycpfs/lhy/cuixin/out/checkpoint/mcore-deepseek-v2-A2.4B-pretrain-TP1-PP1-convert
 
 PR=bf16
 TE=true

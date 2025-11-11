@@ -22,7 +22,7 @@ unset USE_FAST_BF16_FC
 
 MODEL_SIZE=7B
 
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}//megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
 # CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"

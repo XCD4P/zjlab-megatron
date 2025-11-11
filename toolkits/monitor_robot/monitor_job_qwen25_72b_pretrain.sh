@@ -1,5 +1,5 @@
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
-ROOT_DIR=${ROOT_DIR}/../.. #zj-megatron
+ROOT_DIR=${ROOT_DIR}/../.. #nh_megatron
 echo "ROOT_DIR: ${ROOT_DIR}"
 
 POD_NAME=${POD_NAME:-'ji-aitrain-8488343569073627136-master-0'}

@@ -11,13 +11,16 @@ echo ${conda_cmd}
 eval ${conda_cmd} 
 source ../xpu_env.sh
 
+# fc autotune config
+export XBLAS_FC_AUTOTUNE_FILE="./fc_config/qwen3-32b-sft.tune"
 
 ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
-
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
 
 ### BASE CONFIG ###
 MODEL_SIZE=32B
@@ -55,7 +58,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=true
 CPT_CONTINUE=${CPT_CONTINUE:-false}
-
+SAVE_CKPT=${SAVE_CKPT:-true}
 ###############################
 
 if [[ -z ${OUTPUT_DIR} ]];then
@@ -113,7 +116,7 @@ if [ $MODEL_SIZE = 0.6B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 1.7B ]; then
@@ -129,7 +132,7 @@ elif [ $MODEL_SIZE = 1.7B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 4B ]; then
@@ -145,7 +148,7 @@ elif [ $MODEL_SIZE = 4B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 8B ]; then
@@ -161,12 +164,12 @@ elif [ $MODEL_SIZE = 8B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
     moe_options=""
-elif [ $MODEL_SIZE = 14B ]; then 
+elif [ $MODEL_SIZE = 14B ]; then
     NUM_LAYERS=40
     HIDDEN_SIZE=5120
     NUM_ATTENTION_HEADS=40
@@ -179,7 +182,7 @@ elif [ $MODEL_SIZE = 14B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -198,7 +201,7 @@ elif [ $MODEL_SIZE = 32B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -219,7 +222,7 @@ elif [ $MODEL_SIZE = A3B ]; then
     RMS_NORM_EPS=1e-6
 
         #--moe-grouped-gemm \
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -256,7 +259,7 @@ elif [ $MODEL_SIZE = A22B ]; then
 
 
         #--moe-grouped-gemm \
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -417,7 +420,7 @@ if [ $SFT = true ]; then
          --eod-mask-loss \
          --calculate-per-token-loss \
          --train-mode finetune"
-else    
+else
     TASK="pretrain"
     sft_options=" \
         --train-mode pretrain"
@@ -429,7 +432,7 @@ if [ ${MP_DATASET_TYPE} = "raw" ]; then
         --valid-data-path ${VALID_DATASET_PATH} \
         --dataloader-type cyclic \
         --dataset JSON-SFT "
-else 
+else
     dataset_options=" \
         --data-path ${DATASET_PATH} \
         --dataset MMAP \
@@ -542,7 +545,6 @@ megatron_options="  \
         --position-embedding-type rope \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
-        --no-save-optim \
         --transformer-impl transformer_engine \
         --cross-entropy-loss-fusion \
         --no-rope-fusion \
@@ -585,7 +587,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
  "
 
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status

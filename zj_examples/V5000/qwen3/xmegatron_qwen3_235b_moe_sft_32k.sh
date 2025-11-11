@@ -1,10 +1,10 @@
 #!/bin/bash
-set -eox pipefail 
+set -eox pipefail
 
 ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
     ipcrm -m $shmid
     echo "Deleted shared memory segment with ID: $shmid"
-done  
+done
 
 conda_cmd="source activate && conda activate python310_torch25_cuda"
 echo ${conda_cmd}
@@ -15,8 +15,11 @@ ENV=dsw
 ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath ${ROOT_DIR}/../../../)
 echo $ROOT_DIR
-
-export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
+export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}
+export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
+# 兼容旧版本权重加载
+export XME_LOAD_CKPT_UNSTRICT=1
 
 ### BASE CONFIG ###
 MODEL_SIZE=A22B
@@ -59,7 +62,7 @@ VALID_DATASET_PATH=${DATASET_PATH}
 
 MP_SFT_PACKING=true
 CPT_CONTINUE=${CPT_CONTINUE:-false}
-
+SAVE_CKPT=${SAVE_CKPT:-true}
 # the following two values will not be used when SFT is true
 TRAIN_TOKENS=10000000000
 WARMUP_TOKENS=200000000
@@ -70,7 +73,6 @@ if [[ -z ${OUTPUT_DIR} ]];then
 else
     OUTPUT_BASEPATH=${OUTPUT_DIR}
 fi
-SAVE_CKPT=true
 
 export NCCL_IB_GID_INDEX=3
 if [ $ENV = dsw ]; then
@@ -121,7 +123,7 @@ if [ $MODEL_SIZE = 0.6B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 1.7B ]; then
@@ -137,7 +139,7 @@ elif [ $MODEL_SIZE = 1.7B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 4B ]; then
@@ -153,7 +155,7 @@ elif [ $MODEL_SIZE = 4B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=""
     moe_options=""
 elif [ $MODEL_SIZE = 8B ]; then
@@ -169,12 +171,12 @@ elif [ $MODEL_SIZE = 8B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
     moe_options=""
-elif [ $MODEL_SIZE = 14B ]; then 
+elif [ $MODEL_SIZE = 14B ]; then
     NUM_LAYERS=40
     HIDDEN_SIZE=5120
     NUM_ATTENTION_HEADS=40
@@ -187,7 +189,7 @@ elif [ $MODEL_SIZE = 14B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -206,7 +208,7 @@ elif [ $MODEL_SIZE = 32B ]; then
     gqa_options=" \
                 --group-query-attention \
                 --num-query-groups ${NUM_KEY_VALUE_HEADS}"
-    
+
     tie_option=" \
             --untie-embeddings-and-output-weights \
             "
@@ -226,7 +228,7 @@ elif [ $MODEL_SIZE = A3B ]; then
     ROUTER_TOPK=8
     RMS_NORM_EPS=1e-6
 
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -262,7 +264,7 @@ elif [ $MODEL_SIZE = A22B ]; then
     RMS_NORM_EPS=1e-6
 
         #--moe-grouped-gemm \
-        
+
     moe_options=" \
         --moe-token-dispatcher-type ${MOE_TOKEN_DISPATCHER_TYPE:-allgather} \
         --moe-router-topk ${ROUTER_TOPK} \
@@ -407,11 +409,6 @@ else
     #exit -1
 fi
 
-if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
-    load_options=" \
-            --load $PRETRAIN_CHECKPOINT_PATH \
-            --auto-detect-ckpt-format"
-fi
 
 if [ $OPTIMIZER_OFFLOAD != false ]; then
     offload_option=" \
@@ -444,7 +441,7 @@ if [ ${MP_DATASET_TYPE} = "raw" ]; then
         --valid-data-path ${VALID_DATASET_PATH} \
         --dataloader-type cyclic \
         --dataset JSON-SFT "
-else 
+else
     dataset_options=" \
         --data-path ${DATASET_PATH} \
         --dataset MMAP \
@@ -506,6 +503,13 @@ else
     cp -v -f ${PRETRAIN_CHECKPOINT_PATH}/merges.txt ${SAVED_PRETRAIN_CHECKPOINT_PATH}
 fi
 
+if [ $PRETRAIN_CHECKPOINT_PATH != none ]; then
+    load_options=" \
+            --load $PRETRAIN_CHECKPOINT_PATH \
+            --auto-detect-ckpt-format"
+fi
+
+
 megatron_options="  \
         --lr ${LR} \
         --min-lr ${MIN_LR} \
@@ -550,7 +554,6 @@ megatron_options="  \
         --position-embedding-type rope \
         --disable-bias-linear \
         --rotary-base ${ROPE_THETA} \
-        --no-save-optim \
         --ckpt-format torch_dist \
         --transformer-impl transformer_engine \
         --cross-entropy-loss-fusion \
@@ -568,6 +571,7 @@ megatron_options="  \
 if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
+        --moe-use-legacy-grouped-gemm \
         ${moe_options} \
     "
 fi
@@ -603,7 +607,7 @@ run_cmd="env;torchrun $DISTRIBUTED_ARGS pretrain_qwen.py
 env | tee -a ${LOG_FILE}
 python -m torch_xmlir --doctor | tee -a ${LOG_FILE}
 echo ${run_cmd} | tee -a ${LOG_FILE}
-eval ${run_cmd} 
+eval ${run_cmd}
 status=$?
 [ $status -ne 0 ] && dmesg -T >> ${LOG_DIR}/dmesg_${RANK}.log
 exit $status
