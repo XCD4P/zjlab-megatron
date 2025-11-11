@@ -41,7 +41,6 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../../..") 
 echo $ROOT_DIR
 MEGATRON_PATCH_PATH=${ROOT_DIR}/megatron_patch/megatron_patch_nh
-MEGATRON_PATH=${ROOT_DIR}/Megatron-LM/W64/Megatron-LM-0.10.0-release
 MEGATRON_PATH=${ROOT_DIR}/Megatron-LM/V5000/Megatron-LM-0.10
 echo $MEGATRON_PATCH_PATH
 echo $MEGATRON_PATH
