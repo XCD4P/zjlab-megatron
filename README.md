@@ -45,10 +45,10 @@ llama2，021模型使用镜像（南湖软件栈）：
     10.200.53.208/cd/nhllmtrainenv:v0.1.3-rc1.V-nhTorch-2.5.1.1.1-rc1.V-nhLLMOps-1.2.0.V-ZCCL-1.0.1-rc5.V-20250829.2
 
 W64平台：
-llama2，021模型使用镜像（klx厂商软件栈）：
-    10.200.53.208/cd/nhllmtrainenv:v0.3.0-rc1.W
-llama2，021模型使用镜像（南湖软件栈）：
-    10.200.53.208/cd/nhllmtrainenv:v0.3.0-rc1.W-nhTorch-2.4.0.3.0-rc1.W-nhLLMOps-1.2.0.W-ZCCL-1.3.0-rc1.W-20250929.2
+llama2，021模型使用镜像：
+    10.200.53.208/002381/megatron-lm:maca.ai3.0.0.5-torch2.4-py310-ubuntu22.04-amd64-dev
+Qwen3模型使用镜像：
+    10.200.53.208/002381/ms-swift:3.8.0-maca.ai3.2.1.0-torch2.6-py310-ubuntu22.04-amd64-release
 ```
 
 
@@ -185,7 +185,30 @@ deepseek_v2(236B) HuggingFace转Megatron-core，启动命令示例如下：
 cd toolkits/model_checkpoints_convertor/deepseek && bash hf2mcore_convertor_deepseek_v2_moe_236b.sh
 ```
 </details>
+
+<details>
+<summary>W64平台示例</summary>
+
+使用ms-swift镜像
+
+Qwen3 HuggingFace转Megatron-core：
+```bash
+cd toolkits/distributed_checkpoints_convertor/w64_scripts/qwen3
+bash swift_export_hf_to_mcore.sh
+```
+
+Qwen3 Megatron-core转HuggingFace：
+```bash
+cd toolkits/distributed_checkpoints_convertor/w64_scripts/qwen3
+bash swift_export_mcore_to_hf.sh
+```
+需要传入一些模型路径参数，具体见脚本和目录下的README.md
+
 </details>
+
+</details>
+
+
 
 ### 启动训练--支持两种方式
 #### 方式1 ：使用train_LLM.sh脚本启动训练
@@ -262,7 +285,27 @@ bash xmegatron_deepseek_v2_236b_pretrain.sh
 
 <details>
 <summary>W64平台启动训练的示例</summary>
- TO BE COMPLETE
+
+Llama2 启动脚本示例如下：
+```
+cd zj_examples/W64/llama2
+bash pretrain.sh
+```
+默认为Llama2-7B，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
+
+021-MoE 启动脚本示例如下：
+```
+cd zj_examples/021/llama2
+bash pretrain.sh
+```
+默认为021-MoE-32B，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
+
+Qwen3 启动脚本示例如下
+```
+cd zj_examples/W64/qwen3
+bash pretrain.sh
+```
+默认为Qwen3-1B Dense，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
 </details>
 
 ## 其他功能支持
