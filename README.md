@@ -37,7 +37,7 @@ Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之�
 ```bash
 V5000平台：
 deepseek_v2,Qwen2.5,Qwen2.5_vl,Qwen3,Llama3模型训练使用镜像：
-    10.200.53.208/public/xmegatron:1.7.3
+    10.200.53.208/public/xmegatron:v1.7.3
 Qwen2.5_vl多模态模型需要使用镜像：
     10.200.53.208/public/xmegatron:1.5.0-vl
 llama2，021模型使用镜像（klx厂商软件栈）：
