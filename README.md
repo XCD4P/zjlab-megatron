@@ -37,7 +37,7 @@ Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之�
 ```bash
 V5000平台：
 deepseek_v2,Qwen2.5,Qwen2.5_vl,Qwen3,Llama3模型训练使用镜像：
-    10.200.53.208/public/xmegatron:1.7.1
+    10.200.53.208/public/xmegatron:1.7.3
 Qwen2.5_vl多模态模型需要使用镜像：
     10.200.53.208/public/xmegatron:1.5.0-vl
 llama2，021模型使用镜像（klx厂商软件栈）：
@@ -47,9 +47,9 @@ llama2，021模型使用镜像（南湖软件栈）：
 
 W64平台：
 llama2，021模型使用镜像：
-    10.200.53.208/002381/megatron-lm:maca.ai3.0.0.5-torch2.4-py310-ubuntu22.04-amd64-dev
+    10.200.53.208/public/w64-megatron:maca.ai3.0.0.5-torch2.4-py310-ubuntu22.04-amd64-dev
 Qwen3模型使用镜像：
-    10.200.53.208/002381/ms-swift:3.8.0-maca.ai3.2.1.0-torch2.6-py310-ubuntu22.04-amd64-release
+    10.200.53.208/public/w64-megatron:swift-3.8.0-maca.ai3.2.1.0-torch2.6-py310-ubuntu22.04-amd64-release
 ```
 
 
