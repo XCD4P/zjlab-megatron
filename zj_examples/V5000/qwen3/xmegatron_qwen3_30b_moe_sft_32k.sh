@@ -51,7 +51,7 @@ MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
 ### OTHERS ###
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-MP_AC_LAYERS=${MP_AC_LAYERS:-3}
+MP_AC_LAYERS=${MP_AC_LAYERS:-8}
 XMLIR_PARALLEL_SAVE_MEMORY=true
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
@@ -564,7 +564,6 @@ megatron_options="  \
 if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
-        --moe-use-legacy-grouped-gemm \
         ${moe_options} \
     "
 fi
