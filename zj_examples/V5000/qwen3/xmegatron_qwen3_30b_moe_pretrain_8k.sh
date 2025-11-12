@@ -51,7 +51,7 @@ MP_PP_LAST_LAYERS=${MP_PP_LAST_LAYERS:-13}
 ### OTHERS ###
 AC=${AC:-full}
 RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
-MP_AC_LAYERS=${MP_AC_LAYERS:-1}
+MP_AC_LAYERS=${MP_AC_LAYERS:-8}
 OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-5}
 STORAGE_PATH=${STORAGE_PATH:-/mnt/v5000-megatron/v5000-megatron}
@@ -563,7 +563,6 @@ megatron_options="  \
 if [ ${ENABLE_GROUPED_GEMM:-true} = true ]; then
     moe_options=" \
         --moe-grouped-gemm \
-        --moe-use-legacy-grouped-gemm \
         ${moe_options} \
     "
 fi

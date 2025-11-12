@@ -21,6 +21,7 @@ MEGATRON_PATH=${ROOT_DIR}
 WORKSPACE_DIR=${WORKSPACE_DIR:-/workspace}
 export PYTHONPATH=${PYTHONPATH}:${WORKSPACE_DIR}/Megatron-LM/${MCORE_VERSION:-core_r0_10_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_241113}
 export XTE_DISABLE_EXTRA_STATE=${XTE_DISABLE_EXTRA_STATE:-1}
+
 MODEL_SIZE=70B
 BATCH_SIZE=1
 GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-256}
@@ -35,6 +36,8 @@ TP=${TP:-8}
 PP=${PP:-1}
 CP=1
 AC=${AC:-full}
+RECOMPUTE_METHOD=${RECOMPUTE_METHOD:-block}
+MP_AC_LAYERS=${MP_AC_LAYERS:-80}
 TASK=sft # pretrain/sft
 NUM_WORKERS=${NUM_WORKERS:-8}
 DATASET_TYPE=${DATASET_TYPE:-mmap} # mmap/raw
@@ -183,7 +186,7 @@ comm_overlap_option="\
     --overlap-param-gather"
 
 if [ -z ${MP_AC_LAYERS} ];then
-    MP_AC_LAYERS=80
+    MP_AC_LAYERS=1
 fi
 
 if [ $AC = full ]; then
@@ -193,7 +196,7 @@ if [ $AC = full ]; then
         exit -1
     fi
     activation_checkpoint_options=" \
-		    --recompute-method ${RECOMPUTE_METHOD:-block} \
+		    --recompute-method ${RECOMPUTE_METHOD} \
             --recompute-num-layers ${MP_AC_LAYERS} \
 		    --recompute-granularity full"
 elif [ $AC = sel ]; then
