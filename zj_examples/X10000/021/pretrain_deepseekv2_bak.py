@@ -11,8 +11,13 @@ from typing import List, Optional, Tuple, Union
 # if os.getenv("ACCELERATOR_BACKEND", "musa") == "musa":
 if os.getenv("ACCELERATOR_BACKEND") == "musa":
     import musa_patch
-else:
-    import cuda_patch
+
+try:
+    import nhLLMOps
+    nhLLMOps.enable()
+except ImportError:
+    pass
+    
 from megatron.training import get_args
 from megatron.training import print_rank_0
 from megatron.training import get_timers
@@ -40,46 +45,12 @@ from megatron.core.models.gpt.gpt_layer_specs import (
     get_gpt_decoder_block_spec,
     get_gpt_layer_local_spec,
     get_gpt_layer_with_transformer_engine_spec,
-    get_gpt_mtp_block_spec,
 )
 
 
 stimer = StragglerDetector()
 
-def _get_transformer_layer_spec(use_te, config):
-    """Get transformer layer specification based on configuration.
-    
-    Args:
-        use_te (bool): Whether to use Transformer Engine
-        args: Training arguments
-        config: Model configuration
-        
-    Returns:
-        transformer_layer_spec: The transformer layer specification
-    """
-    args = get_args()
-    if use_te:
-        return get_gpt_layer_with_transformer_engine_spec(
-            args.num_experts,
-            args.moe_grouped_gemm,
-            args.qk_layernorm,
-            args.multi_latent_attention,
-            args.moe_use_legacy_grouped_gemm,
-            qk_l2_norm=args.qk_l2_norm,
-            use_kitchen=config.use_kitchen,
-        )
-    else:
-        return get_gpt_layer_local_spec(
-            args.num_experts,
-            args.moe_grouped_gemm,
-            args.qk_layernorm,
-            args.multi_latent_attention,
-            args.moe_use_legacy_grouped_gemm,
-            normalization=args.normalization,
-            use_kitchen=config.use_kitchen,
-        )
-
-def model_provider(pre_process=True, post_process=True, vp_stage: Optional[int] = None) -> Union[GPTModel, megatron.legacy.model.GPTModel]:
+def model_provider(pre_process=True, post_process=True) -> Union[GPTModel, megatron.legacy.model.GPTModel]:
     """Builds the model.
 
     If you set the use_mcore_models to True, it will return the mcore GPT model and if not the legacy GPT model.
@@ -135,17 +106,7 @@ def model_provider(pre_process=True, post_process=True, vp_stage: Optional[int] 
                     transformer_layer_spec = get_gpt_layer_local_spec(
                         args.num_experts, args.moe_grouped_gemm,
                         args.qk_layernorm, args.multi_latent_attention, args.moe_use_legacy_grouped_gemm)
-        mtp_block_spec = None
-        if args.mtp_num_layers is not None:
-            if hasattr(transformer_layer_spec, 'layer_specs') and len(transformer_layer_spec.layer_specs) == 0:
-                # Get the decoder layer spec explicitly if no decoder layer in the last stage,
-                # Only happens with block spec (TransformerBlockSubmodules) when using MoE.
-                transformer_layer_spec_for_mtp = _get_transformer_layer_spec(use_te, config)
-            else:
-                transformer_layer_spec_for_mtp = transformer_layer_spec
-            mtp_block_spec = get_gpt_mtp_block_spec(
-                config, transformer_layer_spec_for_mtp, use_transformer_engine=use_te, vp_stage=vp_stage
-            )
+
         build_model_context = nullcontext
         build_model_context_args = {}
         if args.fp8_param_gather:
@@ -180,12 +141,9 @@ def model_provider(pre_process=True, post_process=True, vp_stage: Optional[int] 
                 position_embedding_type=args.position_embedding_type,
                 rotary_percent=args.rotary_percent,
                 rotary_base=args.rotary_base,
-                rope_scaling=args.use_rope_scaling,
-                mtp_block_spec=mtp_block_spec,
-                vp_stage=vp_stage,
+                rope_scaling=args.use_rope_scaling
             )
 
-    #print(model)
     return model
 
 
@@ -347,10 +305,9 @@ def train_valid_test_datasets_provider(train_val_test_num_samples):
 
     return train_ds, valid_ds, test_ds
 
-from torch.distributed.elastic.multiprocessing.errors import record
 
-@record
-def main():
+if __name__ == "__main__":
+
     # Temporary for transition to core datasets
     train_valid_test_datasets_provider.is_distributed = True
 
@@ -361,6 +318,3 @@ def main():
         forward_step,
         args_defaults={'tokenizer_type': 'GPT2BPETokenizer'},
     )
-
-if __name__ == "__main__":
-    main()

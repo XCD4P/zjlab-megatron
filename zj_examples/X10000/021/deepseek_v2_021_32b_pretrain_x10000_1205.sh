@@ -14,7 +14,7 @@ GC=${GC:-1}
 OVERLAP=${OVERLAP:-0}
 TIMER_PRINT={TIMER_PRINT:-false}
 TRAIN_ITERS=${TRAIN_ITERS:-100}
-CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-}
+CHECKPOINT_LOAD_PATH=${CHECKPOINT_LOAD_PATH:-$PRETRAIN_CHECKPOINT_PATH}
 MODEL_SIZE=${MODEL_SIZE:-A4B}
 echo "Using MUSA backend"
 
@@ -459,7 +459,7 @@ EVAL_AND_LOGGING_ARGS=(
     --save-interval $SAVE_INTERVAL
     --eval-interval 1
     --save $CHECKPOINT_PATH 
-    # --load $CHECKPOINT_LOAD_PATH
+    --load $CHECKPOINT_LOAD_PATH
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
@@ -527,7 +527,7 @@ export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM/X10000/Megatron-
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
 
 
-torchrun ${DISTRIBUTED_ARGS[@]} compare.py \
+torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
         ${MODEL_ARGS[@]} \
         ${TRAINING_ARGS[@]} \
         ${REGULARIZATION_ARGS[@]} \
