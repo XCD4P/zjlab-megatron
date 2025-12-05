@@ -459,7 +459,7 @@ EVAL_AND_LOGGING_ARGS=(
     --save-interval $SAVE_INTERVAL
     --eval-interval 1
     --save $CHECKPOINT_PATH 
-    --load $CHECKPOINT_LOAD_PATH
+    # --load $CHECKPOINT_LOAD_PATH
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
@@ -514,6 +514,8 @@ ROOT_DIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
 ROOT_DIR=$(realpath "${ROOT_DIR}/../../../") 
 echo $ROOT_DIR
 cur_dir=$( pwd )
+
+cat "${ROOT_DIR}/version.txt"
 
 cd ../../../Megatron-LM/X10000/Megatron-LM-0.14-rc2
 python setup.py build_ext --inplace

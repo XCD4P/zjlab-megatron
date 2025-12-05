@@ -459,7 +459,7 @@ EVAL_AND_LOGGING_ARGS=(
     --save-interval $SAVE_INTERVAL
     --eval-interval 1
     --save $CHECKPOINT_PATH 
-    --load $CHECKPOINT_LOAD_PATH
+    # --load $CHECKPOINT_LOAD_PATH
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
