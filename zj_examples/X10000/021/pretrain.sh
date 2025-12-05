@@ -517,7 +517,7 @@ cur_dir=$( pwd )
 
 cat "${ROOT_DIR}/version.txt"
 
-cd ../../../Megatron-LM/X10000/Megatron-LM-0.14-rc2
+cd  $ROOT_DIR/Megatron-LM/X10000/Megatron-LM-0.14-rc2
 python setup.py build_ext --inplace
 echo "cur dir: ${cur_dir}"
 cd $cur_dir
@@ -529,7 +529,7 @@ export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM/X10000/Megatron-
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
 
 
-torchrun ${DISTRIBUTED_ARGS[@]} pretrain_deepseekv2.py \
+torchrun ${DISTRIBUTED_ARGS[@]} ./zj_examples/X10000/021/pretrain_deepseekv2.py \
         ${MODEL_ARGS[@]} \
         ${TRAINING_ARGS[@]} \
         ${REGULARIZATION_ARGS[@]} \
