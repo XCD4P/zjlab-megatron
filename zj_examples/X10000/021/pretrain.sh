@@ -529,7 +529,7 @@ export PYTHONPATH=${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM/X10000/Megatron-
 export LD_LIBRARY_PATH=/usr/local/openmpi/lib:/usr/local/musa/lib:${LD_LIBRARY_PATH}
 
 
-torchrun ${DISTRIBUTED_ARGS[@]} ./zj_examples/X10000/021/pretrain_deepseekv2.py \
+torchrun ${DISTRIBUTED_ARGS[@]} ./X10000/021/pretrain_deepseekv2.py \
         ${MODEL_ARGS[@]} \
         ${TRAINING_ARGS[@]} \
         ${REGULARIZATION_ARGS[@]} \
