@@ -41,6 +41,10 @@ from .optimizer import (
 )
 from .optimizer_config import OptimizerConfig
 
+
+from megatron.core.dist_helper import get_gloo_group
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -156,8 +160,15 @@ def _get_param_groups(
     # so we need to align the param groups across ranks, otherwise we may have
     # runtime error when loading the checkpoint or numerical error when resuming training.
     params_key = list(params_map.keys())
-    gathered_params_key = [None for _ in range(torch.distributed.get_world_size())]
-    torch.distributed.all_gather_object(gathered_params_key, params_key)
+
+    # 使用 gloo_group 进行 object gather
+    
+    if torch.distributed.get_backend(torch.distributed.group.WORLD) == "zccl":
+        gathered_params_key = [None for _ in range(torch.distributed.get_world_size(group=get_gloo_group()))]
+        torch.distributed.all_gather_object(gathered_params_key, params_key, group=get_gloo_group())
+    else:
+        gathered_params_key = [None for _ in range(torch.distributed.get_world_size())]
+        torch.distributed.all_gather_object(gathered_params_key, params_key)
     for keys in gathered_params_key:
         for key in keys:
             if key not in params_key:

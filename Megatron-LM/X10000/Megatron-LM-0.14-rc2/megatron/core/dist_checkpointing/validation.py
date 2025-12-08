@@ -37,6 +37,9 @@ if TYPE_CHECKING:
     from megatron.core.dist_checkpointing.serialization import CkptShardedMetadata
 
 
+from megatron.core.dist_helper import get_gloo_group
+
+
 logger = logging.getLogger(__name__)
 # pylint: disable=line-too-long
 # list of local saved/loaded ShardedBase objects
@@ -384,7 +387,12 @@ def _validate_common_state_dict(common_state_dict: CommonStateDict) -> None:
     # Gather the common state dict across ranks onto rank 0 for comparison
     rank = torch.distributed.get_rank()
     other_rank_state_dicts = [None] * torch.distributed.get_world_size() if rank == 0 else None
-    torch.distributed.gather_object(common_state_dict, other_rank_state_dicts)
+    if torch.distributed.get_backend(torch.distributed.group.WORLD) == "zccl":
+        other_rank_state_dicts = [None] * torch.distributed.get_world_size(group=get_gloo_group()) if rank == 0 else None
+        torch.distributed.gather_object(common_state_dict, other_rank_state_dicts,group=get_gloo_group())
+    else:
+        other_rank_state_dicts = [None] * torch.distributed.get_world_size() if rank == 0 else None
+        torch.distributed.gather_object(common_state_dict, other_rank_state_dicts)   
     common_state_dict_diff = {}
     if rank == 0:
         assert other_rank_state_dicts
@@ -538,8 +546,12 @@ def determine_global_metadata(
         Tuple[_LocalMetadata, _GlobalMetadata]: local and global ShardedBase objects with stripped data
     """
     local_metadata = [ten.without_data() for ten in nested_values(sharded_state_dict)]
-    global_metadata = [None] * torch.distributed.get_world_size()
-    torch.distributed.all_gather_object(global_metadata, local_metadata)
+    if torch.distributed.get_backend(torch.distributed.group.WORLD) == "zccl":
+        global_metadata = [None] * torch.distributed.get_world_size(group=get_gloo_group())
+        torch.distributed.all_gather_object(global_metadata, local_metadata,group=get_gloo_group())
+    else:
+        global_metadata = [None] * torch.distributed.get_world_size()
+        torch.distributed.all_gather_object(global_metadata, local_metadata)
     return local_metadata, global_metadata  # type: ignore[return-value]
 
 

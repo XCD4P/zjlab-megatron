@@ -218,7 +218,11 @@ class _ParamAndGradBucketGroup:
 
         if force_sync:
             if self.param_gather_handle is not None:
-                self.param_gather_handle.wait()
+                if torch.distributed.get_backend(self.data_parallel_group) == "zccl":
+                    for handle in self.param_gather_handle:
+                        handle.wait()
+                else:
+                    self.param_gather_handle.wait()
                 self.param_gather_handle = None
                 return
         else:
@@ -226,19 +230,44 @@ class _ParamAndGradBucketGroup:
 
         async_op = self.ddp_config.overlap_param_gather and not force_sync
         # Coalesce communication kernels across buckets in the bucket group.
-        with _coalescing_manager(
-            self.intra_distributed_optimizer_instance_group, async_ops=async_op
-        ) as cm:
+        #if torch.distributed.get_backend(self.intra_distributed_optimizer_instance_group) == "nccl" or True:
+        if torch.distributed.get_backend(self.intra_distributed_optimizer_instance_group) == "nccl":
+            with _coalescing_manager(self.intra_distributed_optimizer_instance_group, async_ops=async_op) as cm:
+                for bucket in self.buckets:
+                    local_data_view = shard_buffer(
+                        bucket.param_data, self.intra_distributed_optimizer_instance_size
+                    )[self.intra_distributed_optimizer_instance_rank]
+                    dist_all_gather_func(
+                        bucket.param_data,
+                        local_data_view,
+                        group=self.intra_distributed_optimizer_instance_group,
+                        async_op=async_op,
+                    )
+        elif torch.distributed.get_backend(self.intra_distributed_optimizer_instance_group) == "zccl":
+            handles = []
             for bucket in self.buckets:
-                local_data_view = shard_buffer(
-                    bucket.param_data, self.intra_distributed_optimizer_instance_size
-                )[self.intra_distributed_optimizer_instance_rank]
+                local_data_view = shard_buffer(bucket.param_data, self.intra_distributed_optimizer_instance_size)[self.intra_distributed_optimizer_instance_rank]
+                work = dist_all_gather_func(
+                    bucket.param_data,
+                    local_data_view,
+                    group=self.intra_distributed_optimizer_instance_group,
+                    async_op=async_op,
+                )
+                if async_op and work is not None:
+                    handles.append(work)
+            cm = handles
+        else:
+            for bucket in self.buckets:
+                local_data_view = shard_buffer(bucket.param_data, self.intra_distributed_optimizer_instance_size)[
+                    self.intra_distributed_optimizer_instance_rank
+                ]
                 dist_all_gather_func(
                     bucket.param_data,
                     local_data_view,
                     group=self.intra_distributed_optimizer_instance_group,
                     async_op=async_op,
                 )
+            cm = None
         if async_op:
             self.param_gather_handle = cm
         else:
@@ -274,11 +303,17 @@ class _ParamAndGradBucketGroup:
             self.start_param_sync()
 
         if self.param_gather_handle is not None:
-            self.param_gather_handle.wait()
+            if torch.distributed.get_backend(self.data_parallel_group) == "zccl":
+                for handle in self.param_gather_handle:
+                    handle.wait()
+            else:
+                self.param_gather_handle.wait()
             self.param_gather_handle = None
             # Dispatch next bucket's asynchronous param AG only if it has not been dispatched yet.
             if self.next_param_gather_bucket_group is not None and not skip_next_bucket_dispatch:
-                if self.next_param_gather_bucket_group.param_gather_dispatched:
+                if torch.distributed.get_backend(self.data_parallel_group) == "zccl":
+                    self.next_param_gather_bucket_group.start_param_sync()
+                elif self.next_param_gather_bucket_group.param_gather_dispatched:
                     warnings.warn(
                         "The next bucket's parameter all-gather operation has already been "
                         "dispatched. This may be caused by a mismatch between the order of "
@@ -351,7 +386,46 @@ class _ParamAndGradBucketGroup:
             communication_group = self.data_parallel_group
 
         # Coalesce communication kernels across buckets in the bucket group.
-        with stream_context, _coalescing_manager(communication_group, async_ops=async_op) as cm:
+        if torch.distributed.get_backend(communication_group) == "nccl":
+            with stream_context, _coalescing_manager(communication_group, async_ops=async_op) as cm:
+                for bucket in self.buckets:
+                    if self.ddp_config.use_distributed_optimizer:
+                        local_data_view = shard_buffer(
+                            bucket.grad_data, self.intra_distributed_optimizer_instance_size
+                        )[self.intra_distributed_optimizer_instance_rank]
+                        dist_reduce_scatter_func(
+                            local_data_view,
+                            bucket.grad_data,
+                            op=reduce_op,
+                            group=communication_group,
+                            async_op=async_op,
+                        )
+                    else:
+                        torch.distributed.all_reduce(
+                            bucket.grad_data, op=reduce_op, group=communication_group, async_op=async_op
+                        )
+        elif torch.distributed.get_backend(communication_group) == "zccl":
+            handles = []
+            for bucket in self.buckets:
+                if self.ddp_config.use_distributed_optimizer:
+                    local_data_view = shard_buffer(
+                        bucket.grad_data, self.intra_distributed_optimizer_instance_size
+                    )[self.intra_distributed_optimizer_instance_rank]
+                    work = dist_reduce_scatter_func(
+                        local_data_view,
+                        bucket.grad_data,
+                        op=reduce_op,
+                        group=communication_group,
+                        async_op=async_op,
+                    )
+                else:
+                    work = torch.distributed.all_reduce(
+                        bucket.grad_data, op=reduce_op, group=communication_group, async_op=async_op
+                    )
+                if async_op and work is not None:
+                    handles.append(work)
+            cm = handles
+        else:
             for bucket in self.buckets:
                 if self.ddp_config.use_distributed_optimizer:
                     local_data_view = shard_buffer(
@@ -368,6 +442,7 @@ class _ParamAndGradBucketGroup:
                     torch.distributed.all_reduce(
                         bucket.grad_data, op=reduce_op, group=communication_group, async_op=async_op
                     )
+            cm = None
 
         # With multiple DistOpt instances, we need to all-reduce across instances.
         if (
@@ -376,12 +451,38 @@ class _ParamAndGradBucketGroup:
         ):
             assert self.inter_distributed_optimizer_instance_group is not None
             # Create a new coalescing manager for the inter-instance all-reduce.
-            with (
-                stream_context,
-                _coalescing_manager(
+            if torch.distributed.get_backend(communication_group) == "nccl":
+                with stream_context, _coalescing_manager(
                     self.inter_distributed_optimizer_instance_group, async_ops=async_op
-                ) as cm,
-            ):
+                ) as cm:
+                    for bucket in self.buckets:
+                        local_data_view = shard_buffer(
+                            bucket.grad_data, self.intra_distributed_optimizer_instance_size
+                        )[self.intra_distributed_optimizer_instance_rank]
+
+                        torch.distributed.all_reduce(
+                            local_data_view,
+                            op=reduce_op,
+                            group=self.inter_distributed_optimizer_instance_group,
+                            async_op=async_op,
+                        )
+            elif torch.distributed.get_backend(communication_group) == "zccl":
+                handles = []
+                for bucket in self.buckets:
+                    local_data_view = shard_buffer(
+                        bucket.grad_data, self.intra_distributed_optimizer_instance_size
+                    )[self.intra_distributed_optimizer_instance_rank]
+
+                    work = torch.distributed.all_reduce(
+                        local_data_view,
+                        op=reduce_op,
+                        group=self.inter_distributed_optimizer_instance_group,
+                        async_op=async_op,
+                    )
+                    if async_op and work is not None:
+                        handles.append(work)
+                cm = handles
+            else:
                 for bucket in self.buckets:
                     local_data_view = shard_buffer(
                         bucket.grad_data, self.intra_distributed_optimizer_instance_size
@@ -393,6 +494,7 @@ class _ParamAndGradBucketGroup:
                         group=self.inter_distributed_optimizer_instance_group,
                         async_op=async_op,
                     )
+                cm = None
 
         if async_op:
             self.grad_reduce_handle = cm
@@ -427,7 +529,11 @@ class _ParamAndGradBucketGroup:
             f"Communication call has not been issued for this bucket "
             f"({len(self.params_with_grad)}/{len(self.params)} params have grad available)"
         )
-        self.grad_reduce_handle.wait()
+        if torch.distributed.get_backend(self.data_parallel_group) == "zccl":
+            for handle in self.grad_reduce_handle:
+                handle.wait()
+        else:
+            self.grad_reduce_handle.wait()
         self.grad_reduce_handle = None
 
     def register_grad_ready(self, param: torch.nn.Parameter):
