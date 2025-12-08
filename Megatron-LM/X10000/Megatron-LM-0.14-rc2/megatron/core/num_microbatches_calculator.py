@@ -506,3 +506,6 @@ class RampupBatchsizeNumMicroBatchesCalculator(NumMicroBatchesCalculator):
         self.num_micro_batches = (
             self.current_running_global_batch_size // self.micro_batch_times_data_parallel_size
         )
+
+def should_save_by_bs_changed():
+    return _GLOBAL_NUM_MICROBATCHES_CALCULATOR.current_global_batch_size % _GLOBAL_NUM_MICROBATCHES_CALCULATOR.micro_batch_times_data_parallel_size != 0
