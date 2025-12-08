@@ -408,7 +408,7 @@ class RerunStateMachine:
                     "Exiting now. A checkpoint at the last iteration is being saved "
                     "if further examination is needed"
                 )
-            return True, True, EXIT_CODE_FAILED_ON_RESULT_VALIDATION
+            return False, True, EXIT_CODE_FAILED_ON_RESULT_VALIDATION
         elif self.state == RerunState.WILL_RERUN_FROM_CHECKPOINT:
             if _safe_get_rank() == 0:
                 logger.warning(
@@ -416,7 +416,7 @@ class RerunStateMachine:
                     "from the checkpoint to rerun the last iteration "
                     "and establish a diagnostic"
                 )
-            return True, True, EXIT_CODE_RESUME_TO_DISAMBIGUATE
+            return False, True, EXIT_CODE_RESUME_TO_DISAMBIGUATE
         elif self.state == RerunState.RERUNNING_FROM_CHECKPOINT:
             if _safe_get_rank() == 0:
                 logger.warning(
