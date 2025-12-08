@@ -28,6 +28,8 @@ except (ImportError, ModuleNotFoundError):
     # Float8Tensor not found
     HAVE_TE_FLOAT8TENSOR = False
 
+from megatron.core.dist_helper import get_gloo_group
+
 
 def is_float8tensor(tensor: torch.Tensor) -> bool:
     """Check if a tensor is a Transformer Engine Float8Tensor"""
@@ -200,8 +202,15 @@ def determine_main_replica_uniform_distribution(
         parallelization. Returns None if the process_group is trivial (1 rank)
 
     """
-    if parallelization_group is None:
+    # if parallelization_group is None:
+    #     parallelization_group = torch.distributed.group.WORLD
+
+ 
+    if torch.distributed.get_backend(torch.distributed.group.WORLD) == "zccl":
+        parallelization_group = get_gloo_group()
+    elif parallelization_group is None:
         parallelization_group = torch.distributed.group.WORLD
+        
     group_size = get_pg_size(group=parallelization_group)
     if group_size <= 1:
         return
