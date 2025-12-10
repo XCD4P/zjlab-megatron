@@ -3,7 +3,7 @@ set -eo pipefail
 
 PLATFORM=${PLATFORM:-"V5000"}   #可选择V5000, W64, X10000, 
 MODEL=${MODEL:-"llama2"}        #可选择llama2, llama3, 021,deepseek_v2 qwen2_5 ，qwen3, qwen2_5_vl  
-MODEL_SIZE=${MODEL_SIZE:-"7B"}  #可根据不同的模型选择不同的MODEL_SIZE,7B, 13B, 70B
+MODEL_SIZE=${MODEL_SIZE:-"7B"}  #可根据不同的模型选择不同的MODEL_SIZE,7B, 13B, 70B, A4B, A21B
 TASK=${TASK:-"pretrain"}        #可选择pretrain, sft
 CICD=${CICD:-"false"}
 if [ ${CICD} = "true" ]; then
@@ -35,12 +35,12 @@ else
     TRAIN_ITERS=${TRAIN_ITERS:-10}
     MP_AC_LAYERS=${MP_AC_LAYERS:-12}
     PRETRAIN_CHECKPOINT_PATH=${PRETRAIN_CHECKPOINT_PATH:-${ROOT_DIR}/../ckpt/Meta-Llama-2-7B-mcore-TP-${TP}-PP-${PP}}
-    DATASET_PATH=${DATASET_PATH:-/mnt/x10000/002266/datasets/llama2/pile-llama_text_document}
+    DATASET_PATH=${DATASET_PATH:-/mnt/moer-train/public/dataset/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document}
     OUTPUT_DIR=${OUTPUT_DIR:-output}
     SAVE_CKPT=${SAVE_CKPT:-false}
     # learning rate
-    LR=${LR:-1e-4}
-    MIN_LR=${MIN_LR:-1e-5}
+    LR=${LR:-3.2e-4}
+    MIN_LR=${MIN_LR:-3.2e-05}
     # optimizer
     OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
 fi

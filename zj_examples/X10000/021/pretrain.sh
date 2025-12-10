@@ -7,6 +7,7 @@ export PYTORCH_MUSA_ALLOC_CONF=expandable_segments:True
 TP=${TP:-1}
 PP=${PP:-1}
 EP=${EP:-8}
+AC=${AC:-"none"}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
 PR=${PR:-bf16}
 FP8=${FP8:-false}
@@ -26,13 +27,13 @@ GLOBAL_BATCH_SIZE=${GLOBAL_BATCH_SIZE:-2400}
 SEQ_LEN=${SEQ_LEN:-4096}
 # DATASET_FILE=/mnt/moer-train/public/datalist/021-128T-part1.datalist
 # DATA_PATH="$(grep -v '^#' ${DATASET_FILE})"
-DATA_PATH=${DATASET_PATH:-"/mnt/hw-nas/public/datasets/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
-DATA_CACHE_PATH=/mnt/model-train/public/train_32B/Kuae2.1-1022/cuixin/002268/datacache/data_128t_1016
-# TOKENIZED_MODEL=${TDIR:-"/mnt/x10000/002266/models/DeepSeek-V2-Lite"}
-# DATA_CACHE_PATH=/mnt/moer-train/public/datacache/data_32B_128T_1112
-# TOKENIZED_MODEL=/mnt/moer-train/public/models/zjllm-llama3-tokenizer
-TOKENIZED_MODEL=/mnt/hw-nas/public/models/zjllm-llama3-tokenizer
+DATA_PATH=${DATASET_PATH:-"/mnt/moer-train/public/dataset/deepseekv2_datasets/mmap_deepseekv2_datasets_text_document"}
+DATA_CACHE_PATH=/mnt/moer-train/public/cuixin/002268/datacache/
+TOKENIZED_MODEL=/mnt/moer-train/public/models/zjllm-llama3-tokenizer
 MODEL_NAME=${MODEL_NAME:-'021-32B-1024'}
+
+LR=${LR:-3.2e-4}
+MIN_LR=${MIN_LR:-3.2e-05}
 
 if [[ -z ${SEEN_STEPS} ]]; then
    SEEN_STEPS=0
@@ -90,10 +91,11 @@ MASTER_ADDR=${MASTER_ADDR:-"localhost"}
 MASTER_PORT=${MASTER_PORT:-"7018"}
 # MASTER_PORT=9958
 GPUS_PER_NODE=${TQ_GPU_NUM:-8}
-RECOMPUTE_LAYERS=1
+RECOMPUTE_LAYERS=${MP_AC_LAYERS:-1}
 WORLD_SIZE=$((GPUS_PER_NODE * NUM_NODES))
 DP_SIZE=$((WORLD_SIZE / (PP * TP)))
 NODE_RANK=${RANK:-0}
+SAVE_CKPT=${SAVE_CKPT:-false}
 SAVE_INTERVAL=${SAVE_INTERVAL:-1000}
 EXIT_INTERVAL=${EXIT_INTERVAL:-20000000}
 ###########################
@@ -107,28 +109,28 @@ export NO_LOSS_REDUCE=1
 export USE_RECOMPUTE_VARIANCE=1
 # export USE_MUSA_MOE=1
 
-export LOGLEVEL="INFO"
-export MUSA_EXECUTION_TIMEOUT=20000000
-export MUSA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
-export CUDA_DEVICE_MAX_CONNECTIONS=1
+# export LOGLEVEL="INFO"
+# export MUSA_EXECUTION_TIMEOUT=20000000
+# export MUSA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"
+# export CUDA_DEVICE_MAX_CONNECTIONS=1
 export MUSA_KERNEL_TIMEOUT=3200000
-export ACCELERATOR_BACKEND="musa"
+# export ACCELERATOR_BACKEND="musa"
 export MCCL_PROTOS=2
-export MCCL_CHECK_POINTERS=0
-export OMP_NUM_THREADS=4
+# export MCCL_CHECK_POINTERS=0
+# export OMP_NUM_THREADS=4
 export MCCL_ALGOS=1
 
 export MCCL_BUFFSIZE=20971520
-export MUSA_BLOCK_SCHEDULE_MODE=1
+# export MUSA_BLOCK_SCHEDULE_MODE=1
 export MCCL_IB_GID_INDEX=3
 export MCCL_NET_SHARED_BUFFERS=0
-export MCCL_IB_TC=136
-export MCCL_IB_QPS_PER_CONNECTION=16
-export MCCL_CROSS_NIC=0
+# export MCCL_IB_TC=136
+# export MCCL_IB_QPS_PER_CONNECTION=16
+# export MCCL_CROSS_NIC=0
 # export MCCL_IB_HCA=mlx5_bond_2,mlx5_bond_3,mlx5_bond_4,mlx5_bond_5
 
-export MCCL_IB_TIMEOUT=20
-export MCCL_IB_RETRY_CNT=7
+# export MCCL_IB_TIMEOUT=20
+# export MCCL_IB_RETRY_CNT=7
 
 export LOGLEVEL="INFO"
 export MUSA_PRINT_ENV=1
@@ -226,16 +228,30 @@ elif [ $MODEL_SIZE = A21B ]; then
 fi
 
 
-if [ "$PP" -eq 1 ]; then
-    LAST_STAGE_ARG=""
-else
-    # 计算：每个 stage 层数（商），余下层加到最后一个 stage
-    LAYERS_PER_STAGE=$((NUM_LAYERS / $PP))
-    REMAINING_LAYERS=$((NUM_LAYERS % $PP))
-    LAST_STAGE=$((LAYERS_PER_STAGE + REMAINING_LAYERS))
+FIRST_STAGE=${FIRST_STAGE:-""}
+LAST_STAGE=${LAST_STAGE:-""}
 
-    # 设置最后一个 stage 层数参数
-    LAST_STAGE_ARG="--decoder-last-pipeline-num-layers ${LAST_STAGE}"
+FIRST_STAGE_ARG=""
+LAST_STAGE_ARG=""
+
+if [ "$PP" -ne 1 ]; then
+    if [ -z "$FIRST_STAGE" ] && [ -z "$LAST_STAGE" ]; then
+        # 计算：每个 stage 层数（商），余下层加到最后一个 stage
+        LAYERS_PER_STAGE=$((NUM_LAYERS / $PP))
+        REMAINING_LAYERS=$((NUM_LAYERS % $PP))
+        LAST_STAGE=$((LAYERS_PER_STAGE + REMAINING_LAYERS))
+
+        # 设置最后一个 stage 层数参数
+        LAST_STAGE_ARG="--decoder-last-pipeline-num-layers ${LAST_STAGE}"
+
+    else
+        if [ -n "$FIRST_STAGE" ]; then
+            FIRST_STAGE_ARG="--decoder-first-pipeline-num-layers ${FIRST_STAGE}"
+        fi
+        if [ -n "$LAST_STAGE" ]; then
+            LAST_STAGE_ARG="--decoder-last-pipeline-num-layers ${LAST_STAGE}"
+        fi
+    fi
 fi
 
 ###########################
@@ -291,13 +307,13 @@ MODEL_ARGS=(
     # --cross-entropy-loss-fusion
 )
 
-MULTI_TOKEN_PREDICTION_ARGS=(
-    # --use-multi-token-prediction
-    # --mtp-coeff $MTP_COEFF
-    # --mtp-depth $MTP_DEPTH
-    --mtp-loss-scaling-factor 0.3
-    --mtp-num-layers 1
-)
+MULTI_TOKEN_PREDICTION_ARGS=()
+if [ $MODEL_SIZE = A4B ]; then
+    MULTI_TOKEN_PREDICTION_ARGS=(
+        --mtp-loss-scaling-factor 0.3
+        --mtp-num-layers 1
+    )
+fi
 
 # 新增 TRACE_ARGS
 TRACE_ARGS=(
@@ -309,7 +325,7 @@ TRACE_ARGS=(
 if [ $GC = 1 ]; then
     GC_ARGS=(
         --manual-gc
-        --manual-gc-interval 500
+        --manual-gc-interval 100
     )
 else
     GC_ARGS=""
@@ -345,12 +361,10 @@ TRAINING_ARGS=(
     --use-flash-attn 
     # 匹配
     # --sequence-parallel 
-    # --recompute-granularity full 
-    # --recompute-method uniform 
-    # --recompute-num-layers ${RECOMPUTE_LAYERS}
     --distributed-backend ${DIST_BACKEND}
     --multi-latent-attention
     --qk-layernorm
+    "${FIRST_STAGE_ARG}"    
     "${LAST_STAGE_ARG}"    
     --mlp-recompute
     --mlp-rms-recompute 
@@ -362,6 +376,21 @@ TRAINING_ARGS=(
     --rotary-seq-len-interpolation-factor 1
 )
 
+
+if [ $AC = "full" ]; then
+    TRAINING_ARGS+=(
+        --recompute-granularity full
+        --recompute-method uniform 
+        --recompute-num-layers ${RECOMPUTE_LAYERS}
+    )
+fi
+
+
+if [ $MODEL_SIZE = A21B ]; then
+    TRAINING_ARGS+=(--mla-rms-recompute)
+fi
+
+
 MLA_ARGS=(
     # --q-lora-rank ${Q_LORA_RANK} 
     --kv-lora-rank ${KV_LORA_RANK} 
@@ -370,6 +399,10 @@ MLA_ARGS=(
     --v-head-dim ${V_HEAD_DIM} 
     --kv-channels ${V_HEAD_DIM}
 )
+
+if [ $MODEL_SIZE = A21B ]; then
+    MLA_ARGS+=(--q-lora-rank ${Q_LORA_RANK})
+fi
 
 REGULARIZATION_ARGS=(
     --weight-decay 0.1 
@@ -381,15 +414,13 @@ REGULARIZATION_ARGS=(
 
 
 LEARNING_RATE_ARGS=(
-    --lr 3.2e-4
-    # --lr 4.2e-4
+    --lr ${LR}
     --lr-decay-style cosine 
     # --lr-warmup-samples ${WARMUP_SAMPLES} 
     # --lr-wsd-decay-samples  $((TRAIN_SAMPLES * 2 /10))
     # --lr-wsd-decay-style exponential
     # --lr-warmup-samples 2400000
-    --min-lr 3.2e-05
-    # --min-lr 4.2e-05
+    --min-lr ${MIN_LR}
     --initial-loss-scale 65536 
     --min-loss-scale 1.0 
 )
@@ -417,9 +448,9 @@ DATA_ARGS=(
     --tokenizer-model ${TOKENIZED_MODEL}
     --data-cache-path $DATA_CACHE_PATH
     --split 100,0,0
-    --distributed-timeout-minutes 30
-    --num-dataset-builder-threads 16
-    --num-workers 2
+    --distributed-timeout-minutes 60
+    --num-dataset-builder-threads 1
+    --num-workers 1
     #--no-mmap-bin-files
 )
 
@@ -456,16 +487,22 @@ EVAL_AND_LOGGING_ARGS=(
     --log-timers-to-tensorboard
     # --log-params-norm
     # --log-num-zeros-in-grad
-    --save-interval $SAVE_INTERVAL
     --eval-interval 1
-    --save $CHECKPOINT_PATH 
-    # --load $CHECKPOINT_LOAD_PATH
+    --load $CHECKPOINT_LOAD_PATH
     --eval-iters 0
     --tensorboard-dir $TENSORBOARD_PATH
     --ckpt-format torch
     --exit-interval $EXIT_INTERVAL
     --logging-level 20
 )
+
+if [ $SAVE_CKPT = true ]; then
+ EVAL_AND_LOGGING_ARGS+=(
+    --save-interval $SAVE_INTERVAL
+    --save $CHECKPOINT_PATH 
+ )
+fi
+
 if [ $TIMER_PRINT = true ]; then
     MEGATRON_LOGGING_ARGS=(
         --timing-log-level 0
@@ -484,7 +521,7 @@ MOE_ARGS=(
     --moe-router-load-balancing-type aux_loss
     --moe-router-topk $ROUTER_TOPK
     --moe-router-score-function softmax
-    --moe-router-topk-scaling-factor 2.643 
+    # --moe-router-topk-scaling-factor 2.643 
     --moe-aux-loss-coeff 0.001
     --moe-ffn-hidden-size $MOE_INTERMEDIATE_SIZE  #1536到768
     --moe-shared-expert-intermediate-size $((${MOE_INTERMEDIATE_SIZE} * ${NUM_SHARED_EXPERTS} ))
@@ -500,6 +537,10 @@ MOE_ARGS=(
     --moe-router-pre-softmax 
     --moe-z-loss-coeff 0.0001
 )
+
+if [ $MODEL_SIZE = A4B ]; then
+    MOE_ARGS+=(--moe-router-topk-scaling-factor 2.643)
+fi
 
 
 if [ "$ROUTER_DTYPE" = "fp32" ] || [ "$ROUTER_DTYPE" = "fp64" ]; then
@@ -518,7 +559,7 @@ cur_dir=$( pwd )
 cat "${ROOT_DIR}/version.txt"
 
 cd  $ROOT_DIR/Megatron-LM/X10000/Megatron-LM-0.14-rc2
-python setup.py build_ext --inplace
+# python setup.py build_ext --inplace
 echo "cur dir: ${cur_dir}"
 cd $cur_dir
 
