@@ -1,103 +1,337 @@
-## 快速开始
-| 模型  | 训练流程 | 关联组件 | tag |
-|:-----:|:--------------------:|:---:|:---:|
-|llama2|[ReadMe](zj_examples/llama2/README.md)|zj-megatron+厂商软件栈|v0.1.5.v|
-|llama3|  |zj-megatron+厂商软件栈||
-|deepseek v2|  |zj-megatron+厂商软件栈||
-|qwen2.5|  |zj-megatron+厂商软件栈||
 ## 介绍
-zj-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之间搭建高效桥梁，极大提升大模型分布式预训练与有监督指令微调（SFT）的易用性与灵活性。项目兼容多版本 Megatron，支持 NVIDIA、W64、X10000、V5000 等不同厂家的 GPU 硬件，满足多样化算力环境下的训练需求。zj-megatron 支持混合训练场景，帮助用户灵活定制和高效部署大模型。目前已支持的主流大模型包括 Llama2、Llama3、Qwen2.5 以及 DeepSeekV2，持续扩展更多模型与硬件平台的适配能力。
+Nh-megatron 致力于为各类开源大模型与 Megatron 训练加速引擎之间搭建高效桥梁，极大提升大模型分布式预训练与有监督指令微调（SFT）的易用性与灵活性。项目兼容多版本 Megatron和pai-megatron-patch，满足多样化的训练需求。目前已支持的主流大模型包括LLama、Qwen2.5、Qwen3、DeepseekV2等，持续扩展更多模型与硬件平台的适配能力。
+当前Nh-megatron支持在V5000，W64平台上进行大模型训练，满足多模型多平台的适配。
 
-更新发布：
-- **针对v5000添加Llama2-7B和70B模型训练支持，发布[tag：v0.1.7.v](https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron/-/tree/v0.1.7.V?ref_type=tags)** [2025-06-25]
-- **初始化项目，发布[tag：v0.1.0](https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron/-/tree/v0.1.0?ref_type=tags)** [2025-06-09]
 
-## Getting started
+## 该版本支持模型
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### V5000平台
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [X] QWen2.5-7B
+- [X] QWen2.5-72B
+- [X] QWen2.5 VL-7B
+- [X] QWen3-8B
+- [X] QWen3-32B
+- [X] QWen3 MoE-30B
+- [X] QWen3 MoE-235B
+- [X] Llama3 8B
+- [X] Llama3 70B
+- [X] deepseek_V2 16B
+- [X] deepseek_V2 236B
+- [X] Llama2 7B
+- [X] Llama2 70B
+- [X] 021 32B
+- [X] 021 236B
 
-## Add your files
+### W64平台
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- [X] Llama2 7B
+- [X] Llama2 70B
+- [X] 021 32B
+- [X] 021 236B
+- [X] QWen3
 
+
+## 环境准备
+
+```bash
+V5000平台：
+deepseek_v2,Qwen2.5,Qwen2.5_vl,Qwen3,Llama3模型训练使用镜像：
+    10.200.53.208/public/xmegatron:v1.7.3
+Qwen2.5_vl多模态模型需要使用镜像：
+    10.200.53.208/public/xmegatron:1.5.0-vl
+llama2，021模型使用镜像（klx厂商软件栈）：
+    10.200.53.208/cd/nhtrainenv:v0.1.3-rc1.V
+llama2，021模型使用镜像（南湖软件栈）：
+    10.200.53.208/cd/nhllmtrainenv:v0.1.3-rc1.V-nhTorch-2.5.1.1.1-rc1.V-nhLLMOps-1.2.0.V-ZCCL-1.0.1-rc5.V-20250829.2
+
+W64平台：
+llama2，021模型使用镜像：
+    10.200.53.208/public/w64-megatron:maca.ai3.0.0.5-torch2.4-py310-ubuntu22.04-amd64-dev
+Qwen3模型使用镜像：
+    10.200.53.208/public/w64-megatron:swift-3.8.0-maca.ai3.2.1.0-torch2.6-py310-ubuntu22.04-amd64-release
 ```
-cd existing_repo
-git remote add origin https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/high-efficiency-computing-system/zj-megatron.git
-git branch -M main
-git push -uf origin main
+
+
+
+## 训练案例
+
+### 数据准备
+
+#### pretrain数据
+
+pretrain数据处理，命令路径：cd toolkits/pretrain_data_preprocessing/run_make_pretraining_dataset_megatron.sh
+启动示例如下：
+```
+bash run_make_pretraining_dataset_megatron.sh $INPUT_DATA_PATH $TOKENIZER_TYPE $CONTENT$OUTPUT_DATA_PATH $LOAD_DIR
+```
+其中INPUT_DATA_PATH为待处理的数据路径，需要指定到json文件所在的文件夹这层；TOKENIZER_TYPE为指定的tokenizer类型，例如Qwen2Tokenizer；CONTENT为待处理数据的字段。例如"text"；OUTPUT_DATA_PATH为处理完成数据集存放路径；LOAD_DIR为处理依据模型的huggingface格式路径
+
+
+#### sft数据
+
+sft packing数据处理 命令路径：cd toolkits/sft_data_preprocessing/run_build_idxmap_sft_dataset.sh；
+
+启动示例如下：
+```
+bash run_build_idxmap_sft_dataset.sh $INPUT_DATA_PATH $TOKENIZER_TYPE $SEQ_LEN $OUTPUT_DATA_PATH $LOAD_DIR $PACKING
+```
+其中INPUT_DATA_PATH为待处理的json文件路径；TOKENIZER_TYPE为指定的tokenizer类型，例如Qwen2Tokenizer；SEQ_LEN指序列长度；OUTPUT_DATA_PATH 为处理完成数据集存放路径；LOAD_DIR为处理依据模型的huggingface格式路径，该目录下tokenizer_config.json需要为相应instruct模型的配置文件；PACKING为是否开启packing的开关，开启传入true.
+
+### 模型准备
+
+nh-megatorn提供了HuggingFace模型和Megatron-core模型之间互转的脚本。
+<details>
+<summary>模型转换脚本启动示例</summary>
+
+<details>
+<summary>V5000平台示例</summary>
+
+LLama3-8B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
+
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash hf2mcore_convertor_llama3_8b.sh
 ```
 
-## Integrate with your tools
+LLama3-8B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
 
-- [ ] [Set up project integrations](http://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/high-efficiency-computing-system/zj-megatron/-/settings/integrations)
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash mcore2hf_convertor_llama3_8b.sh
+```
 
-## Collaborate with your team
+LLama3-70B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash hf2mcore_convertor_llama3_70b.sh
+```
 
-## Test and Deploy
+LLama3-70B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
 
-Use the built-in continuous integration in GitLab.
+```bash
+cd toolkits/model_checkpoints_convertor/llama
+bash mcore2hf_convertor_llama3_70b.sh
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Qwen2.5 VL-7B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
 
-***
+```bash
+cd toolkits/model_checkpoints_convertor/qwen
+bash hf2mcore_qwen2.5_vl_convertor.sh
+```
 
-# Editing this README
+Qwen2.5 VL-7B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+cd toolkits/model_checkpoints_convertor/qwen
+bash mcore2hf_qwen2.5_vl_convertor.sh
+```
 
-## Suggestions for a good README
+Qwen2.5-72B模型HuggingFace转Megatron-core-Dense，启动命令示例如下：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/ && bash run_hf2mcore_qwen2.5.sh
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Qwen2.5-72B模型Megatron-core-Dense转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/distributed_checkpoints_convertor/scripts/qwen2_5/ && bash run_mcore2hf_qwen2.5.sh
+```
 
-## Name
-Choose a self-explaining name for your project.
+Qwen3-30B(A3B) HuggingFace转Megatron-core-Dense，启动命令示例如下：
+```bash
+cd toolkits/distributed_checkpoints_convertor/v5000_scripts/scripts/qwen3
+bash run_8xH20.sh A3B /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Qwen3-30B(A3B) Megatron-core-Dense转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/distributed_checkpoints_convertor/v5000_scripts/scripts/qwen3
+bash run_8xH20.sh A3B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-30B-A3B-TP1-PP1-mcore-hf true true bf16 /mnt/lhycpfs/lhy/model/Qwen3-30B-A3B
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Qwen3-235B(A22B) HuggingFace转Megatron-core-Dense，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/v5000_scripts/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xH20.sh A22B /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B \
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore false true bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Qwen3-235B(A22B) Megatron-core-Dense转HuggingFace，启动命令示例如下(tp1pp2ep8,2机16卡)：
+```bash
+cd toolkits/distributed_checkpoints_convertor/v5000_scripts/scripts/qwen3
+NUM_NODES=$WORLD_SIZE NODE_RANK=$RANK MASTER_ADDR=$MASTER_ADDR bash run_A22B_16xH20.sh A22B /mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore \ 
+/mnt/v5000-megatron/v5000-megatron/model/output/Qwen3-235B-A22B-mcore-hf true false bf16 /mnt/lhycpfs/lhy/model/Qwen3-235B-A22B
+```
+deepseek_v2(16B) Megatron-core转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash mcore2hf_convertor_deepseek_v2_moe.sh
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+deepseek_v2(16B) HuggingFace转Megatron-core，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash hf2mcore_convertor_deepseek_v2_moe.sh
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+deepseek_v2(236B) Megatron-core转HuggingFace，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash mcore2hf_convertor_deepseek_v2_moe_236b.sh
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+deepseek_v2(236B) HuggingFace转Megatron-core，启动命令示例如下：
+```bash
+cd toolkits/model_checkpoints_convertor/deepseek && bash hf2mcore_convertor_deepseek_v2_moe_236b.sh
+```
+</details>
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+<details>
+<summary>W64平台示例</summary>
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+使用ms-swift镜像
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Qwen3 HuggingFace转Megatron-core：
+```bash
+cd toolkits/distributed_checkpoints_convertor/w64_scripts/qwen3
+bash swift_export_hf_to_mcore.sh
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Qwen3 Megatron-core转HuggingFace：
+```bash
+cd toolkits/distributed_checkpoints_convertor/w64_scripts/qwen3
+bash swift_export_mcore_to_hf.sh
+```
+需要传入一些模型路径参数，具体见脚本和目录下的README.md
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+</details>
 
-## License
-For open source projects, say how it is licensed.
+</details>
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+
+### 启动训练--支持两种方式
+#### 方式1 ：使用train_LLM.sh脚本启动训练
+
+<details>
+<summary>启动方式</summary>
+支持在南湖调度系统中使用train_LLM.sh脚本启动训练，按需要在平台作业环境变量中添加配置平台，模型，模型大小，任务类型，TP，PP，CP，EP，AC，PR，SEQ_LEN，MICRO_BATCH_SIZE，GLOBAL_BATCH_SIZE，TRAIN_ITERS，MP_AC_LAYERS，PRETRAIN_CHECKPOINT_PATH，DATASET_PATH，OUTPUT_DIR，SAVE_CKPT，LR，MIN_LR，OPTIMIZER_OFFLOAD等参数，即可启动对应模型的pretrain或sft任务，示例如下：
+
+平台作业启动命令示例如下：
+```
+cd zj_examples &&
+bash train_LLM.sh
+```
+</details>
+
+#### 方式2 ：使用单独脚本启动训练
+<details>
+<summary>V5000平台启动训练的示例</summary>
+
+Qwen2.5-72B预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen2_5
+bash xmegatron_qwen2.5_72b_pretrain.sh
+```
+
+Qwen2.5-72B SFT启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen2_5
+bash xmegatron_qwen2.5_72b_sft_32k.sh
+```
+
+QWen2.5 VL-7B预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen2_5
+bash xmegatron_qwen2.5vl_7b_pretrain.sh
+```
+
+Qwen3-32B预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen3
+bash xmegatron_qwen3_32b_dense_pretrain_32k.sh
+```
+
+Qwen3-32B SFT启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen3
+bash xmegatron_qwen3_32b_dense_sft_32k.sh
+```
+
+QWen3 MoE-30B预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen3
+bash xmegatron_qwen3_30b_moe_pretrain_32k.sh
+```
+
+QWen3 MoE-30B SFT启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen3
+bash xmegatron_qwen3_30b_moe_sft_32k.sh
+```
+
+Deepseek V2 16B 预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/deepseek_v2
+bash xmegatron_deepseek_v2_16b_pretrain.sh
+```
+
+Deepseek V2 236B 预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/deepseek_v2
+bash xmegatron_deepseek_v2_236b_pretrain.sh
+```
+</details>
+
+<details>
+<summary>W64平台启动训练的示例</summary>
+
+Llama2 启动脚本示例如下：
+```
+cd zj_examples/W64/llama2
+bash pretrain.sh
+```
+默认为Llama2-7B，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
+
+021-MoE 启动脚本示例如下：
+```
+cd zj_examples/021/llama2
+bash pretrain.sh
+```
+默认为021-MoE-32B，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
+
+Qwen3 启动脚本示例如下
+```
+cd zj_examples/W64/qwen3
+bash pretrain.sh
+```
+默认为Qwen3-1B Dense，训练其他模型需要传入MODEL_SIZE和并行策略等参数, 具体查看脚本pretrain.sh
+</details>
+
+## 其他功能支持
+
+### 添加监控机器人
+
+通过监控脚本启动训练，需指定监控间隔。
+监控启动后，会在训练输出文件路径生成monitor和events文件夹，monitor文件夹下记录时间信息（总训练时长、有效训练时长、有效训练时间占比、模型初始化时长、保存断点总时长、回滚训练时长、故障发现时长、故障恢复时长、故障计数），events文件夹下记录事件信息（启动、运行、故障、结束）。
+
+监控Qwen2.5-7B预训练启动脚本示例如下：
+```
+cd zj_examples/V5000/qwen2_5 && bash bash monitor_job_qwen25.sh 100
+```
+
+### 若一直任务超时，可以清除shared memor
+```
+ipcs -m | awk '$4 == 666 {print $2}' | while read shmid; do
+    ipcrm -m $shmid
+    echo "Deleted shared memory segment with ID: $shmid"
+done  
+```
+
+### 监控和管理XPU设备
+```
+V5000平台：
+xpu-smi
+```
+

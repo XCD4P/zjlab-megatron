@@ -1,9 +1,13 @@
 #! /bin/bash
 START_TIME=$SECONDS
 
-CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"
-MEGATRON_PATH=$( dirname $( dirname ${CURRENT_DIR}))
-export PYTHONPATH=$PYTHONPATH:${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM-240405
+# CURRENT_DIR="$( cd "$( dirname "$0" )" && pwd )"
+# MEGATRON_PATH=$( dirname $( dirname ${CURRENT_DIR}))
+# export PYTHONPATH=$PYTHONPATH:${MEGATRON_PATH}:${MEGATRON_PATH}/Megatron-LM-240405
+
+ROOT_DIR=$(realpath ../../)
+export PYTHONPATH=${PYTHONPATH}:${ROOT_DIR}/Megatron-LM/V5000/${MCORE_VERSION:-core_r0_12_0}:${ROOT_DIR}/megatron_patch/${MEGATRON_PATCH_VERSION:-megatron_patch_250328}:${ROOT_DIR}/toolkits/distributed_checkpoints_convertor/impl 
+source activate python310_torch25_cuda
 
 input_data_dir=$1
 tokenizer=$2
@@ -20,7 +24,7 @@ if [ $tokenizer = "Qwen2Tokenizer" ]; then
   --patch-tokenizer-type Qwen2Tokenizer \
   --json-keys ${json_keys} \
   --load ${load_dir} \
-  --workers 2 \
+  --workers 16 \
   --partitions 2 \
   --keep-sequential-samples \
   --append-eod
@@ -66,6 +70,17 @@ elif [ $tokenizer = "LLama3Tokenizer" ]; then
   --input ${INPUT} \
   --output-prefix ${output_data_dir}/mmap_llama3_datasets \
   --patch-tokenizer-type LLama3Tokenizer \
+  --load ${load_dir} \
+  --workers 16 \
+  --partitions 1 \
+  --keep-sequential-samples \
+  --append-eod
+  
+elif [ $tokenizer = "Qwen3Tokenizer" ]; then
+  python preprocess_data_megatron.py \
+  --input ${INPUT} \
+  --output-prefix ${output_data_dir}/mmap_qwen3_datasets \
+  --patch-tokenizer-type Qwen3Tokenizer \
   --load ${load_dir} \
   --workers 16 \
   --partitions 1 \

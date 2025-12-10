@@ -22,7 +22,7 @@ from megatron.training.utils import get_ltor_masks_and_position_ids
 import sys
 
 path_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
-sys.path.append(os.path.join(path_dir, "zj_examples"))
+sys.path.append(os.path.join(path_dir, "zj_examples/V5000"))
 from qwen2_5.pretrain_qwen import model_provider
 from megatron_patch.arguments import get_patch_args
 
