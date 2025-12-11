@@ -482,7 +482,7 @@ cur_dir=$( pwd )
 cat "${ROOT_DIR}/version.txt"
 
 cd  $ROOT_DIR/Megatron-LM/X10000/Megatron-LM-0.14-rc2
-# python setup.py build_ext --inplace
+python setup.py build_ext --inplace
 echo "cur dir: ${cur_dir}"
 cd $cur_dir
 
