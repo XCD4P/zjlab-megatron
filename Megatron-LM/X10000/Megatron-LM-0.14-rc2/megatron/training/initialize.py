@@ -32,7 +32,7 @@ from megatron.training.checkpointing import load_args_from_checkpoint
 from megatron.training.global_vars import set_global_variables
 from megatron.training.yaml_arguments import validate_yaml
 
-from megatron.core.dist_helper import init_gloo_group
+
 
 
 
@@ -344,8 +344,6 @@ def _initialize_distributed(get_embedding_ranks, get_position_embedding_ranks, s
                 print("failed to import torch_zccl:", e)
                 raise
         torch.distributed.init_process_group(**init_process_group_kwargs)
-        if args.distributed_backend == "zccl":
-            init_gloo_group()
         inprocess_restart.maybe_force_nccl_backend_init(device_id)
 
     # Set the tensor model-parallel, pipeline model-parallel, and
