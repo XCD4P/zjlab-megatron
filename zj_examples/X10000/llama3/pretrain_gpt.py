@@ -12,6 +12,13 @@ if os.getenv("ACCELERATOR_BACKEND", "musa") == "musa":
     import musa_patch
 else:
     pass
+
+try:
+    import nhLLMOps
+    nhLLMOps.enable()
+except ImportError:
+    pass
+
 from megatron.training import get_args
 from megatron.training import print_rank_0
 from megatron.training import get_timers
