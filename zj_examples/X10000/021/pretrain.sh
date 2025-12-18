@@ -9,7 +9,13 @@ PP=${PP:-1}
 EP=${EP:-8}
 AC=${AC:-"none"}
 DIST_BACKEND=${DIST_BACKEND:-nccl}
-DEEPEP=${DEEPEP:-false}
+
+if [[ "${DIST_BACKEND,,}" == "zccl" ]]; then
+    DEEPEP=${DEEPEP:-true}
+else
+    DEEPEP=${DEEPEP:-false}
+fi
+
 PR=${PR:-bf16}
 FP8=${FP8:-false}
 GC=${GC:-1}
@@ -539,9 +545,6 @@ MOE_ARGS=(
     --moe-z-loss-coeff 0.0001
 )
 
-if [[ "${DIST_BACKEND,,}" == "zccl" ]]; then
-    DEEPEP="true"
-fi
 
 if [[ "${DEEPEP,,}" == "true" ]]; then
     MOE_ARGS+=(--moe-enable-deepep)
