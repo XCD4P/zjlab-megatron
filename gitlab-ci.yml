@@ -1,0 +1,13 @@
+stages:
+  - smoke
+
+default:
+  tags:
+    - server42
+
+smoke_test:
+  stage: smoke
+  script:
+    - echo "CI is working"
+    - hostname
+    - whoami
