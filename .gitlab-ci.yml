@@ -8,6 +8,6 @@ default:
 smoke_test:
   stage: smoke
   script:
-    - echo "CI is working"
+    - echo "CI is working test done"
     - hostname
     - whoami
