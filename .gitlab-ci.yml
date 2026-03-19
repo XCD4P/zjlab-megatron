@@ -1,5 +1,6 @@
 stages:
   - smoke
+  - nh_v5000_test
 
 default:
   tags:
@@ -11,3 +12,26 @@ smoke_test:
     - echo "CI is working test done"
     - hostname
     - whoami
+
+nh_v5000_auto_test:
+  stage: nh_v5000_test
+  rules:
+    - if: '$NH_ENABLE_V5000_CI == "1"'
+      when: on_success
+    - when: never
+  script:
+    - python3 --version
+    - test -f "$NH_CONFIG_PATH" || (echo "Missing config file: $NH_CONFIG_PATH" && exit 2)
+    - python3 ci/submit_nh_job.py --config "$NH_CONFIG_PATH" --output nh_ci_artifacts/submit.json
+    - python3 ci/poll_nh_job.py --input nh_ci_artifacts/submit.json --output nh_ci_artifacts/poll.json
+    - python3 ci/collect_nh_result.py --input nh_ci_artifacts/poll.json --summary nh_ci_artifacts/summary.json --log-dir nh_ci_artifacts/logs
+  variables:
+    NH_ZONE: "V5000"
+    NH_CONFIG_PATH: "tests/configs/nh_jobs.json"
+    NH_POLL_SECONDS: "30"
+    NH_TIMEOUT_SECONDS: "14400"
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - nh_ci_artifacts/
