@@ -1,0 +1,2 @@
+# Keep dependencies minimal for CI runner bootstrap.
+# Current implementation uses Python standard library only.

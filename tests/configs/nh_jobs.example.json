@@ -1,0 +1,48 @@
+{
+  "algorithm": {
+    "existing_algorithm_id": "",
+    "create_payload": {
+      "description": "CI shared algorithm for this pipeline",
+      "algoType": "sample",
+      "srcType": "git",
+      "gitRepoInfo": {
+        "httpUrl": "https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron.git",
+        "branch": "main",
+        "token": "${NH_GIT_TOKEN}"
+      },
+      "supportedClusterIds": [
+        "V5000"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "qwen3-32b-dense-pretrain",
+      "job_payload": {
+        "jobType": "AI_TRAIN",
+        "algorithmImageUrl": "10.200.53.162/lf99fl-163.com/ubuntu20_py39:v6",
+        "resource": {
+          "projectUuid": "<replace-with-project-uuid>",
+          "subMissionName": "<replace-with-sub-mission>",
+          "computeSpecUuid": "<replace-with-compute-spec-uuid>",
+          "computeSpecName": "<replace-with-compute-spec-name>",
+          "workerNum": 1
+        },
+        "gitRepoInfo": {
+          "httpUrl": "https://gitlab.zhejianglab.com/research-center-for-high-efficiency-computing-infrastructure/nanhu/nhllmtrain/zjlab-megatron.git",
+          "branch": "${CI_COMMIT_REF_NAME}",
+          "token": "${NH_GIT_TOKEN}"
+        },
+        "algoOssVolume": null,
+        "algorithmMountPath": "/mnt/ui-nfs/<bucket>/algorithm",
+        "startCmd": "bash zj_examples/V5000/qwen3/xmegatron_qwen3_32b_dense_pretrain_32k.sh",
+        "useTensorBoard": false,
+        "autoRestart": false,
+        "resumeable": false
+      },
+      "log_query": {
+        "podName": ""
+      }
+    }
+  ]
+}
