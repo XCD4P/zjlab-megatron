@@ -41,6 +41,26 @@ def _render_vars(obj: Any) -> Any:
     return obj
 
 
+def _validate_job_payload(case_name: str, payload: Dict[str, Any]) -> None:
+    required_top_level = ["algorithmImageUrl", "jobType", "resource", "startCmd"]
+    missing_top_level = [k for k in required_top_level if not payload.get(k)]
+    if missing_top_level:
+        raise NhApiError(f"Case '{case_name}' missing required fields: {', '.join(missing_top_level)}")
+
+    resource = payload.get("resource") if isinstance(payload.get("resource"), dict) else {}
+    required_resource = ["projectUuid", "subMissionName", "computeSpecUuid", "computeSpecName", "workerNum"]
+    missing_resource = [k for k in required_resource if not resource.get(k)]
+    if missing_resource:
+        raise NhApiError(f"Case '{case_name}' resource missing required fields: {', '.join(missing_resource)}")
+
+    has_git_repo = bool(payload.get("gitRepoInfo"))
+    has_algo_oss = bool(payload.get("algoOssVolume"))
+    if has_git_repo and has_algo_oss:
+        raise NhApiError(
+            f"Case '{case_name}' should only configure one algorithm code source: gitRepoInfo or algoOssVolume."
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Submit Nanhu jobs for all configured test cases")
     parser.add_argument("--config", default="tests/configs/nh_jobs.json")
@@ -72,6 +92,7 @@ def main() -> int:
         if "algorithmId" not in job_payload and "algorithmUuid" not in job_payload:
             job_payload["algorithmId"] = algorithm_id
         job_payload.setdefault("name", f"ci-{case_name}-{os.environ.get('CI_JOB_ID', 'local')}-{timestamp}")
+        _validate_job_payload(case_name, job_payload)
 
         job_id = client.create_job(job_payload)
         submitted.append(

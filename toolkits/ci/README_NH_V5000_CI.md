@@ -55,6 +55,18 @@ cp tests/configs/nh_jobs.example.json tests/configs/nh_jobs.json
 
 `cases[]` 中每个 case 对应一个训练作业，都会关联到上面同一个算法库。
 
+`case.job_payload` 里建议至少包含：
+
+- `algorithmImageUrl`（必填，算法镜像地址）
+- `jobType`（建议 `AI_TRAIN`）
+- `resource.projectUuid/subMissionName/computeSpecUuid/computeSpecName/workerNum`
+- `startCmd`
+
+算法代码来源二选一（不能同时填写）：
+
+- `gitRepoInfo`
+- `algoOssVolume`（含 `uuid/bucket`，`subPath` 可选）
+
 ## GitLab 变量
 
 必填：
